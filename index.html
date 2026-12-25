@@ -3,785 +3,1382 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MythicLife: Cronicile Regatului (v0.1)</title>
+  <title>MythicLife v0.2 — Cronica Completă</title>
   <style>
     :root {
-      --bg: #0e1017;
-      --panel: #171b26;
-      --panel-2: #1f2534;
-      --text: #eef1f7;
-      --muted: #9aa4b8;
-      --gold: #f5b942;
-      --silver: #cbd5e1;
-      --bronze: #c87d55;
-      --accent: #7c5cff;
-      --danger: #ef4444;
-      --ok: #22c55e;
-      --border: rgba(255,255,255,0.1);
+      --bg: #0f1110;
+      --panel: #191c1a;
+      --panel-2: #222623;
+      --metal: #4d5349;
+      --leather: #4e2f1d;
+      --leather-dark: #2c1910;
+      --gold: #d4af37;
+      --blood: #961d26;
+      --ink: #efe9d8;
+      --muted: #a9a292;
+      --ok: #4ade80;
+      --warn: #f59e0b;
+      --bad: #f87171;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b1730, var(--bg) 55%);
-      color: var(--text);
+      background: radial-gradient(circle at top, #1d201c, var(--bg) 65%);
+      color: var(--ink);
+      font-family: ui-serif, Georgia, "Times New Roman", serif;
       min-height: 100vh;
     }
-    .app { max-width: 920px; margin: 0 auto; padding: 14px 14px 86px; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px;
-      margin-bottom: 12px;
-    }
-    h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.3px; }
-    .sub { color: var(--muted); font-size: 0.82rem; }
-    .coins { display: flex; gap: 10px; font-weight: 700; font-size: 0.9rem; }
-    .c-gold { color: var(--gold); }
-    .c-silver { color: var(--silver); }
-    .c-bronze { color: var(--bronze); }
 
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 12px;
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #141715;
+      border-bottom: 3px solid var(--metal);
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, button {
-      font: inherit; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); padding: 9px 12px;
-    }
-    input, select { width: 100%; }
-    button { cursor: pointer; font-weight: 600; transition: transform .08s, opacity .15s, background .15s; }
-    button:hover { opacity: 0.94; }
-    button:active { transform: scale(0.98); }
-    button.primary { background: linear-gradient(135deg, #7c5cff, #5b3df5); border: none; }
-    button.gold { background: linear-gradient(135deg, #f5b942, #d97706); color: #111; border: none; }
-    button.danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); color: #fecaca; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .traits-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .trait-chip {
-      padding: 6px 10px; border-radius: 999px; font-size: 0.82rem;
-      border: 1px solid var(--border); background: var(--panel-2); cursor: pointer;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--gold);
     }
-    .trait-chip.active { border-color: var(--gold); background: rgba(245,185,66,0.18); color: #fde68a; }
-    .trait-chip.locked { opacity: 0.45; }
 
-    .log {
-      max-height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
-      padding-right: 4px;
+    .hud-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
     }
-    .entry {
-      background: var(--panel-2); border-left: 3px solid var(--accent);
-      padding: 9px 12px; border-radius: 8px; font-size: 0.92rem; line-height: 1.4;
+
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--metal);
+      padding: 4px 10px;
+      border-radius: 4px;
     }
-    .entry.good { border-left-color: var(--ok); }
-    .entry.bad { border-left-color: var(--danger); }
-    .entry.legend { border-left-color: var(--gold); background: rgba(245,185,66,0.08); }
-    .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
-    .stat-row { margin-bottom: 10px; }
-    .stat-top { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px; }
-    .bar { height: 8px; background: #0b0d13; border-radius: 999px; overflow: hidden; }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #22d3ee); }
-
-    .rarity-Comună { color: #cbd5e1; }
-    .rarity-Rară { color: #4ade80; }
-    .rarity-Super\ Rară { color: #60a5fa; }
-    .rarity-Epică { color: #c084fc; }
-    .rarity-Legendară { color: #fb923c; }
-    .rarity-Mitică { color: #f43f5e; }
-
-    .item-card, .npc-card, .boss-card {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px; margin-bottom: 8px; display: flex; flex-wrap: wrap;
-      gap: 10px; justify-content: space-between; align-items: center;
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 16px;
+      background: #121513;
+      border-bottom: 2px solid #2e332d;
     }
-    .pill { display: inline-block; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); margin-left: 6px; }
 
-    nav.bottom {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(14,16,23,0.94); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border); display: flex; justify-content: center; gap: 4px; padding: 8px;
+    .btn {
+      background: #272b27;
+      color: var(--ink);
+      border: 2px solid #676c61;
+      border-radius: 4px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
     }
-    nav.bottom button { padding: 8px 10px; font-size: 0.78rem; border-radius: 10px; background: transparent; border-color: transparent; }
-    nav.bottom button.active { background: var(--panel-2); border-color: var(--gold); color: var(--gold); }
-    .hidden { display: none !important; }
+    .btn:hover { border-color: var(--gold); }
+    .btn.active { border-color: var(--gold); background: #332e1e; color: var(--gold); }
+    .btn.danger { border-color: var(--blood); background: #2d1215; }
+    .btn.gold { border-color: var(--gold); background: #342912; color: #ffe799; }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 350px 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .rivet-panel {
+      background: var(--panel);
+      border: 3px solid var(--metal);
+      box-shadow: inset 0 0 0 2px #0c0e0d, 0 10px 26px rgba(0,0,0,0.55);
+      border-radius: 6px;
+      padding: 14px;
+      position: relative;
+    }
+
+    .rivet-panel h2, .rivet-panel h3 {
+      margin: 0 0 10px;
+      color: var(--gold);
+      font-size: 16px;
+      border-bottom: 1px solid #353a34;
+      padding-bottom: 6px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    input, select {
+      width: 100%;
+      margin-top: 4px;
+      padding: 7px 9px;
+      background: #101211;
+      color: var(--ink);
+      border: 1px solid #595f55;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+
+    .equip-slots {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .slot-box {
+      background: #121513;
+      border: 2px solid #555b51;
+      border-radius: 5px;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .weapon-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .weapon-chip {
+      background: #141715;
+      border: 2px solid #63695e;
+      padding: 8px;
+      text-align: center;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .weapon-chip.equipped { border-color: var(--gold); box-shadow: 0 0 8px rgba(212,175,55,0.35); }
+
+    .satchel-wrap {
+      background: linear-gradient(180deg, var(--leather), var(--leather-dark));
+      border: 4px solid #7f4e2d;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.75);
+    }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(84px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) { .inv-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .inv-item {
+      background: #161311;
+      border: 2px solid #6b5b49;
+      border-radius: 5px;
+      padding: 8px;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .inv-item.selected { outline: 2px solid var(--gold); }
+    .inv-item[data-rarity="Comun"] { border-color: #888; }
+    .inv-item[data-rarity="Rar"] { border-color: #3b82f6; }
+    .inv-item[data-rarity="Epic"] { border-color: #a855f7; }
+    .inv-item[data-rarity="Legendar"] { border-color: #f59e0b; }
+    .inv-item[data-rarity="Mitologic"] { border-color: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.4); }
+
+    .powers-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .power-card {
+      background: #131614;
+      border: 1px solid #4c5249;
+      border-left: 4px solid var(--gold);
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    canvas#worldCanvas {
+      width: 100%;
+      height: 460px;
+      display: block;
+      background: #0c1921;
+      border: 3px solid var(--metal);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .log-box {
+      background: #0c0e0d;
+      border: 1px solid #3c423a;
+      border-radius: 4px;
+      padding: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* COMBAT MODE OVERLAY */
+    .combat-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: none;
+      background: radial-gradient(circle at center, #291114, #09090a 80%);
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .combat-overlay.open { display: block; }
+    .combat-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: #150c0e;
+      border: 3px solid var(--blood);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 0 60px rgba(150,29,38,0.45);
+    }
+    .combat-vs {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: center;
+      margin: 14px 0;
+    }
+    .bar {
+      height: 10px;
+      background: #281b1d;
+      border: 1px solid #594447;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar > i { display: block; height: 100%; background: #c53030; }
+    .bar.mana > i { background: #3b82f6; }
+
+    .small { font-size: 12px; color: var(--muted); }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 11px; background: #262b26; border: 1px solid #535a50; margin-right: 4px; }
   </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div>
-      <h1>MythicLife: Cronicile Regatului <span class="pill">v0.1</span></h1>
-      <div class="sub" id="headerMeta">Pregătire personaj</div>
-    </div>
-    <div class="coins" id="coinBar">
-      <span class="c-gold">0 Aur</span>
-      <span class="c-silver">0 Argint</span>
-      <span class="c-bronze">0 Bronz</span>
+  <header class="topbar">
+    <div class="brand">⚔️ MythicLife v0.2</div>
+    <div class="hud-pills" id="hudPills"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn gold" id="btnNextMonth">+1 Lună</button>
+      <button class="btn" id="btnSaveNow">Salvează</button>
+      <button class="btn" id="btnExportJson">Export JSON</button>
+      <button class="btn" id="btnImportJson">Import JSON</button>
+      <input type="file" id="fileImportJson" accept="application/json" style="display:none;" />
+      <button class="btn danger" id="btnNewSave">Save Nou (Seed)</button>
     </div>
   </header>
 
-  <!-- CREATOR -->
-  <section id="creatorScreen" class="card">
-    <h2 style="margin-top:0">Creează-ți personajul</h2>
-    <div class="grid-2">
-      <div>
-        <label>Nume</label>
-        <input id="inpName" value="Kaelen" maxlength="24" />
-      </div>
-      <div>
-        <label>Gen</label>
-        <select id="selGender">
-          <option value="Băiat">Băiat (parteneri: fete)</option>
-          <option value="Fată">Fată (parteneri: băieți)</option>
-        </select>
-      </div>
-      <div>
-        <label>Rasă</label>
-        <select id="selRace">
-          <option value="Om">Om (+Noroc, +Inteligență)</option>
-          <option value="Elf">Elf (+Magie, +Frumusețe)</option>
-          <option value="Semidragon">Semidragon (+Putere, +Endurance)</option>
-          <option value="Zână">Zână (+Frumusețe, +Carismă)</option>
-          <option value="Pitic">Pitic (+Endurance, +Bronz start)</option>
-        </select>
-      </div>
-      <div>
-        <label>Păr (stil & culoare)</label>
-        <select id="selHair">
-          <option value="Păr lung argintiu">Păr lung argintiu</option>
-          <option value="Păr roșcat ca jarul">Păr roșcat ca jarul</option>
-          <option value="Păr negru corb">Păr negru corb</option>
-          <option value="Păr blond auriu">Păr blond auriu</option>
-          <option value="Păr albastru-smarald">Păr albastru-smarald</option>
-        </select>
-      </div>
-    </div>
+  <nav class="nav-tabs" id="navTabs">
+    <button class="btn active" data-view="creator">Creator Caracter</button>
+    <button class="btn" data-view="inventory">Inventar (Rucsac)</button>
+    <button class="btn" data-view="world">Hartă Seeded (16+4)</button>
+    <button class="btn" data-view="powers">30 Puteri & Ruletă</button>
+    <button class="btn" data-view="life">Viață, Doliu & Vendetă</button>
+    <button class="btn" data-view="market">Market & Navă</button>
+  </nav>
 
-    <div style="margin-top:12px">
-      <label>Alege exact 3 Traituri active (din cele deblocate)</label>
-      <div class="traits-grid" id="creatorTraits"></div>
-    </div>
+  <main class="container">
+    <!-- 1. CREATOR CARACTER -->
+    <section class="view active" id="view-creator">
+      <div class="grid-2">
+        <div class="rivet-panel">
+          <h3>Identitate & Preset-uri</h3>
+          <label>Nume</label>
+          <input id="inpName" value="Kaelen de Cenușă" />
+          <label>Origine (Royal = bias la Ruletă)</label>
+          <select id="selOrigin">
+            <option value="Commoner">Commoner</option>
+            <option value="Mercenary">Mercenary</option>
+            <option value="Scholar">Scholar</option>
+            <option value="Royal">Royal (Bias Ruletă)</option>
+          </select>
+          <label>Preset Rapid</label>
+          <select id="selPreset">
+            <option value="warrior">Warrior de Fier</option>
+            <option value="shaman">Shaman al Cenușii</option>
+            <option value="firemage">Fire Mage Regal</option>
+            <option value="skeleton">Revenant / Skeleton</option>
+          </select>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn gold" id="btnSpinStart">Ruletă Putere Start</button>
+            <button class="btn" id="btnApplyCreator">Aplică la Cronică</button>
+          </div>
+          <div style="margin-top:12px;" id="creatorScars" class="small"></div>
+        </div>
 
-    <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="primary" onclick="startNewLife()">Începe Viața (0 ani)</button>
-      <button onclick="loadSaved()">Încarcă salvarea</button>
-    </div>
-  </section>
+        <div class="rivet-panel">
+          <h3>Previzualizare Centrală & Echipament</h3>
+          <div style="display:grid;grid-template-columns:210px 1fr;gap:14px;align-items:start;">
+            <div style="text-align:center;">
+              <div id="creatorPortrait"></div>
+              <div class="small" style="margin-top:6px;" id="creatorMeta"></div>
+            </div>
+            <div class="equip-slots" id="equipSlots"></div>
+          </div>
+          <div class="weapon-bar" id="weaponBar"></div>
+        </div>
+      </div>
+    </section>
 
-  <!-- GAME -->
-  <main id="gameScreen" class="hidden">
-    <!-- TAB: VIATA -->
-    <section id="tab-life">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+    <!-- 2. INVENTAR RUCSAC -->
+    <section class="view" id="view-inventory">
+      <div class="satchel-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div>
-            <strong id="lifeSummary"></strong>
-            <div class="sub" id="lifeSub"></div>
+            <strong style="font-size:18px;">🎒 Rucsac Dinastie</strong>
+            <span class="tag" id="invGoldTag"></span>
+            <span class="tag" id="invCountTag"></span>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button class="gold" id="btnAgeUp" onclick="ageUp()">+1 An</button>
-            <button onclick="saveGame()">Salvează</button>
-            <button class="danger" onclick="resetToCreator()">Nou</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn active" data-filter="all">Toate</button>
+            <button class="btn" data-filter="weapon">Arme</button>
+            <button class="btn" data-filter="armor">Armuri</button>
+            <button class="btn" data-filter="relic">Artefacte Sacre</button>
+            <button class="btn" data-filter="potion">Consumabile</button>
+            <button class="btn danger" id="btnDeleteSelected">Șterge Selectat</button>
           </div>
         </div>
-        <div class="choices" id="eventChoices"></div>
-      </div>
-      <div class="card">
-        <h3 style="margin:0 0 8px">Jurnalul Vieții</h3>
-        <div class="log" id="lifeLog"></div>
-      </div>
-    </section>
-
-    <!-- TAB: STATISTICI -->
-    <section id="tab-stats" class="hidden">
-      <div class="card" id="statsBox"></div>
-      <div class="card">
-        <h3 style="margin:0 0 8px">Traituri (3 active / deblocare progresivă)</h3>
-        <div class="traits-grid" id="statsTraits"></div>
-      </div>
-    </section>
-
-    <!-- TAB: RELATII & ECHIPA -->
-    <section id="tab-relations" class="hidden">
-      <div class="card">
-        <h3 style="margin:0 0 8px">Relații, Căsătorie & Recrutare în Echipă</h3>
-        <div id="relationsList"></div>
-      </div>
-      <div class="card">
-        <h3 style="margin:0 0 8px">Echipa ta & Invitații</h3>
-        <div id="partyList"></div>
-      </div>
-    </section>
-
-    <!-- TAB: INVENTAR -->
-    <section id="tab-inventory" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3 style="margin:0">Inventar (<span id="invCount">0</span>/<span id="invCap">12</span>)</h3>
-          <button onclick="buySlot()">Extinde slot (+10 Argint)</button>
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="rivet-panel" style="text-align:center;">
+            <h3>Portret & Stare</h3>
+            <div id="invPortrait"></div>
+            <div id="invSelectedInfo" class="small" style="margin-top:10px;">Selectează un obiect din grilă.</div>
+          </div>
+          <div class="inv-grid" id="invGrid"></div>
         </div>
-        <div id="inventoryList"></div>
-      </div>
-      <div class="card">
-        <h3 style="margin:0 0 8px">Nuclee de Dragon & Magie Deblocată</h3>
-        <div id="coresList"></div>
       </div>
     </section>
 
-    <!-- TAB: TAVERNA & BOSI -->
-    <section id="tab-tavern" class="hidden">
-      <div class="card">
-        <h3 style="margin:0 0 8px">Taverna — Questuri & Trade</h3>
-        <div id="tavernList"></div>
-      </div>
-      <div class="card">
-        <h3 style="margin:0 0 8px">Boși & Legende</h3>
-        <div id="bossList"></div>
+    <!-- 3. HARTĂ PROCEDURALĂ SEEDED -->
+    <section class="view" id="view-world">
+      <div class="grid-2">
+        <div class="rivet-panel">
+          <h3>Atlas Seeded: <span id="worldSeedLabel"></span></h3>
+          <div class="small" id="worldStats"></div>
+          <div id="selectedNodePanel" style="margin-top:10px;"></div>
+          <hr style="border-color:#323731;margin:12px 0;" />
+          <h3>Bosși Navali (4 Mări)</h3>
+          <div id="navalBossList"></div>
+        </div>
+        <div class="rivet-panel">
+          <h3>16 Regiuni Terestre + Mări Interioare (Click pe nod)</h3>
+          <canvas id="worldCanvas" width="900" height="460"></canvas>
+        </div>
       </div>
     </section>
 
-    <!-- TAB: DINASTIE -->
-    <section id="tab-dynasty" class="hidden">
-      <div class="card" id="dynastyBox"></div>
+    <!-- 4. 30 PUTERI, RULETĂ, PIAȚĂ NEAGRĂ & FUZIUNE -->
+    <section class="view" id="view-powers">
+      <div class="rivet-panel">
+        <h3>Ruleta Arcană (30 Puteri) · Piață Neagră · Fuziune</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn gold" id="btnRollRoulette">Învârte Ruleta (Bias Royal)</button>
+          <button class="btn" id="btnBlackMarketScroll">Cumpără Sul Piața Neagră (90 Aur)</button>
+          <button class="btn danger" id="btnFusePowers">Fuzionează Primele 2 Puteri (35 Mană)</button>
+        </div>
+        <div id="powerStatus" class="small"></div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <h3>Puterile Tale (<span id="ownedPowersCount">0</span>)</h3>
+            <div id="ownedPowersList" class="powers-list"></div>
+          </div>
+          <div>
+            <h3>Catalog Complet (30 Puteri)</h3>
+            <div id="catalog30List" class="powers-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. VIAȚĂ, SARCINĂ, DOLIU, VENDETĂ, BOUNTY & CRONICĂ -->
+    <section class="view" id="view-life">
+      <div class="grid-3">
+        <div class="rivet-panel">
+          <h3>Familie, Sarcină, Curte & Evenimente</h3>
+          <div id="lifeSummary" class="small"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn" id="btnStartPregnancy">Începe Sarcină (9–10 luni)</button>
+            <button class="btn danger" id="btnSimulateDeath">Simulează Moarte Apropiat</button>
+            <button class="btn" id="btnProxyDuel">Duel prin Procură</button>
+            <button class="btn" id="btnCourtBetrayal">Trădare la Curte</button>
+            <button class="btn" id="btnRoadEvent">Eveniment de Drum</button>
+          </div>
+          <div id="mourningActions" style="margin-top:10px;"></div>
+        </div>
+        <div class="rivet-panel">
+          <h3>Vendete, Bounty & Blesteme</h3>
+          <div id="vendettaBox" class="small"></div>
+        </div>
+        <div class="rivet-panel">
+          <h3>Cronica Lumii</h3>
+          <div class="log-box" id="chronicleBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MARKET & NAVĂ -->
+    <section class="view" id="view-market">
+      <div class="rivet-panel">
+        <h3>Market & Șantier Naval</h3>
+        <div class="grid-3" id="marketGrid"></div>
+      </div>
     </section>
   </main>
 
-  <nav class="bottom hidden" id="bottomNav">
-    <button class="active" data-tab="life" onclick="switchTab('life')">Viață</button>
-    <button data-tab="stats" onclick="switchTab('stats')">Stats</button>
-    <button data-tab="relations" onclick="switchTab('relations')">Relații</button>
-    <button data-tab="inventory" onclick="switchTab('inventory')">Inventar</button>
-    <button data-tab="tavern" onclick="switchTab('tavern')">Tavernă</button>
-    <button data-tab="dynasty" onclick="switchTab('dynasty')">Dinastie</button>
-  </nav>
-</div>
+  <!-- COMBAT MODE SEPARAT -->
+  <div class="combat-overlay" id="combatOverlay">
+    <div class="combat-shell">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong id="combatTitle" style="color:#ff9b9b;font-size:18px;">COMBAT MODE</strong>
+        <button class="btn danger" id="btnCombatRetreat">Retragere</button>
+      </div>
 
-<script>
-const TRAITS_DB = [
-  { id: 'agil', name: 'Agil', desc: '+8 Luck, +40 Stamina', unlock: 'start' },
-  { id: 'hotoman', name: 'Hoțoman', desc: '+12 Carismă, +25 Bronz/an la jafuri', unlock: 'start' },
-  { id: 'inteligent', name: 'Inteligent', desc: '+12 Inteligență, +250 Magie', unlock: 'start' },
-  { id: 'fermecator', name: 'Fermecător', desc: '+15 Frumusețe, +10 Carismă', unlock: 'start' },
-  { id: 'sangecald', name: 'Sânge Cald', desc: '+25 Putere, +60 Endurance', unlock: 'start' },
-  { id: 'sfant', name: 'Atins de Lumină', desc: '+25 Karma, poate ridica arme divine', unlock: 'karma20' },
-  { id: 'corupt', name: 'Marcă de Abis', desc: '-25 Karma, +400 Magie', unlock: 'karmaNeg20' },
-  { id: 'ucigas', name: 'Vânător de Boși', desc: '+40 Putere, +10 Luck', unlock: 'boss1' },
-  { id: 'legend', name: 'Nume de Legendă', desc: '+20 Carismă, +15 Frumusețe', unlock: 'rankB' }
-];
+      <div class="combat-vs">
+        <div class="rivet-panel">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div id="combatPlayerSvg"></div>
+            <div style="flex:1;">
+              <div id="combatPlayerName" style="font-weight:700;"></div>
+              <div class="small" id="combatTeamLine"></div>
+              <div class="bar"><i id="combatHpBar"></i></div>
+              <div class="bar mana"><i id="combatManaBar"></i></div>
+              <div class="small" id="combatPlayerStats" style="margin-top:4px;"></div>
+            </div>
+          </div>
+        </div>
 
-const WEAPONS_DB = [
-  { id: 'dagger_rust', name: 'Pumnal de Fier', rarity: 'Comună', power: 8, magic: 0, req: {}, valueBronze: 40 },
-  { id: 'bow_elf', name: 'Arcul Lunii', rarity: 'Rară', power: 22, magic: 80, req: {}, valueBronze: 240 },
-  { id: 'axe_heavy', name: 'Securea Colosului', rarity: 'Super Rară', power: 85, magic: 0, req: { power: 60, endurance: 220 }, valueSilver: 18 },
-  { id: 'blade_shadow', name: 'Sabia Umbrelor Negre', rarity: 'Epică', power: 140, magic: 1200, req: { endurance: 400, karmaMax: -10 }, valueSilver: 55 },
-  { id: 'excalibur_dawn', name: 'Lama Zorilor Divine', rarity: 'Legendară', power: 260, magic: 2500, req: { karmaMin: 30 }, valueGold: 3 },
-  { id: 'aether_crown', name: 'Sceptrul Dragonilor Mitici', rarity: 'Mitică', power: 500, magic: 5000, req: { power: 180, karmaMin: 0 }, valueGold: 12 }
-];
+        <div style="text-align:center;">
+          <div style="font-size:22px;color:var(--gold);font-weight:700;">VS</div>
+          <div class="tag" id="combatPhaseTag">FAZA I</div>
+          <div class="small" id="combatDiceTag">d20: -</div>
+        </div>
 
-const BOSSES_DB = [
-  { id: 'goblin_king', tier: 'Boss Mic', name: 'Regele Goblinilor', hp: 120, power: 28, rewardBronze: 180, dropWeapon: 'bow_elf', core: null },
-  { id: 'cult_warlord', tier: 'Boss Mediu', name: 'Nelegiuitul Malakor', hp: 320, power: 95, rewardSilver: 35, dropWeapon: 'blade_shadow', core: null },
-  { id: 'ignis_drake', tier: 'Boss Mare', name: 'Dragonul de Foc Ignis', hp: 700, power: 210, rewardGold: 2, dropWeapon: 'excalibur_dawn', core: 'Foc' },
-  { id: 'glacies_wyrm', tier: 'Legendă', name: 'Legenda: Glacies din Abis', hp: 1400, power: 380, rewardGold: 6, dropWeapon: 'aether_crown', core: 'Gheață' }
-];
+        <div class="rivet-panel">
+          <div style="display:flex;gap:12px;align-items:center;justify-content:flex-end;text-align:right;">
+            <div style="flex:1;">
+              <div id="combatBossName" style="font-weight:700;"></div>
+              <div class="small" id="combatBossType"></div>
+              <div class="bar"><i id="combatBossHpBar"></i></div>
+              <div class="small" id="combatBossStats" style="margin-top:4px;"></div>
+            </div>
+            <div id="combatBossSvg"></div>
+          </div>
+        </div>
+      </div>
 
-let state = null;
-let selectedCreatorTraits = ['agil', 'inteligent', 'fermecator'];
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;" id="combatActions"></div>
+      <div id="combatPostOptions" style="margin-top:10px;"></div>
+      <div class="log-box" id="combatLog" style="margin-top:12px;"></div>
+    </div>
+  </div>
 
-function renderCreatorTraits() {
-  const box = document.getElementById('creatorTraits');
-  box.innerHTML = '';
-  TRAITS_DB.filter(t => t.unlock === 'start').forEach(t => {
-    const active = selectedCreatorTraits.includes(t.id);
-    const el = document.createElement('div');
-    el.className = 'trait-chip' + (active ? ' active' : '');
-    el.textContent = `${t.name} (${t.desc})`;
-    el.onclick = () => {
-      if (active) {
-        selectedCreatorTraits = selectedCreatorTraits.filter(x => x !== t.id);
-      } else if (selectedCreatorTraits.length < 3) {
-        selectedCreatorTraits.push(t.id);
+  <script>
+    (() => {
+      const SAVE_KEY_V2 = "mythiclife_v02_save";
+      const SAVE_KEY_V1 = "mythiclife_save_v1";
+      const RARITIES = ["Comun", "Rar", "Epic", "Legendar", "Mitologic"];
+
+      const MAGIC_POWERS_30 = [
+        { id: 1, name: "Pulbere de Jar", rarity: "Comun", mana: 8, mod: 1 },
+        { id: 2, name: "Scânteie de Fier", rarity: "Comun", mana: 9, mod: 1 },
+        { id: 3, name: "Văl de Ceață", rarity: "Comun", mana: 10, mod: 1 },
+        { id: 4, name: "Pasul Lupului", rarity: "Comun", mana: 8, mod: 1 },
+        { id: 5, name: "Așchie de Gheață", rarity: "Comun", mana: 10, mod: 1 },
+        { id: 6, name: "Murmurul Rădăcinii", rarity: "Comun", mana: 11, mod: 1 },
+        { id: 7, name: "Lanțul de Cenușă", rarity: "Rar", mana: 16, mod: 2 },
+        { id: 8, name: "Suflu de Crivăț", rarity: "Rar", mana: 18, mod: 2 },
+        { id: 9, name: "Sigiliu de Aramă", rarity: "Rar", mana: 15, mod: 2 },
+        { id: 10, name: "Vârtej de Nisip", rarity: "Rar", mana: 19, mod: 2 },
+        { id: 11, name: "Privirea Corbului", rarity: "Rar", mana: 14, mod: 2 },
+        { id: 12, name: "Spada de Chihlimbar", rarity: "Rar", mana: 17, mod: 2 },
+        { id: 13, name: "Chemarea Furtunii", rarity: "Epic", mana: 26, mod: 3 },
+        { id: 14, name: "Sânge de Bazalt", rarity: "Epic", mana: 25, mod: 3 },
+        { id: 15, name: "Eclipsă de Oțel", rarity: "Epic", mana: 28, mod: 3 },
+        { id: 16, name: "Coroană de Spin", rarity: "Epic", mana: 24, mod: 3 },
+        { id: 17, name: "Umbra Jurământului", rarity: "Epic", mana: 27, mod: 3 },
+        { id: 18, name: "Tunelul Abisului", rarity: "Epic", mana: 30, mod: 3 },
+        { id: 19, name: "Răsuflarea Dragonului", rarity: "Legendar", mana: 38, mod: 4 },
+        { id: 20, name: "Tronul de Ger", rarity: "Legendar", mana: 36, mod: 4 },
+        { id: 21, name: "Mareea Oaselor", rarity: "Legendar", mana: 40, mod: 4 },
+        { id: 22, name: "Fulgerul Dinastiei", rarity: "Legendar", mana: 35, mod: 4 },
+        { id: 23, name: "Pecetea Neagră", rarity: "Legendar", mana: 42, mod: 4 },
+        { id: 24, name: "Cântecul Leviatanului", rarity: "Legendar", mana: 44, mod: 4 },
+        { id: 25, name: "Apoteoza Cenușii", rarity: "Mitologic", mana: 55, mod: 6 },
+        { id: 26, name: "Coroana Stelelor Căzute", rarity: "Mitologic", mana: 58, mod: 6 },
+        { id: 27, name: "Legământul Veșniciei", rarity: "Mitologic", mana: 52, mod: 6 },
+        { id: 28, name: "Ruptura Realității", rarity: "Mitologic", mana: 62, mod: 7 },
+        { id: 29, name: "Sângele Primordial", rarity: "Mitologic", mana: 60, mod: 7 },
+        { id: 30, name: "Judecata Aurului", rarity: "Mitologic", mana: 65, mod: 8 }
+      ];
+
+      const LAND_16 = [
+        "Creasta Dragonilor", "Câmpia Cenușii", "Pădurea Șoaptelor", "Valea Coroanelor",
+        "Stepa Fierului", "Mlaștina Oaselor", "Trecătoarea Gerului", "Deșertul Ambrei",
+        "Dealurile Sângelui", "Codrul Sigiliilor", "Platoul Vântului", "Ruinele Solare",
+        "Ținutul Turnurilor", "Câmpia Jurămintelor", "Defileul Umbrelor", "Bastionul de Jad"
+      ];
+
+      const SEAS_4 = [
+        { id: "leviathan", sea: "Marea Cenușii", name: "Leviatanul Coroanei Scufundate", hp: 190, atk: 24, x: 0.34, y: 0.56 },
+        { id: "admiral", sea: "Golful Furtunilor", name: "Amiralul Cenușii", hp: 165, atk: 22, x: 0.54, y: 0.36 },
+        { id: "siren", sea: "Arhipelagul de Sticlă", name: "Sirena Jurămintelor Rupte", hp: 155, atk: 21, x: 0.68, y: 0.68 },
+        { id: "colossus", sea: "Strâmtoarea Oaselor", name: "Colosul Ancorelor Rupte", hp: 215, atk: 27, x: 0.22, y: 0.78 }
+      ];
+
+      const PRESETS = {
+        warrior: { origin: "Mercenary", hp: 120, mana: 60 },
+        shaman: { origin: "Commoner", hp: 95, mana: 110 },
+        firemage: { origin: "Royal", hp: 90, mana: 135 },
+        skeleton: { origin: "Scholar", hp: 110, mana: 95 }
+      };
+
+      const MARKET_ITEMS = [
+        { id: "ship", name: "Galeră de Cenușă (Navă)", cost: 220, type: "ship", desc: "Deblochează bosșii navali + carenă 100%." },
+        { id: "repair_hull", name: "Repară Carena Navei (+35%)", cost: 65, type: "repair", desc: "Reface integritatea navei." },
+        { id: "armor_plate", name: "Placă de Fier Nituit", cost: 115, type: "armor", slot: "armor", rarity: "Rar", mod: 2, desc: "Armură de tors." },
+        { id: "helm_crown", name: "Coif de Coroană", cost: 125, type: "armor", slot: "helm", rarity: "Epic", mod: 2, desc: "Protecție cap." },
+        { id: "cloak_crimson", name: "Mantie Stacojie", cost: 95, type: "armor", slot: "cloak", rarity: "Rar", mod: 1, desc: "Mantia dinastiei." },
+        { id: "potion_hp", name: "Poțiune de Sânge", cost: 35, type: "potion", healHp: 45, desc: "+45 HP." },
+        { id: "potion_mp", name: "Elixir de Mană", cost: 40, type: "potion", healMp: 45, desc: "+45 Mană." },
+        { id: "blade_runed", name: "Sabie Runică", cost: 130, type: "weapon", rarity: "Rar", mod: 4, desc: "Durabilitate 100%, +4 d20." },
+        { id: "amulet_sun", name: "Sigiliu Sacru Solar", cost: 180, type: "relic", rarity: "Epic", mod: 5, sacred: true, desc: "Artefact sacru." },
+        { id: "amnesty", name: "Amnistie Bounty (-30)", cost: 95, type: "amnesty", desc: "Reduce prețul pe cap." }
+      ];
+
+      const FUSION_META = {
+        Comun: { mod: 2, mana: 14 },
+        Rar: { mod: 3, mana: 20 },
+        Epic: { mod: 5, mana: 28 },
+        Legendar: { mod: 7, mana: 40 },
+        Mitologic: { mod: 9, mana: 55 }
+      };
+
+      function hashSeed(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
       }
-      renderCreatorTraits();
-    };
-    box.appendChild(el);
-  });
-}
 
-function currencyToBronze(c) {
-  return (c.gold || 0) * 10000 + (c.silver || 0) * 100 + (c.bronze || 0);
-}
-function bronzeToCurrency(total) {
-  total = Math.max(0, Math.floor(total));
-  const gold = Math.floor(total / 10000);
-  const silver = Math.floor((total % 10000) / 100);
-  const bronze = total % 100;
-  return { gold, silver, bronze };
-}
-function addBronze(delta) {
-  const next = currencyToBronze(state.coins) + delta;
-  if (next < 0) return false;
-  state.coins = bronzeToCurrency(next);
-  return true;
-}
-function formatPrice(item) {
-  if (item.valueGold) return `${item.valueGold} Aur`;
-  if (item.valueSilver) return `${item.valueSilver} Argint`;
-  return `${item.valueBronze || 10} Bronz`;
-}
-function itemBronzeValue(item) {
-  return (item.valueGold || 0) * 10000 + (item.valueSilver || 0) * 100 + (item.valueBronze || 10);
-}
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
 
-function startNewLife(inherited = null) {
-  if (!inherited && selectedCreatorTraits.length !== 3) {
-    alert('Alege exact 3 traituri active!');
-    return;
-  }
-  const name = inherited ? inherited.name : (document.getElementById('inpName').value.trim() || 'Aventurier');
-  const gender = inherited ? inherited.gender : document.getElementById('selGender').value;
-  const race = inherited ? inherited.race : document.getElementById('selRace').value;
-  const hair = inherited ? inherited.hair : document.getElementById('selHair').value;
-  const activeTraits = inherited ? inherited.activeTraits : [...selectedCreatorTraits];
+      function rollD20(bonus = 0) {
+        const raw = Math.floor(Math.random() * 20) + 1;
+        return { raw, total: raw + bonus, critFail: raw <= 2, critSuccess: raw === 20 };
+      }
 
-  const opposite = gender === 'Băiat' ? 'Fată' : 'Băiat';
-  const partnerNames = opposite === 'Fată'
-    ? ['Lyra (Elfă)', 'Seraphina (Prințesă)', 'Vespera (Umbră)']
-    : ['Theron (Elf)', 'Darian (Cavaler)', 'Malrik (Antierou)'];
+      function createNewState(customSeed = null) {
+        const seed = customSeed || `ML-${Math.floor(100000 + Math.random() * 900000)}`;
+        const rng = mulberry32(hashSeed(seed));
+        const regions = LAND_16.map((name, i) => ({
+          id: i + 1,
+          name,
+          x: 0.10 + rng() * 0.80,
+          y: 0.14 + rng() * 0.72,
+          discovered: i === 0,
+          band: ["Lupii Cenușii", "Corbii de Fier", "Cultul Abisului"][i % 3],
+          boss: { name: `Gardianul din ${name}`, hp: 95 + i * 9, atk: 11 + Math.floor(i / 2) }
+        }));
 
-  state = {
-    name, gender, race, hair,
-    age: 0,
-    alive: true,
-    rank: 'F',
-    generation: inherited ? inherited.generation + 1 : 1,
-    activeTraits,
-    unlockedTraits: inherited ? [...inherited.unlockedTraits] : TRAITS_DB.filter(t => t.unlock === 'start').map(t => t.id),
-    coins: inherited ? { ...inherited.coins } : { gold: 0, silver: 1, bronze: race === 'Pitic' ? 50 : 20 },
-    stats: {
-      hp: 100,
-      mana: race === 'Elf' ? 600 : 250,
-      magic: race === 'Elf' ? 500 : 180,
-      power: race === 'Semidragon' ? 65 : 25,
-      stamina: 350,
-      endurance: race === 'Pitic' ? 350 : 200,
-      beauty: race === 'Elf' || race === 'Zână' ? 78 : 55,
-      charisma: race === 'Zână' ? 72 : 50,
-      intelligence: race === 'Om' ? 65 : 52,
-      luck: race === 'Om' ? 28 : 15,
-      karma: 0
-    },
-    invCap: 12,
-    inventory: inherited && inherited.relic ? [inherited.relic] : [WEAPONS_DB[0]],
-    equippedId: inherited && inherited.relic ? inherited.relic.id : WEAPONS_DB[0].id,
-    cores: inherited ? [...inherited.cores] : [],
-    relations: [
-      { id: 'r1', name: partnerNames[0], role: 'Prieten din copilărie', affinity: 65, married: false, inParty: false, villain: false },
-      { id: 'r2', name: partnerNames[1], role: 'Nobil / Aliat', affinity: 35, married: false, inParty: false, villain: false },
-      { id: 'r3', name: partnerNames[2], role: 'Răufăcător carismatic', affinity: 20, married: false, inParty: false, villain: true }
-    ],
-    partyInvites: [],
-    children: [],
-    bossesDefeated: 0,
-    log: [{ text: `An 0: S-a născut ${name} (${race}, ${hair}).`, type: 'legend' }],
-    currentEvent: null
-  };
+        return {
+          version: "0.2",
+          worldSeed: seed,
+          name: "Kaelen de Cenușă",
+          origin: "Royal",
+          age: 12,
+          lifespan: 58 + Math.floor(rng() * 40),
+          hp: 100,
+          maxHp: 100,
+          mana: 90,
+          maxMana: 90,
+          gold: 260,
+          fame: 5,
+          bounty: 0,
+          hasShip: false,
+          hullHp: 100,
+          pet: "Lup de Cenușă",
+          companion: "Lyra Scutierul",
+          equippedWeaponId: "w1",
+          equippedArmor: { helm: null, armor: null, cloak: null },
+          scars: [],
+          curses: [],
+          powers: [MAGIC_POWERS_30[0]],
+          pregnancy: null,
+          pendingMourning: null,
+          vendettas: [],
+          selectedRegionId: 1,
+          selectedInvId: "w1",
+          invFilter: "all",
+          inventory: [
+            { id: "w1", name: "Sabie de Fier", type: "weapon", rarity: "Comun", durability: 85, mod: 2, sacred: false },
+            { id: "w2", name: "Topor de Cenușă", type: "weapon", rarity: "Rar", durability: 92, mod: 3, sacred: false },
+            { id: "w3", name: "Pumnal Regal", type: "weapon", rarity: "Epic", durability: 100, mod: 4, sacred: false },
+            { id: "w4", name: "Coasă de Os", type: "weapon", rarity: "Legendar", durability: 95, mod: 5, sacred: false },
+            { id: "r1", name: "Piatra Dragonului", type: "relic", rarity: "Legendar", durability: 100, mod: 4, sacred: true },
+            { id: "p1", name: "Poțiune de Sânge", type: "potion", rarity: "Comun", durability: 100, healHp: 45, sacred: false }
+          ],
+          map: { seed, regions, seas: SEAS_4 },
+          chronicle: [`Cronica a început (Seed ${seed}). Origine: Royal.`]
+        };
+      }
 
-  applyTraitBonusesOnStart();
-  document.getElementById('creatorScreen').classList.add('hidden');
-  document.getElementById('gameScreen').classList.remove('hidden');
-  document.getElementById('bottomNav').classList.remove('hidden');
-  renderAll();
-}
+      function migrateState(raw) {
+        const base = createNewState(raw?.worldSeed);
+        if (!raw) return base;
+        const merged = {
+          ...base,
+          ...raw,
+          version: "0.2",
+          equippedArmor: { ...base.equippedArmor, ...(raw.equippedArmor || {}) },
+          map: raw.map?.regions?.length === 16 ? { ...raw.map, seas: SEAS_4 } : base.map
+        };
+        if (!merged.inventory.some(i => i.id === merged.equippedWeaponId)) {
+          const fallbackW = merged.inventory.find(i => i.type === "weapon");
+          merged.equippedWeaponId = fallbackW ? fallbackW.id : null;
+        }
+        return merged;
+      }
 
-function applyTraitBonusesOnStart() {
-  if (state.activeTraits.includes('agil')) { state.stats.luck += 8; state.stats.stamina += 40; }
-  if (state.activeTraits.includes('hotoman')) { state.stats.charisma += 12; }
-  if (state.activeTraits.includes('inteligent')) { state.stats.intelligence += 12; state.stats.magic += 250; }
-  if (state.activeTraits.includes('fermecator')) { state.stats.beauty += 15; state.stats.charisma += 10; }
-  if (state.activeTraits.includes('sangecald')) { state.stats.power += 25; state.stats.endurance += 60; }
-  clampStats();
-}
+      function loadInitialState() {
+        const v2Raw = localStorage.getItem(SAVE_KEY_V2);
+        if (v2Raw) return migrateState(JSON.parse(v2Raw));
+        const v1Raw = localStorage.getItem(SAVE_KEY_V1);
+        if (v1Raw) {
+          const migrated = migrateState(JSON.parse(v1Raw));
+          migrated.chronicle.unshift("Salvare migrată automat din v0.1 în v0.2.");
+          return migrated;
+        }
+        return createNewState();
+      }
 
-function clampStats() {
-  const s = state.stats;
-  s.hp = Math.max(0, Math.min(100, Math.round(s.hp)));
-  s.mana = Math.max(0, Math.min(10000, Math.round(s.mana)));
-  s.magic = Math.max(0, Math.min(10000, Math.round(s.magic)));
-  s.stamina = Math.max(0, Math.min(1000, Math.round(s.stamina)));
-  s.endurance = Math.max(0, Math.min(1000, Math.round(s.endurance)));
-  s.beauty = Math.max(1, Math.min(100, Math.round(s.beauty)));
-  s.charisma = Math.max(1, Math.min(100, Math.round(s.charisma)));
-  s.intelligence = Math.max(1, Math.min(100, Math.round(s.intelligence)));
-  s.luck = Math.max(0, Math.min(100, Math.round(s.luck)));
-  s.karma = Math.max(-100, Math.min(100, Math.round(s.karma)));
-}
+      let state = loadInitialState();
+      let combatCtx = null;
 
-function unlockTrait(id) {
-  if (!state.unlockedTraits.includes(id)) {
-    state.unlockedTraits.push(id);
-    const t = TRAITS_DB.find(x => x.id === id);
-    if (t) state.log.unshift({ text: `Trait nou deblocat: ${t.name}!`, type: 'legend' });
-  }
-}
+      function saveState() {
+        localStorage.setItem(SAVE_KEY_V2, JSON.stringify(state));
+      }
 
-function checkUnlocks() {
-  if (state.stats.karma >= 20) unlockTrait('sfant');
-  if (state.stats.karma <= -20) unlockTrait('corupt');
-  if (state.bossesDefeated >= 1) unlockTrait('ucigas');
-  if (['B', 'A', 'S', 'Legendă'].includes(state.rank)) unlockTrait('legend');
-  if (state.bossesDefeated >= 2 && state.rank === 'F') state.rank = 'D';
-  if (state.bossesDefeated >= 4 && state.rank === 'D') state.rank = 'C';
-  if (state.bossesDefeated >= 6 && state.rank === 'C') state.rank = 'B';
-  if (state.bossesDefeated >= 8 && state.rank === 'B') state.rank = 'A';
-  if (state.bossesDefeated >= 10 && state.rank === 'A') state.rank = 'S';
-  if (state.cores.length >= 2) state.rank = 'Legendă';
-}
+      function logChronicle(msg) {
+        state.chronicle.unshift(`[An ${state.age.toFixed(1)}] ${msg}`);
+        if (state.chronicle.length > 80) state.chronicle.pop();
+      }
 
-function ageUp() {
-  if (!state.alive) return;
-  state.age += 1;
-  state.stats.stamina = Math.min(1000, state.stats.stamina + 80);
-  state.stats.mana = Math.min(10000, state.stats.mana + 200);
-  state.stats.hp = Math.min(100, state.stats.hp + 8);
+      function svgPortrait(label, { isBoss = false, phase = 1, scars = [] } = {}) {
+        const crown = isBoss ? `<polygon points="30,24 50,7 70,24" fill="#d4af37"/>` : "";
+        const scarSvg = scars.length
+          ? `<line x1="35" y1="45" x2="66" y2="57" stroke="#dc2626" stroke-width="2.5"/>`
+          : "";
+        const crackSvg = phase >= 2
+          ? `<path d="M52,14 L67,42 L56,64 L78,92" stroke="#ff4d4d" stroke-width="2.8" fill="none"/>`
+          : "";
+        return `<svg viewBox="0 0 100 100" width="112" height="112">
+          <rect width="100" height="100" rx="10" fill="${isBoss ? "#271014" : "#1a211c"}" stroke="#7d745c" stroke-width="3"/>
+          <circle cx="50" cy="48" r="22" fill="${isBoss ? "#6d484b" : "#c7a98b"}"/>
+          ${crown}${scarSvg}${crackSvg}
+          <text x="50" y="92" text-anchor="middle" fill="#efe9d8" font-size="9.5">${label.slice(0, 16)}</text>
+        </svg>`;
+      }
 
-  if (state.activeTraits.includes('hotoman')) addBronze(25);
-  if (state.age >= 18 && (state.stats.power >= 120 || state.stats.magic >= 1500) && state.partyInvites.length < 2) {
-    state.partyInvites.push({ id: 'inv_' + Date.now(), team: 'Ordinul Zorilor de Aur', bonus: '+35 Putere în raiduri' });
-  }
+      function renderHud() {
+        document.getElementById("hudPills").innerHTML = `
+          <span class="pill">👤 ${state.name} (${state.origin})</span>
+          <span class="pill">🎂 An ${state.age.toFixed(1)} / ~${state.lifespan}</span>
+          <span class="pill">❤️ ${state.hp}/${state.maxHp}</span>
+          <span class="pill">🔷 ${state.mana}/${state.maxMana}</span>
+          <span class="pill">🪙 ${state.gold}</span>
+          <span class="pill">⭐ Faimă ${state.fame}</span>
+          <span class="pill">🎯 Bounty ${state.bounty}</span>
+          <span class="pill">⛵ ${state.hasShip ? `Navă ${state.hullHp}%` : "Fără Navă"}</span>
+        `;
+      }
 
-  const events = [
-    {
-      title: `Anul ${state.age}: O zână îți lasă o rouă strălucitoare la geam.`,
-      options: [
-        { label: 'Bea roua (+Magie, +Karma)', run: () => { state.stats.magic += 220; state.stats.karma += 8; return 'Ai simțit magia zânelor.'; } },
-        { label: 'Vinde-o la tavernă (+60 Bronz)', run: () => { addBronze(60); return 'Ai obținut 60 Bronz.'; } }
-      ]
-    },
-    {
-      title: `Anul ${state.age}: O echipă de nelegiuitori atacă un sat de graniță.`,
-      options: [
-        { label: 'Apără satul (+Putere, +Karma)', run: () => { state.stats.power += 18; state.stats.karma += 15; state.stats.hp -= 10; return 'Ai respins atacul!'; } },
-        { label: 'Alătură-te jafului (+1 Argint, -Karma)', run: () => { addBronze(100); state.stats.karma -= 18; state.relations[2].affinity += 12; return 'Nelegiuiții te respectă acum.'; } }
-      ]
-    },
-    {
-      title: `Anul ${state.age}: Antrenament intens la marginea pădurii.`,
-      options: [
-        { label: 'Forță brută (+Putere, +Endurance)', run: () => { state.stats.power += 22; state.stats.endurance += 45; return 'Mușchii tăi s-au întărit.'; } },
-        { label: 'Meditație arcană (+Magie, +Inteligență)', run: () => { state.stats.magic += 280; state.stats.intelligence += 4; return 'Conexiunea cu mana a crescut.'; } }
-      ]
-    }
-  ];
+      function renderCreator() {
+        document.getElementById("inpName").value = state.name;
+        document.getElementById("selOrigin").value = state.origin;
+        document.getElementById("creatorPortrait").innerHTML = svgPortrait(state.name, { scars: state.scars });
+        document.getElementById("creatorMeta").textContent = `Puteri: ${state.powers.length} · Cicatrici: ${state.scars.length}`;
+        document.getElementById("creatorScars").textContent = state.scars.length
+          ? `Cicatrici: ${state.scars.join(", ")}`
+          : "Nicio cicatrice încă.";
 
-  const ev = events[Math.floor(Math.random() * events.length)];
-  state.currentEvent = ev;
-  state.log.unshift({ text: ev.title, type: '' });
+        const weapon = state.inventory.find(i => i.id === state.equippedWeaponId) || state.inventory.find(i => i.type === "weapon");
+        const relic = state.inventory.find(i => i.type === "relic") || { name: "Niciuna", durability: 0 };
+        const helm = state.inventory.find(i => i.id === state.equippedArmor.helm)?.name || "Niciunul";
+        const armor = state.inventory.find(i => i.id === state.equippedArmor.armor)?.name || "Niciuna";
+        const cloak = state.inventory.find(i => i.id === state.equippedArmor.cloak)?.name || "Niciuna";
 
-  if (state.age > 85 && Math.random() < 0.25) {
-    die('Vârsta înaintată te-a ajuns din urmă.');
-    return;
-  }
-  checkUnlocks();
-  clampStats();
-  renderAll();
-}
+        document.getElementById("equipSlots").innerHTML = `
+          <div class="slot-box"><b>Armă:</b><br/>${weapon ? `${weapon.name} (${weapon.durability}%)` : "-"}</div>
+          <div class="slot-box"><b>Coif:</b><br/>${helm}</div>
+          <div class="slot-box"><b>Armură:</b><br/>${armor}</div>
+          <div class="slot-box"><b>Mantie:</b><br/>${cloak}</div>
+          <div class="slot-box"><b>Relicvă Sacră:</b><br/>${relic.name}</div>
+          <div class="slot-box"><b>Navă / Pet:</b><br/>${state.hasShip ? `Carenă ${state.hullHp}%` : "Fără navă"} · ${state.pet}</div>
+        `;
 
-function chooseEvent(idx) {
-  if (!state.currentEvent) return;
-  const opt = state.currentEvent.options[idx];
-  const msg = opt.run();
-  state.currentEvent = null;
-  state.log.unshift({ text: `Decizie: ${msg}`, type: 'good' });
-  checkUnlocks();
-  clampStats();
-  renderAll();
-}
+        const weapons = state.inventory.filter(i => i.type === "weapon").slice(0, 6);
+        document.getElementById("weaponBar").innerHTML = weapons.map((w, idx) => `
+          <div class="weapon-chip ${w.id === state.equippedWeaponId ? "equipped" : ""}" data-wid="${w.id}">
+            ${idx + 1}. ${w.name.split(" ")[0]}<br/><span class="small">DUR ${w.durability}%</span>
+          </div>
+        `).join("");
 
-function canEquip(item) {
-  const r = item.req || {};
-  if (r.power && state.stats.power < r.power) return `Cere Putere ${r.power}`;
-  if (r.endurance && state.stats.endurance < r.endurance) return `Cere Endurance ${r.endurance}`;
-  if (r.karmaMin !== undefined && state.stats.karma < r.karmaMin) return `Cere Karma >= ${r.karmaMin}`;
-  if (r.karmaMax !== undefined && state.stats.karma > r.karmaMax) return `Cere Karma <= ${r.karmaMax}`;
-  return null;
-}
+        document.querySelectorAll(".weapon-chip").forEach(el => {
+          el.onclick = () => {
+            state.equippedWeaponId = el.dataset.wid;
+            saveState();
+            renderAll();
+          };
+        });
+      }
 
-function equipItem(id) {
-  const item = state.inventory.find(x => x.id === id);
-  if (!item) return;
-  const block = canEquip(item);
-  if (block) { alert('Nu poți echipa: ' + block); return; }
-  state.equippedId = id;
-  state.log.unshift({ text: `Ai echipat: ${item.name}.`, type: 'good' });
-  renderAll();
-}
+      function renderInventory() {
+        document.getElementById("invGoldTag").textContent = `Aur: ${state.gold}`;
+        document.getElementById("invCountTag").textContent = `Obiecte: ${state.inventory.length}`;
+        document.getElementById("invPortrait").innerHTML = svgPortrait(state.name, { scars: state.scars });
 
-function sellItem(id) {
-  const idx = state.inventory.findIndex(x => x.id === id);
-  if (idx === -1) return;
-  const item = state.inventory[idx];
-  addBronze(Math.floor(itemBronzeValue(item) * 0.7));
-  state.inventory.splice(idx, 1);
-  if (state.equippedId === id) state.equippedId = state.inventory[0]?.id || null;
-  state.log.unshift({ text: `Ai vândut ${item.name}.`, type: '' });
-  renderAll();
-}
+        const list = state.inventory.filter(i => state.invFilter === "all" ? true : i.type === state.invFilter);
+        document.getElementById("invGrid").innerHTML = list.map(item => `
+          <div class="inv-item ${item.id === state.selectedInvId ? "selected" : ""}" data-rarity="${item.rarity}" data-iid="${item.id}">
+            <b>${item.name}</b>
+            <span class="small">${item.rarity}${item.sacred ? " · SACRU" : ""}</span>
+            <span class="small">DUR ${item.durability}%</span>
+          </div>
+        `).join("");
 
-function buySlot() {
-  if (!addBronze(-1000)) { alert('Ai nevoie de 10 Argint.'); return; }
-  state.invCap += 2;
-  renderAll();
-}
+        document.querySelectorAll(".inv-item").forEach(el => {
+          el.onclick = () => {
+            state.selectedInvId = el.dataset.iid;
+            const it = state.inventory.find(x => x.id === state.selectedInvId);
+            if (!it) return;
+            if (it.type === "weapon") state.equippedWeaponId = it.id;
+            if (it.type === "armor" && it.slot) state.equippedArmor[it.slot] = it.id;
+            if (it.type === "potion") {
+              state.hp = Math.min(state.maxHp, state.hp + (it.healHp || 0));
+              state.mana = Math.min(state.maxMana, state.mana + (it.healMp || 0));
+              state.inventory = state.inventory.filter(x => x.id !== it.id);
+              state.selectedInvId = null;
+              logChronicle(`Ai folosit ${it.name}.`);
+            }
+            saveState();
+            renderAll();
+          };
+        });
 
-function doQuest(kind) {
-  if (state.stats.stamina < 40) { alert('Nu ai destulă Stamina (40).'); return; }
-  state.stats.stamina -= 40;
-  if (kind === 'escort') {
-    addBronze(90); state.stats.karma += 6; state.stats.charisma += 3;
-    state.log.unshift({ text: 'Quest reușit: Escortă regală (+90 Bronz, +Karma).', type: 'good' });
-  } else if (kind === 'trade') {
-    const w = WEAPONS_DB[Math.min(3, Math.floor(Math.random() * 4))];
-    if (state.inventory.length < state.invCap && addBronze(-250)) {
-      state.inventory.push({ ...w, id: w.id + '_' + Date.now() });
-      state.log.unshift({ text: `Trade la tavernă: Ai primit ${w.name}.`, type: 'legend' });
-    } else {
-      alert('Ai nevoie de 2 Argint 50 Bronz și slot liber.');
-    }
-  }
-  clampStats();
-  renderAll();
-}
+        const sel = state.inventory.find(x => x.id === state.selectedInvId);
+        document.getElementById("invSelectedInfo").textContent = sel
+          ? `${sel.name} (${sel.rarity}, DUR ${sel.durability}%)`
+          : "Niciun obiect selectat.";
+      }
 
-function fightBoss(bossId) {
-  const boss = BOSSES_DB.find(b => b.id === bossId);
-  if (!boss) return;
-  const eq = state.inventory.find(x => x.id === state.equippedId);
-  const partyBonus = state.relations.filter(r => r.inParty).length * 35;
-  const myScore = state.stats.power + (eq?.power || 0) + Math.floor(state.stats.magic / 15) + partyBonus + Math.random() * 60;
-  const bossScore = boss.power + Math.random() * 45;
+      function renderWorld() {
+        document.getElementById("worldSeedLabel").textContent = state.worldSeed;
+        const disc = state.map.regions.filter(r => r.discovered).length;
+        document.getElementById("worldStats").textContent = `Regiuni descoperite: ${disc}/16 · Mări cu bosși: 4`;
 
-  if (myScore >= bossScore) {
-    state.bossesDefeated += 1;
-    const rewardBronze = (boss.rewardGold || 0) * 10000 + (boss.rewardSilver || 0) * 100 + (boss.rewardBronze || 0);
-    addBronze(rewardBronze);
-    const drop = WEAPONS_DB.find(w => w.id === boss.dropWeapon);
-    if (drop && state.inventory.length < state.invCap && Math.random() < 0.55 + state.stats.luck * 0.004) {
-      state.inventory.push({ ...drop, id: drop.id + '_' + Date.now() });
-    }
-    if (boss.core && !state.cores.includes(boss.core)) {
-      state.cores.push(boss.core);
-      state.stats.magic = Math.min(10000, state.stats.magic + 900);
-    }
-    state.log.unshift({ text: `Victorie contra ${boss.name}!${boss.core ? ' Nucleu ' + boss.core + ' obținut!' : ''}`, type: 'legend' });
-  } else {
-    state.stats.hp -= 35;
-    state.log.unshift({ text: `Înfrângere la ${boss.name}! Ai pierdut 35% HP.`, type: 'bad' });
-    if (state.stats.hp <= 0) die(`Ai căzut în lupta cu ${boss.name}.`);
-  }
-  checkUnlocks();
-  clampStats();
-  renderAll();
-}
+        const reg = state.map.regions.find(r => r.id === state.selectedRegionId) || state.map.regions[0];
+        document.getElementById("selectedNodePanel").innerHTML = `
+          <div class="slot-box">
+            <b>${reg.name}</b> · Bandă: ${reg.band}<br/>
+            Boss: ${reg.boss.name} (HP ${reg.boss.hp})
+            <div style="margin-top:8px;">
+              <button class="btn danger" id="btnFightLandBoss">Provocare Boss (Combat Mode)</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("btnFightLandBoss").onclick = () => openCombat(reg.boss, false);
 
-function interactNpc(id, action) {
-  const npc = state.relations.find(r => r.id === id);
-  if (!npc) return;
-  const socialScore = state.stats.beauty * 0.4 + state.stats.charisma * 0.4 + state.stats.intelligence * 0.2;
-  if (action === 'flirt') {
-    npc.affinity = Math.min(100, npc.affinity + (socialScore >= 55 ? 16 : 8));
-  } else if (action === 'party') {
-    if (npc.affinity >= 50) npc.inParty = !npc.inParty;
-    else alert('Ai nevoie de relație >= 50 pentru echipă.');
-  } else if (action === 'marry') {
-    if (state.age >= 18 && npc.affinity >= 80) {
-      npc.married = true;
-      state.log.unshift({ text: `Te-ai căsătorit cu ${npc.name}!`, type: 'legend' });
-    } else {
-      alert('Cere vârsta >= 18 și relație >= 80.');
-    }
-  } else if (action === 'child') {
-    if (npc.married) {
-      state.children.push({ name: 'Copil_' + (state.children.length + 1), race: state.race });
-      state.log.unshift({ text: `S-a născut un copil împreună cu ${npc.name}!`, type: 'good' });
-    }
-  }
-  renderAll();
-}
+        document.getElementById("navalBossList").innerHTML = state.map.seas.map(s => `
+          <div class="slot-box" style="margin-bottom:6px;">
+            <b>${s.name}</b> <span class="small">(${s.sea})</span><br/>
+            <button class="btn" data-sea="${s.id}" style="margin-top:4px;">Navighează & Duel</button>
+          </div>
+        `).join("");
 
-function acceptInvite(id) {
-  state.partyInvites = state.partyInvites.filter(i => i.id !== id);
-  state.stats.power += 35;
-  state.log.unshift({ text: 'Ai acceptat invitația într-o echipă de elită (+35 Putere)!', type: 'legend' });
-  renderAll();
-}
+        document.querySelectorAll("[data-sea]").forEach(btn => {
+          btn.onclick = () => {
+            const seaBoss = state.map.seas.find(x => x.id === btn.dataset.sea);
+            openCombat(seaBoss, true);
+          };
+        });
 
-function die(reason) {
-  state.alive = false;
-  state.log.unshift({ text: `SFÂRȘITUL VIEȚII: ${reason}`, type: 'bad' });
-}
+        const canvas = document.getElementById("worldCanvas");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        const rng = mulberry32(hashSeed(state.worldSeed));
 
-function inheritNextGen() {
-  const relic = state.inventory[0] || null;
-  startNewLife({
-    name: state.name + ' Jr.',
-    gender: state.gender,
-    race: state.race,
-    hair: state.hair,
-    generation: state.generation,
-    activeTraits: [...state.activeTraits],
-    unlockedTraits: [...state.unlockedTraits],
-    coins: { gold: Math.floor(state.coins.gold / 2), silver: Math.floor(state.coins.silver / 2), bronze: 0 },
-    relic,
-    cores: [...state.cores]
-  });
-}
+        const seaGrad = ctx.createLinearGradient(0, 0, 0, h);
+        seaGrad.addColorStop(0, "#102733");
+        seaGrad.addColorStop(1, "#09151d");
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, 0, w, h);
 
-function switchTab(tab) {
-  ['life','stats','relations','inventory','tavern','dynasty'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-    document.querySelector(`nav.bottom button[data-tab="${t}"]`).classList.toggle('active', t === tab);
-  });
-}
+        // Drumuri între regiuni
+        ctx.strokeStyle = "rgba(212,175,55,0.22)";
+        ctx.setLineDash([4, 4]);
+        for (let i = 0; i < state.map.regions.length - 1; i++) {
+          const a = state.map.regions[i], b = state.map.regions[i + 1];
+          ctx.beginPath();
+          ctx.moveTo(a.x * w, a.y * h);
+          ctx.lineTo(b.x * w, b.y * h);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
 
-function renderAll() {
-  const s = state.stats;
-  document.getElementById('headerMeta').textContent = `${state.name} • ${state.race} • ${state.hair} • Rang ${state.rank} • Gen ${state.generation}`;
-  document.getElementById('coinBar').innerHTML = `
-    <span class="c-gold">${state.coins.gold} Aur</span>
-    <span class="c-silver">${state.coins.silver} Argint</span>
-    <span class="c-bronze">${state.coins.bronze} Bronz</span>
-  `;
+        // Continente & relief procedural
+        for (let i = 0; i < 24; i++) {
+          const cx = rng() * w, cy = rng() * h, rad = 40 + rng() * 75;
+          ctx.fillStyle = i % 3 === 0 ? "#465a39" : "#2f4329";
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(239,233,216,0.12)";
+          ctx.stroke();
+        }
 
-  document.getElementById('lifeSummary').textContent = `${state.name} — ${state.age} ani (${state.alive ? 'În viață' : 'Decedat'})`;
-  document.getElementById('lifeSub').textContent = `HP ${s.hp}% • Mană ${s.mana}/10000 • Putere ${s.power} • Karma ${s.karma}`;
-  document.getElementById('btnAgeUp').disabled = !state.alive;
+        // 16 regiuni terestre
+        state.map.regions.forEach(r => {
+          const px = r.x * w, py = r.y * h;
+          ctx.fillStyle = r.discovered ? "#d4af37" : "#7c8276";
+          ctx.beginPath();
+          ctx.arc(px, py, r.id === state.selectedRegionId ? 8 : 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#efe9d8";
+          ctx.font = "11px Georgia";
+          ctx.fillText(r.name.split(" ")[0], px + 8, py + 4);
+        });
 
-  const choicesEl = document.getElementById('eventChoices');
-  choicesEl.innerHTML = '';
-  if (state.currentEvent && state.alive) {
-    state.currentEvent.options.forEach((o, i) => {
-      const b = document.createElement('button');
-      b.className = 'primary';
-      b.textContent = o.label;
-      b.onclick = () => chooseEvent(i);
-      choicesEl.appendChild(b);
-    });
-  }
+        // 4 bosși navali
+        state.map.seas.forEach(s => {
+          const px = s.x * w, py = s.y * h;
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.moveTo(px, py - 8);
+          ctx.lineTo(px + 8, py + 7);
+          ctx.lineTo(px - 8, py + 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#ffb4b4";
+          ctx.font = "11px Georgia";
+          ctx.fillText(`⚓ ${s.sea}`, px + 10, py + 4);
+        });
 
-  document.getElementById('lifeLog').innerHTML = state.log
-    .map(l => `<div class="entry ${l.type}">${l.text}</div>`).join('');
+        canvas.onclick = (ev) => {
+          const rect = canvas.getBoundingClientRect();
+          const nx = (ev.clientX - rect.left) / rect.width;
+          const ny = (ev.clientY - rect.top) / rect.height;
+          let best = state.map.regions[0], bestD = 999;
+          state.map.regions.forEach(r => {
+            const d = Math.hypot(r.x - nx, r.y - ny);
+            if (d < bestD) { bestD = d; best = r; }
+          });
+          best.discovered = true;
+          state.selectedRegionId = best.id;
+          logChronicle(`Ai călătorit în ${best.name}.`);
+          saveState();
+          renderAll();
+        };
+      }
 
-  const statRows = [
-    ['HP', `${s.hp}%`, s.hp],
-    ['Mană', `${s.mana} / 10000`, s.mana / 100],
-    ['Magie', `${s.magic} / 10000`, s.magic / 100],
-    ['Putere (nelimitată)', `${s.power}`, Math.min(100, s.power / 3)],
-    ['Stamina', `${s.stamina} / 1000`, s.stamina / 10],
-    ['Endurance', `${s.endurance} / 1000`, s.endurance / 10],
-    ['Frumusețe', `${s.beauty} / 100`, s.beauty],
-    ['Carismă', `${s.charisma} / 100`, s.charisma],
-    ['Inteligență', `${s.intelligence} / 100`, s.intelligence],
-    ['Luck', `${s.luck}%`, s.luck],
-    ['Karma', `${s.karma}`, (s.karma + 100) / 2]
-  ];
-  document.getElementById('statsBox').innerHTML = '<h3 style="margin:0 0 10px">Statistici</h3>' +
-    statRows.map(([k, v, pct]) => `
-      <div class="stat-row">
-        <div class="stat-top"><span>${k}</span><strong>${v}</strong></div>
-        <div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>
-      </div>`).join('');
+      function spinRoulette() {
+        const weights = state.origin === "Royal"
+          ? [0.10, 0.20, 0.28, 0.26, 0.16]
+          : [0.42, 0.28, 0.18, 0.09, 0.03];
+        let acc = 0, r = Math.random(), rarity = "Comun";
+        for (let i = 0; i < RARITIES.length; i++) {
+          acc += weights[i];
+          if (r <= acc) { rarity = RARITIES[i]; break; }
+        }
+        const pool = MAGIC_POWERS_30.filter(p => p.rarity === rarity);
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        if (!state.powers.some(p => p.id === picked.id)) state.powers.push(picked);
+        document.getElementById("powerStatus").textContent = `Ruletă (${state.origin}): ${picked.name} [${picked.rarity}, ${picked.mana} Mană]`;
+        logChronicle(`Ruleta Arcană a acordat: ${picked.name} (${picked.rarity}).`);
+        saveState();
+        renderAll();
+      }
 
-  document.getElementById('statsTraits').innerHTML = TRAITS_DB.map(t => {
-    const unlocked = state.unlockedTraits.includes(t.id);
-    const active = state.activeTraits.includes(t.id);
-    return `<div class="trait-chip ${active ? 'active' : ''} ${unlocked ? '' : 'locked'}">${t.name}${active ? ' ★' : ''}</div>`;
-  }).join('');
+      function renderPowers() {
+        document.getElementById("ownedPowersCount").textContent = state.powers.length;
+        document.getElementById("ownedPowersList").innerHTML = state.powers.map(p => `
+          <div class="power-card"><b>${p.name}</b><br/><span class="small">${p.rarity} · ${p.mana} Mană · +${p.mod}</span></div>
+        `).join("");
+        document.getElementById("catalog30List").innerHTML = MAGIC_POWERS_30.map(p => `
+          <div class="power-card"><b>${p.id}. ${p.name}</b><br/><span class="small">${p.rarity} · ${p.mana} Mană</span></div>
+        `).join("");
+      }
 
-  document.getElementById('relationsList').innerHTML = state.relations.map(r => `
-    <div class="npc-card">
-      <div>
-        <strong>${r.name}</strong> <span class="pill">${r.role}</span>
-        <div class="sub">Relație: ${r.affinity}/100 ${r.married ? '• Căsătorit' : ''} ${r.inParty ? '• În echipă' : ''}</div>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button onclick="interactNpc('${r.id}','flirt')">Interacționează</button>
-        <button onclick="interactNpc('${r.id}','party')">${r.inParty ? 'Scoate' : 'Recrutează'}</button>
-        ${!r.married ? `<button onclick="interactNpc('${r.id}','marry')">Căsătorie</button>` : `<button class="gold" onclick="interactNpc('${r.id}','child')">Copil</button>`}
-      </div>
-    </div>`).join('');
+      function renderLife() {
+        const pregText = state.pregnancy
+          ? `Sarcină activă: luna ${state.pregnancy.month}/${state.pregnancy.targetMonths}`
+          : "Nicio sarcină activă";
+        document.getElementById("lifeSummary").innerHTML = `
+          <div>Vârstă: <b>${state.age.toFixed(1)}</b> / Longevitate estimată: <b>${state.lifespan}</b></div>
+          <div>${pregText}</div>
+          <div>Pet: <b>${state.pet}</b> · Tovarăș: <b>${state.companion}</b></div>
+        `;
 
-  document.getElementById('partyList').innerHTML = state.partyInvites.length
-    ? state.partyInvites.map(i => `<div class="npc-card"><div><strong>${i.team}</strong><div class="sub">${i.bonus}</div></div><button class="gold" onclick="acceptInvite('${i.id}')">Acceptă</button></div>`).join('')
-    : '<div class="sub">Nicio invitație nouă momentan. Crește în rang sau putere.</div>';
+        document.getElementById("vendettaBox").innerHTML = `
+          <div>Bounty curent: <b>${state.bounty}</b></div>
+          <div>Cicatrici: ${state.scars.join(", ") || "Niciuna"}</div>
+          <div>Blesteme/Doliu: ${state.curses.join(", ") || "Niciunul"}</div>
+          <div>Vendete active: ${state.vendettas.map(v => `${v.target} (pt ${v.victim})`).join("; ") || "Niciuna"}</div>
+        `;
 
-  document.getElementById('invCount').textContent = state.inventory.length;
-  document.getElementById('invCap').textContent = state.invCap;
-  document.getElementById('inventoryList').innerHTML = state.inventory.map(item => {
-    const eq = state.equippedId === item.id;
-    const block = canEquip(item);
-    return `<div class="item-card">
-      <div>
-        <strong class="rarity-${item.rarity.replace(' ', '\\ ')}">${item.name}</strong>
-        <span class="pill">${item.rarity}</span>
-        <div class="sub">ATK +${item.power || 0} • MAG +${item.magic || 0} ${block ? '• ' + block : ''}</div>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button onclick="equipItem('${item.id}')">${eq ? 'Echipat' : 'Echipează'}</button>
-        <button onclick="sellItem('${item.id}')">Vinde (${formatPrice(item)})</button>
-      </div>
-    </div>`;
-  }).join('');
+        const mBox = document.getElementById("mourningActions");
+        if (state.pendingMourning) {
+          const m = state.pendingMourning;
+          mBox.innerHTML = `<div class="slot-box"><b>Doliu: ${m.name}</b><br/>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+              <button class="btn" id="mBurial">Îngropare</button>
+              <button class="btn danger" id="mVendetta">Jurământ Vendetă</button>
+              <button class="btn" id="mLoot">Jefuire</button>
+              <button class="btn gold" id="mRitual">Ritual de Oase</button>
+            </div>
+          </div>`;
+          document.getElementById("mBurial").onclick = () => {
+            state.fame += 12; state.pendingMourning = null; logChronicle(`Îngropare cu onoruri pentru ${m.name}.`); saveState(); renderAll();
+          };
+          document.getElementById("mVendetta").onclick = () => {
+            state.vendettas.push({ target: m.killer, victim: m.name }); state.pendingMourning = null; logChronicle(`Jurământ de sânge pe ${m.killer}!`); saveState(); renderAll();
+          };
+          document.getElementById("mLoot").onclick = () => {
+            state.gold += 85; state.fame = Math.max(0, state.fame - 6); state.pendingMourning = null; logChronicle(`Ai jefuit câmpul după ${m.name}.`); saveState(); renderAll();
+          };
+          document.getElementById("mRitual").onclick = () => {
+            if (state.mana < 25) return alert("Ai nevoie de 25 Mană pentru Ritualul de Oase.");
+            state.mana -= 25;
+            state.curses.push("Ecou de Oase");
+            state.pendingMourning = null;
+            logChronicle(`Ritual de Oase împlinit pentru ${m.name}.`);
+            saveState(); renderAll();
+          };
+        } else {
+          mBox.innerHTML = "";
+        }
 
-  document.getElementById('coresList').innerHTML = state.cores.length
-    ? state.cores.map(c => `<span class="pill">Nucleu Dragon: ${c}</span>`).join(' ')
-    : '<div class="sub">Niciun nucleu încă. Învinge dragoni sau legende.</div>';
+        document.getElementById("chronicleBox").innerHTML = state.chronicle.map(c => `<div>• ${c}</div>`).join("");
+      }
 
-  document.getElementById('tavernList').innerHTML = `
-    <div class="item-card"><div><strong>Quest: Escortă Regală</strong><div class="sub">-40 Stamina • +90 Bronz, +Karma</div></div><button class="primary" onclick="doQuest('escort')">Acceptă</button></div>
-    <div class="item-card"><div><strong>Trade: Negustor de Relics</strong><div class="sub">2 Argint 50 Bronz • Armă aleatorie</div></div><button onclick="doQuest('trade')">Schimbă</button></div>
-  `;
+      function renderMarket() {
+        document.getElementById("marketGrid").innerHTML = MARKET_ITEMS.map(item => `
+          <div class="rivet-panel">
+            <b>${item.name}</b><br/>
+            <span class="small">${item.desc}</span><br/>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+              <span>🪙 ${item.cost}</span>
+              <button class="btn gold" data-buy="${item.id}">Cumpără</button>
+            </div>
+          </div>
+        `).join("");
 
-  document.getElementById('bossList').innerHTML = BOSSES_DB.map(b => `
-    <div class="boss-card">
-      <div>
-        <strong>${b.name}</strong> <span class="pill">${b.tier}</span>
-        <div class="sub">HP ${b.hp} • Putere ${b.power} ${b.core ? '• Nucleu ' + b.core : ''}</div>
-      </div>
-      <button class="danger" onclick="fightBoss('${b.id}')">Înfruntă</button>
-    </div>`).join('');
+        document.querySelectorAll("[data-buy]").forEach(btn => {
+          btn.onclick = () => {
+            const it = MARKET_ITEMS.find(x => x.id === btn.dataset.buy);
+            if (!it || state.gold < it.cost) return;
+            state.gold -= it.cost;
+            if (it.type === "ship") { state.hasShip = true; state.hullHp = 100; }
+            else if (it.type === "repair") { state.hullHp = Math.min(100, state.hullHp + 35); }
+            else if (it.type === "amnesty") { state.bounty = Math.max(0, state.bounty - 30); }
+            else {
+              state.inventory.push({
+                id: `${it.id}_${Date.now()}`,
+                name: it.name,
+                type: it.type,
+                slot: it.slot || null,
+                rarity: it.rarity || "Comun",
+                durability: 100,
+                mod: it.mod || 0,
+                healHp: it.healHp || 0,
+                healMp: it.healMp || 0,
+                sacred: !!it.sacred
+              });
+            }
+            logChronicle(`Ai cumpărat: ${it.name}.`);
+            saveState();
+            renderAll();
+          };
+        });
+      }
 
-  document.getElementById('dynastyBox').innerHTML = `
-    <h3 style="margin-top:0">Dinastie & Copii</h3>
-    <p>Generația: <strong>${state.generation}</strong> • Copii: <strong>${state.children.length}</strong></p>
-    ${!state.alive ? `<button class="gold" onclick="inheritNextGen()">Continuă cu Moștenitorul</button>` : '<div class="sub">Poți continua dinastiei după ce mori (sau din meniul Copil după căsătorie).</div>'}
-  `;
-}
+      function openCombat(boss, isNaval) {
+        if (isNaval && !state.hasShip) {
+          alert("Ai nevoie de o navă din Market pentru bosșii de pe ape!");
+          return;
+        }
+        combatCtx = { boss: { ...boss, curHp: boss.hp, phase: 1 }, isNaval, finished: false };
+        document.getElementById("combatPostOptions").innerHTML = "";
+        document.getElementById("combatLog").innerHTML = `<div>Începe duelul cu <b>${boss.name}</b> (${isNaval ? "Naval" : "Terestru"}).</div>`;
+        document.getElementById("combatOverlay").classList.add("open");
+        renderCombat();
+      }
 
-function saveGame() {
-  localStorage.setItem('mythiclife_v01', JSON.stringify(state));
-  alert('Salvat!');
-}
-function loadSaved() {
-  const raw = localStorage.getItem('mythiclife_v01');
-  if (!raw) { alert('Nu există salvare.'); return; }
-  state = JSON.parse(raw);
-  document.getElementById('creatorScreen').classList.add('hidden');
-  document.getElementById('gameScreen').classList.remove('hidden');
-  document.getElementById('bottomNav').classList.remove('hidden');
-  renderAll();
-}
-function resetToCreator() {
-  document.getElementById('gameScreen').classList.add('hidden');
-  document.getElementById('bottomNav').classList.add('hidden');
-  document.getElementById('creatorScreen').classList.remove('hidden');
-  renderCreatorTraits();
-}
+      function renderCombat() {
+        if (!combatCtx) return;
+        const { boss, isNaval } = combatCtx;
+        document.getElementById("combatTitle").textContent = `COMBAT MODE — ${boss.name}`;
+        document.getElementById("combatPlayerSvg").innerHTML = svgPortrait(state.name, { scars: state.scars });
+        document.getElementById("combatBossSvg").innerHTML = svgPortrait(boss.name, { isBoss: true, phase: boss.phase });
+        document.getElementById("combatPlayerName").textContent = state.name;
+        document.getElementById("combatTeamLine").textContent = `Pet: ${state.pet} · Tovarăș: ${state.companion}`;
+        document.getElementById("combatBossName").textContent = boss.name;
+        document.getElementById("combatBossType").textContent = isNaval ? `Boss Naval (Carenă ${state.hullHp}%)` : "Boss Terestru";
+        document.getElementById("combatPhaseTag").textContent = boss.phase === 2 ? "FAZA II (CRĂPAT)" : "FAZA I";
 
-renderCreatorTraits();
-</script>
+        document.getElementById("combatHpBar").style.width = `${(state.hp / state.maxHp) * 100}%`;
+        document.getElementById("combatManaBar").style.width = `${(state.mana / state.maxMana) * 100}%`;
+        document.getElementById("combatBossHpBar").style.width = `${(boss.curHp / boss.hp) * 100}%`;
+        document.getElementById("combatPlayerStats").textContent = `HP ${state.hp}/${state.maxHp} · Mană ${state.mana}/${state.maxMana}`;
+        document.getElementById("combatBossStats").textContent = `HP ${boss.curHp}/${boss.hp}`;
+
+        const actions = [
+          { label: "Oțel (d20)", run: () => {
+            const w = state.inventory.find(i => i.id === state.equippedWeaponId);
+            const r = rollD20(3 + (w?.mod || 0));
+            document.getElementById("combatDiceTag").textContent = `d20: ${r.raw}`;
+            const dmg = Math.max(8, r.total * 2);
+            boss.curHp = Math.max(0, boss.curHp - dmg);
+            if (w) w.durability = Math.max(0, w.durability - 4);
+            combatLog(`Oțel (d20=${r.raw}): -${dmg} HP.`);
+          }},
+          { label: "Magie (20 Mană)", run: () => {
+            if (state.mana < 20) return combatLog("Mană insuficientă!");
+            state.mana -= 20;
+            const mod = state.powers.reduce((m, p) => Math.max(m, p.mod), 2);
+            const dmg = 26 + mod * 5;
+            boss.curHp = Math.max(0, boss.curHp - dmg);
+            combatLog(`Magie: -${dmg} HP.`);
+          }},
+          { label: "Pet / Echipă", run: () => {
+            const dmg = 18;
+            boss.curHp = Math.max(0, boss.curHp - dmg);
+            combatLog(`${state.pet} & ${state.companion} lovesc: -${dmg} HP.`);
+          }},
+          { label: "Teatru", run: () => {
+            const r = rollD20(state.origin === "Royal" ? 4 : 1);
+            document.getElementById("combatDiceTag").textContent = `d20: ${r.raw}`;
+            combatLog(`Teatru: ${r.total >= 14 ? "Inamicul ezită (-5 ATK)." : "Nicio schimbare."}`);
+            if (r.total >= 14) boss.atk = Math.max(6, boss.atk - 5);
+          }},
+          { label: "Gardă", run: () => {
+            state.mana = Math.min(state.maxMana, state.mana + 12);
+            combatCtx.guarded = true;
+            combatLog("Gardă: +12 Mană, atacul următor e redus.");
+          }}
+        ];
+
+        const box = document.getElementById("combatActions");
+        box.innerHTML = "";
+        actions.forEach(a => {
+          const b = document.createElement("button");
+          b.className = "btn";
+          b.textContent = a.label;
+          b.disabled = combatCtx.finished;
+          b.onclick = () => {
+            a.run();
+            if (boss.curHp <= 0) {
+              combatCtx.finished = true;
+              state.fame += 18;
+              state.gold += 140;
+              logChronicle(`Ai învins ${boss.name}!`);
+              combatLog("<b style='color:#4ade80'>Victorie! Alege soarta inamicului:</b>");
+              document.getElementById("combatPostOptions").innerHTML = `
+                <button class="btn gold" id="optCapture">Captură</button>
+                <button class="btn" id="optInterrogate">Interogare</button>
+                <button class="btn danger" id="optExecute">Execuție (+Bounty)</button>
+              `;
+              document.getElementById("optCapture").onclick = () => { logChronicle(`${boss.name} capturat.`); closeCombat(); };
+              document.getElementById("optInterrogate").onclick = () => { state.gold += 50; logChronicle(`Interogare reușită (+50 aur).`); closeCombat(); };
+              document.getElementById("optExecute").onclick = () => { state.bounty += 20; state.fame += 10; logChronicle(`Execuție publică: ${boss.name}.`); closeCombat(); };
+              renderCombat();
+              return;
+            }
+            if (boss.curHp <= boss.hp * 0.5 && boss.phase === 1) {
+              boss.phase = 2;
+              combatLog(`<span style="color:#f59e0b">${boss.name} intră în Faza II!</span>`);
+            }
+            const r = rollD20(boss.phase === 2 ? 4 : 0);
+            const rawDmg = boss.atk + Math.floor(r.total / 4);
+            const dmg = combatCtx.guarded ? Math.round(rawDmg * 0.5) : rawDmg;
+            combatCtx.guarded = false;
+            state.hp = Math.max(0, state.hp - dmg);
+            if (isNaval && state.hasShip) state.hullHp = Math.max(10, state.hullHp - 6);
+            if (r.critSuccess && state.scars.length < 4) state.scars.push(`Cicatrice de la ${boss.name}`);
+            combatLog(`Contraatac (d20=${r.raw}): -${dmg} HP.`);
+            if (state.hp <= 0) {
+              combatCtx.finished = true;
+              state.hp = Math.round(state.maxHp * 0.45);
+              state.bounty += 25;
+              logChronicle(`Înfrângere cu ${boss.name}.`);
+              combatLog("<b style='color:#f87171'>Înfrângere! Retrage-te pentru a continua.</b>");
+            }
+            saveState();
+            renderCombat();
+            renderHud();
+          };
+          box.appendChild(b);
+        });
+      }
+
+      function combatLog(html) {
+        const el = document.getElementById("combatLog");
+        el.innerHTML += `<div>${html}</div>`;
+        el.scrollTop = el.scrollHeight;
+      }
+
+      function closeCombat() {
+        combatCtx = null;
+        document.getElementById("combatOverlay").classList.remove("open");
+        saveState();
+        renderAll();
+      }
+
+      function renderAll() {
+        renderHud();
+        renderCreator();
+        renderInventory();
+        renderWorld();
+        renderPowers();
+        renderLife();
+        renderMarket();
+      }
+
+      document.querySelectorAll("#navTabs .btn").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll("#navTabs .btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+          document.getElementById(`view-${btn.dataset.view}`).classList.add("active");
+        };
+      });
+
+      document.querySelectorAll("[data-filter]").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.invFilter = btn.dataset.filter;
+          renderInventory();
+        };
+      });
+
+      document.getElementById("btnDeleteSelected").onclick = () => {
+        const it = state.inventory.find(x => x.id === state.selectedInvId);
+        if (!it) return;
+        if (it.sacred && !confirm("Artefact sacru! Sigur îl distrugi?")) return;
+        state.inventory = state.inventory.filter(x => x.id !== it.id);
+        if (state.equippedWeaponId === it.id) {
+          state.equippedWeaponId = state.inventory.find(x => x.type === "weapon")?.id || null;
+        }
+        Object.keys(state.equippedArmor).forEach(k => {
+          if (state.equippedArmor[k] === it.id) state.equippedArmor[k] = null;
+        });
+        state.selectedInvId = null;
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("selPreset").onchange = (e) => {
+        const p = PRESETS[e.target.value];
+        if (!p) return;
+        state.origin = p.origin;
+        state.maxHp = p.hp; state.hp = p.hp;
+        state.maxMana = p.mana; state.mana = p.mana;
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnApplyCreator").onclick = () => {
+        state.name = document.getElementById("inpName").value.trim() || "Fără Nume";
+        state.origin = document.getElementById("selOrigin").value;
+        logChronicle(`Profil actualizat: ${state.name} (${state.origin}).`);
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnSpinStart").onclick = spinRoulette;
+      document.getElementById("btnRollRoulette").onclick = spinRoulette;
+
+      document.getElementById("btnBlackMarketScroll").onclick = () => {
+        if (state.gold < 90) return;
+        state.gold -= 90;
+        const pool = MAGIC_POWERS_30.filter(p => ["Epic", "Legendar", "Mitologic"].includes(p.rarity));
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (!state.powers.some(p => p.id === pick.id)) state.powers.push(pick);
+        logChronicle(`Piața Neagră: sul ${pick.name} (${pick.rarity}).`);
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnFusePowers").onclick = () => {
+        if (state.powers.length < 2 || state.mana < 35) return alert("Ai nevoie de ≥2 puteri și 35 Mană.");
+        state.mana -= 35;
+        const [a, b] = state.powers.splice(0, 2);
+        const r = rollD20(state.origin === "Royal" ? 2 : 0);
+        if (r.critFail) {
+          state.scars.push("Arsură Arcană");
+          state.curses.push("Ecou de Jar");
+          logChronicle("Fuziune eșuată critic!");
+        } else {
+          const idx = Math.min(RARITIES.length - 1, Math.max(RARITIES.indexOf(a.rarity), RARITIES.indexOf(b.rarity)) + 1);
+          const rarity = RARITIES[idx];
+          const meta = FUSION_META[rarity];
+          state.powers.unshift({
+            id: Date.now(),
+            name: `Fuziune: ${a.name.split(" ")[0]} × ${b.name.split(" ")[0]}`,
+            rarity,
+            mana: meta.mana,
+            mod: meta.mod
+          });
+          logChronicle(`Fuziune reușită (${rarity}, ${meta.mana} Mană, +${meta.mod}).`);
+        }
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnStartPregnancy").onclick = () => {
+        if (state.pregnancy) return;
+        state.pregnancy = { month: 0, targetMonths: Math.random() < 0.5 ? 9 : 10 };
+        logChronicle(`Sarcină începută (${state.pregnancy.targetMonths} luni).`);
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnSimulateDeath").onclick = () => {
+        state.pendingMourning = { name: state.companion, killer: "Cultul Abisului" };
+        state.curses.push(`Doliu: ${state.companion}`);
+        logChronicle(`${state.companion} a căzut în luptă.`);
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnProxyDuel").onclick = () => {
+        const r = rollD20(state.fame >= 15 ? 3 : 0);
+        if (r.total >= 12) {
+          state.fame += 10;
+          logChronicle(`Duel prin procură câștigat de ${state.companion} (+10 Faimă).`);
+        } else {
+          state.pendingMourning = { name: state.companion, killer: "Campionul Rival" };
+          logChronicle(`Duel prin procură pierdut — ${state.companion} a căzut.`);
+        }
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnCourtBetrayal").onclick = () => {
+        state.bounty += 15;
+        state.gold = Math.max(0, state.gold - 40);
+        logChronicle("Trădare la curte! Ai pierdut 40 aur și ai primit +15 Bounty.");
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnRoadEvent").onclick = () => {
+        const events = [
+          () => { state.gold += 55; logChronicle("Eveniment de drum: caravana părăsită (+55 aur)."); },
+          () => { state.bounty += 10; logChronicle("Eveniment de drum: ambuscadă de bandă (+10 Bounty)."); },
+          () => { state.mana = Math.min(state.maxMana, state.mana + 25); logChronicle("Eveniment de drum: izvor arcan (+25 Mană)."); }
+        ];
+        events[Math.floor(Math.random() * events.length)]();
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnNextMonth").onclick = () => {
+        state.age = +(state.age + 1 / 12).toFixed(2);
+        state.mana = Math.min(state.maxMana, state.mana + 10);
+        if (state.pregnancy) {
+          state.pregnancy.month += 1;
+          if (state.pregnancy.month >= state.pregnancy.targetMonths) {
+            logChronicle(`Naștere la ${state.pregnancy.targetMonths} luni! Dinastia continuă.`);
+            state.pregnancy = null;
+          }
+        }
+        if (state.age >= state.lifespan) {
+          logChronicle("Cronica MC-ului s-a încheiat (longevitate atinsă).");
+          state.age = 12;
+          state.lifespan = 60 + Math.floor(Math.random() * 35);
+          state.fame += 25;
+        }
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById("btnSaveNow").onclick = () => { saveState(); alert("Salvat în localStorage."); };
+      document.getElementById("btnExportJson").onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `mythiclife-v02-${state.worldSeed}.json`;
+        a.click();
+      };
+      const fileInput = document.getElementById("fileImportJson");
+      document.getElementById("btnImportJson").onclick = () => fileInput.click();
+      fileInput.onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            state = migrateState(parsed);
+            saveState();
+            renderAll();
+            alert("Cronica JSON a fost importată.");
+          } catch {
+            alert("Fișier JSON invalid.");
+          }
+        };
+        reader.readAsText(file);
+        fileInput.value = "";
+      };
+
+      document.getElementById("btnNewSave").onclick = () => {
+        if (!confirm("Începi un save nou cu seed nou pentru hartă?")) return;
+        state = createNewState();
+        saveState();
+        renderAll();
+      };
+      document.getElementById("btnCombatRetreat").onclick = closeCombat;
+
+      saveState();
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
