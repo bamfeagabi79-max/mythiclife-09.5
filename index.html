@@ -3,21 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MythicLife v0.5 — Atlas & Cronica</title>
+  <title>MythicLife v0.6 — Dark Fantasy Atlas & Cronica</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #131924;
-      --panel-2: #192231;
-      --panel-3: #212c40;
+      --bg: #090b10;
+      --panel: #12151f;
+      --panel-2: #181d2b;
+      --panel-3: #22293d;
       --ink: #f4efe6;
-      --muted: #9aa6ba;
+      --muted: #a4aec2;
       --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.16);
-      --line: rgba(255, 255, 255, 0.11);
+      --gold-bright: #f2d36b;
+      --crimson: #8f1d2c;
+      --crimson-bright: #d9384e;
+      --line: rgba(212, 175, 55, 0.24);
       --ok: #34d399;
       --warn: #fbbf24;
       --bad: #f87171;
+      --sea: #38bdf8;
       --radius: 16px;
     }
 
@@ -25,38 +28,54 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at top, #182336 0%, var(--bg) 62%);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(143, 29, 44, 0.18), transparent 46%),
+        radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.08), transparent 42%),
+        var(--bg);
       color: var(--ink);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      min-height: 100vh;
     }
     button, input, select { font: inherit; color: inherit; }
+    canvas, img.pixel { image-rendering: pixelated; }
 
-    /* BITLIFE-STYLE CREATOR SHELL */
-    .creator-screen {
+    /* ORNAMENTED DARK FANTASY FRAMES */
+    .frame {
+      background: linear-gradient(180deg, rgba(24, 29, 43, 0.96), rgba(14, 17, 26, 0.99));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03), 0 14px 36px rgba(0,0,0,0.45);
+      position: relative;
+    }
+    .frame::before, .frame::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--gold);
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .frame::before { top: 5px; left: 5px; border-top: 2px solid; border-left: 2px solid; }
+    .frame::after { bottom: 5px; right: 5px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    /* CREATOR SCREEN (BITLIFE-INSPIRED, SEPARATE FROM GAME) */
+    .creator-wrap {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px 14px 40px;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(212, 175, 55, 0.12), transparent 40%),
-        radial-gradient(circle at 80% 90%, rgba(56, 189, 248, 0.1), transparent 45%),
-        var(--bg);
+      padding: 18px 12px 44px;
     }
     .creator-card {
       width: 100%;
-      max-width: 680px;
-      background: var(--panel);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 24px;
+      max-width: 780px;
       padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .creator-top {
+    .creator-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -64,49 +83,74 @@
       border-bottom: 1px solid var(--line);
       padding-bottom: 12px;
     }
-    .creator-top h1 { margin: 0; font-size: 1.25rem; color: var(--gold); }
-    .bit-hero {
+    .creator-head h1 { margin: 0; font-size: 1.3rem; color: var(--gold-bright); letter-spacing: 0.04em; }
+    .creator-hero {
       display: flex;
       gap: 16px;
       align-items: center;
+      flex-wrap: wrap;
       background: var(--panel-2);
       border: 1px solid var(--line);
-      border-radius: 20px;
+      border-radius: 18px;
       padding: 14px;
-      flex-wrap: wrap;
     }
-    .bit-rows { display: flex; flex-direction: column; gap: 10px; }
-    .bit-row {
+    .creator-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) { .creator-grid { grid-template-columns: 1fr; } }
+    .field {
       background: var(--panel-2);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 11px 14px;
+      border-radius: 14px;
+      padding: 10px 12px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 6px;
     }
-    .bit-row label { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
-    .bit-row input, .bit-row select {
+    .field label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .field input, .field select {
       background: var(--panel-3);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 8px 12px;
-      min-width: 170px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 8px 10px;
+      width: 100%;
+    }
+    .hair-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 6px;
+      max-height: 196px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .hair-chip {
+      background: var(--panel-3);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .hair-chip.active {
+      border-color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.18);
+      font-weight: 700;
     }
 
-    /* GAME TOPBAR */
+    /* TOPBAR */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(11, 14, 20, 0.94);
+      background: rgba(9, 11, 16, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
     }
     .topbar-inner {
-      max-width: 1160px;
+      max-width: 1220px;
       margin: 0 auto;
       padding: 10px 12px 0;
       display: flex;
@@ -116,39 +160,44 @@
     .row-1, .row-2 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .row-1 { justify-content: space-between; }
     .identity { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .brand { font-weight: 800; color: var(--gold); white-space: nowrap; }
-    .sub-id { color: var(--muted); font-size: 0.83rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand { font-weight: 800; color: var(--gold-bright); white-space: nowrap; }
+    .sub-id { color: var(--muted); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .vitals { display: flex; gap: 5px; flex-wrap: wrap; }
     .pill {
       background: var(--panel-2);
       border: 1px solid var(--line);
       border-radius: 999px;
       padding: 3px 9px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       white-space: nowrap;
     }
-    .pill strong { color: var(--gold); }
+    .pill strong { color: var(--gold-bright); }
 
     .btn {
       background: var(--panel-2);
-      border: 1px solid var(--line);
+      border: 1px solid rgba(255,255,255,0.14);
       border-radius: 12px;
       padding: 8px 12px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       cursor: pointer;
       white-space: nowrap;
-      transition: border-color 0.15s, transform 0.08s;
+      transition: border-color 0.14s, transform 0.07s;
     }
     .btn:hover:not(:disabled) { border-color: var(--gold); }
     .btn:active:not(:disabled) { transform: scale(0.98); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn.primary {
-      background: linear-gradient(180deg, #e8ca5e, var(--gold));
-      color: #141006;
-      border-color: var(--gold);
+      background: linear-gradient(180deg, #f3d678, var(--gold));
+      color: #161105;
+      border-color: var(--gold-bright);
       font-weight: 800;
     }
-    .btn.danger { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+    .btn.crimson {
+      background: linear-gradient(180deg, var(--crimson-bright), var(--crimson));
+      border-color: rgba(248, 113, 113, 0.5);
+      font-weight: 700;
+    }
+    .btn.danger { border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
     .spacer { flex: 1; }
 
     .menu-wrap { position: relative; }
@@ -164,7 +213,7 @@
       display: none;
       flex-direction: column;
       gap: 4px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.7);
       z-index: 60;
     }
     .menu-pop.open { display: flex; }
@@ -193,33 +242,28 @@
       border: 1px solid transparent;
       border-radius: 11px;
       padding: 7px 13px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--muted);
       cursor: pointer;
       white-space: nowrap;
     }
     .tab.active {
       color: var(--ink);
-      background: var(--gold-soft);
-      border-color: rgba(212, 175, 55, 0.5);
+      background: rgba(212, 175, 55, 0.16);
+      border-color: rgba(212, 175, 55, 0.55);
       font-weight: 700;
     }
 
-    /* MAIN */
+    /* MAIN CONTENT */
     .wrap {
-      max-width: 1160px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 14px 12px 76px;
+      padding: 14px 12px 84px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    .card {
-      background: linear-gradient(180deg, rgba(25, 34, 49, 0.94), rgba(15, 20, 30, 0.98));
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 15px;
-    }
+    .card { padding: 16px; }
     .card-head {
       display: flex;
       align-items: center;
@@ -228,14 +272,14 @@
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
-    .card-head h2 { margin: 0; font-size: 1.06rem; color: var(--gold); }
-    .muted { color: var(--muted); font-size: 0.84rem; }
+    .card-head h2 { margin: 0; font-size: 1.08rem; color: var(--gold-bright); }
+    .muted { color: var(--muted); font-size: 0.83rem; }
 
     .stack { display: flex; flex-direction: column; gap: 9px; }
     .row-card {
       background: var(--panel-2);
-      border: 1px solid var(--line);
-      border-radius: 13px;
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px;
       padding: 11px 13px;
       display: flex;
       align-items: center;
@@ -244,33 +288,33 @@
       flex-wrap: wrap;
     }
     .row-card.selected { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
-    .row-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 
     .tag {
       display: inline-block;
       font-size: 0.72rem;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255,255,255,0.08);
       color: var(--muted);
     }
     .tag.ok { background: rgba(52, 211, 153, 0.16); color: var(--ok); }
     .tag.warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
     .tag.bad { background: rgba(248, 113, 113, 0.18); color: var(--bad); }
-    .tag.sea { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .tag.sea { background: rgba(56, 189, 248, 0.18); color: var(--sea); }
     .tag.rel { background: rgba(244, 114, 182, 0.18); color: #f9a8d4; }
 
-    /* ATLAS CANVAS */
+    /* ATLAS */
     .atlas-wrap {
       position: relative;
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 15px;
       overflow: hidden;
-      background: #0b1824;
+      background: #0a1826;
     }
     .atlas-canvas {
       width: 100%;
-      height: 360px;
+      height: 410px;
       display: block;
       cursor: grab;
       touch-action: none;
@@ -284,18 +328,18 @@
       gap: 6px;
     }
     .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
-    .log { display: flex; flex-direction: column; gap: 6px; max-height: 310px; overflow-y: auto; }
+    .log { display: flex; flex-direction: column; gap: 6px; max-height: 330px; overflow-y: auto; }
     .log-item {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       padding: 8px 11px;
       border-left: 3px solid var(--gold);
       background: var(--panel-2);
       border-radius: 0 10px 10px 0;
     }
 
-    /* BAG LAYOUT */
-    .bag-layout { display: grid; grid-template-columns: 245px 1fr; gap: 14px; align-items: start; }
-    @media (max-width: 740px) { .bag-layout { grid-template-columns: 1fr; } }
+    /* BAG */
+    .bag-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 760px) { .bag-layout { grid-template-columns: 1fr; } }
     .portrait-box {
       background: var(--panel-2);
       border: 1px solid var(--line);
@@ -307,11 +351,11 @@
       gap: 8px;
     }
 
-    /* MODAL */
+    /* MODAL & COMBAT */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 10, 0.84);
+      background: rgba(4, 6, 10, 0.86);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
@@ -322,12 +366,9 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 760px;
+      max-width: 800px;
       max-height: 92vh;
       overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      border-radius: 18px;
       padding: 16px;
     }
     .stage {
@@ -335,27 +376,52 @@
       grid-template-columns: 1fr auto 1fr;
       gap: 10px;
       align-items: center;
-      background: radial-gradient(circle at center, #25334a, #0d1420);
+      background: radial-gradient(circle at center, #281924, #0c111b);
       border: 1px solid var(--line);
       border-radius: 15px;
       padding: 12px;
       margin: 10px 0;
     }
-    @media (max-width: 600px) { .stage { grid-template-columns: 1fr; text-align: center; } }
+    @media (max-width: 620px) { .stage { grid-template-columns: 1fr; text-align: center; } }
     .fighter { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .bar { width: 100%; max-width: 210px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
-    .bar > i { display: block; height: 100%; background: var(--ok); }
-    .bar.enemy > i { background: var(--bad); }
+    .bar {
+      width: 100%;
+      max-width: 220px;
+      height: 11px;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(212,175,55,0.35);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #10b981, #34d399); }
+    .bar.enemy > i { background: linear-gradient(90deg, #991b1b, #ef4444); }
+
+    .d20-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(212,175,55,0.4);
+    }
+    .d20-spin { animation: d20Spin 0.65s ease-in-out; }
+    @keyframes d20Spin {
+      0% { transform: rotate(0deg) scale(0.85); }
+      50% { transform: rotate(180deg) scale(1.18); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
 
     .toast {
       position: fixed;
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1a2436;
+      background: var(--panel);
       border: 1px solid var(--gold);
       color: var(--ink);
-      padding: 9px 15px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 0.84rem;
       opacity: 0;
@@ -370,12 +436,12 @@
   <div id="appRoot"></div>
 
   <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
-    <div class="modal" id="modalBox"></div>
+    <div class="modal frame" id="modalBox"></div>
   </div>
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'mythiclife_v05_save';
+    const STORAGE_KEY = 'mythiclife_v06_save';
     const MAX_POWERS = 3;
     const START_BUDGET = 6;
 
@@ -389,21 +455,41 @@
       Celest:   { skin: '#fff3d6', ear: 'wing',   hpMod: 14,  manaMod: 35, atkMod: 4, perk: 'Lumină & Autoritate' }
     };
 
-    const HAIR_STYLES = [
-      'Scurt', 'Lung', 'Crestă', 'Pleșuv', 'Coadă de cal',
-      'Bucle', 'Împletituri', 'Bob', 'Păr rebel'
+    const HAIR_COLORS = {
+      'Negru Corb':        '#191d26',
+      'Castaniu Închis':   '#3d271c',
+      'Șaten Cald':        '#6e4730',
+      'Castaniu Roșcat':   '#8b4528',
+      'Blond Grâu':        '#d9b65a',
+      'Blond Cenușiu':     '#b9b29f',
+      'Roșcat Cupru':      '#b4532a',
+      'Arămiu':            '#cf6d28',
+      'Vișiniu':           '#881337',
+      'Argintiu':          '#cbd5e1',
+      'Alb Gheață':        '#eef6ff',
+      'Albastru Nocturn':  '#1e3a8a',
+      'Turcoaz Abisal':    '#0f766e',
+      'Mov Amurg':         '#6d28d9',
+      'Smarald Silvic':    '#15803d'
+    };
+
+    const BOY_HAIRSTYLES = [
+      'Scurt Militar', 'Breton Rebel', 'Țepi de Fier', 'Crestă Vikingă', 'Undă Lungă',
+      'Coadă Joasă', 'Bucle Dese', 'Pleșuv', 'Frunte Curată', 'Șuvițe Asimetrice',
+      'Coamă de Lup', 'Împletituri Laterale', 'Tuns Zero', 'Pompadour', 'Bob Masculin',
+      'Păr în Vânt', 'Cărar pe Mijloc', 'Bucle Scurte', 'Crestă Subțire', 'Coamă Regală',
+      'Coadă de Războinic', 'Franjuri Cenușii', 'Cascadă', 'Țepi Arcani', 'Spate Dat',
+      'Bucle Rebele', 'Crestă de Dragon', 'Tuns Trepte', 'Păr de Mercenar', 'Coamă de Umbră'
     ];
 
-    const HAIR_COLORS = {
-      'Negru Corb':        '#1e2430',
-      'Castaniu':          '#5c3a28',
-      'Șaten':             '#8b5a3c',
-      'Blond Grâu':        '#d9b65a',
-      'Roșcat Cupru':      '#b4532a',
-      'Argintiu':          '#cbd5e1',
-      'Vișiniu':           '#881337',
-      'Albastru Nocturn':  '#1e3a8a'
-    };
+    const GIRL_HAIRSTYLES = [
+      'Cascadă Lungă', 'Coadă Înaltă', 'Împletituri Coroană', 'Bucle Regale', 'Bob Clasic',
+      'Pixie Curajos', 'Șuvițe în Vânt', 'Coadă Dublă', 'Coc Împletit', 'Valuri de Mare',
+      'Breton Drept', 'Coamă Elfă', 'Împletitură Laterală', 'Bucle Scurte', 'Păr până la Umeri',
+      'Cozi de Valkyrie', 'Coc Lejer', 'Cascadă Ondulată', 'Coadă Panglică', 'Șuvițe Rebele',
+      'Împletituri Nordic', 'Bob Asimetric', 'Bucle de Foc', 'Coadă de Cometa', 'Valuri de Umbră',
+      'Coc Prințesă', 'Coamă Sălbatică', 'Franjuri Fine', 'Coadă Trecută', 'Bucle Celeste'
+    ];
 
     const CLASSES = {
       Commoner: { hp: 95,  mana: 75,  gold: 260, rank: 'Commoner', pool: ['Scânteie', 'Pas Sprinten', 'Piele Tare', 'Lovitură Dublă'] },
@@ -430,45 +516,58 @@
 
     const KINGDOMS = [
       {
-        id: 'k1', name: 'Valenhold', x: 205, y: 125, type: 'land', biome: 'Nord & Munți', status: 'Război',
+        id: 'k1', name: 'Valenhold', x: 215, y: 120, type: 'land', biome: 'Nord & Munți', status: 'Război', banner: '#8f1d2c',
         cities: ['Cetatea Cenușii', 'Portul Vechi', 'Valea Forjelor'],
         locations: ['Sanctuarul Ruinat', 'Mina de Fier', 'Hanul Corbului'],
-        boss: { name: 'Malakor Coroana', hp: 360, atk: 46, reward: 280, waves: ['Gardian Rătăcit', 'Cavaler Cenușiu', 'Călău de Fier'] }
+        boss: { name: 'Malakor Coroana', hp: 420, atk: 54, reward: 320, waves: ['Gardian Rătăcit', 'Cavaler Cenușiu', 'Călău de Fier'] }
       },
       {
-        id: 'k2', name: 'Arhipelagul Stelar', x: 515, y: 195, type: 'sea', biome: 'Ocean & Insule', status: 'Furtună',
-        cities: ['Golful Furtunilor', 'Insula Sticlei'],
+        id: 'k2', name: 'Arhipelagul Stelar', x: 520, y: 205, type: 'sea', biome: 'Ocean & Insule', status: 'Furtună', banner: '#0f766e',
+        cities: ['Golful Furtunilor', 'Insula Sticlei', 'Atolul Corbului'],
         locations: ['Epava Coroanei', 'Farul Înecat', 'Reciful Oaselor'],
-        boss: { name: 'Leviatanul Abisului', hp: 440, atk: 54, reward: 360, waves: ['Corsar al Ceții', 'Harponier', 'Sirena Spărgătoare'] }
+        boss: { name: 'Leviatanul Abisului', hp: 510, atk: 62, reward: 410, waves: ['Corsar al Ceții', 'Harponier', 'Sirena Spărgătoare'] }
       },
       {
-        id: 'k3', name: 'Silvania de Fier', x: 810, y: 135, type: 'land', biome: 'Codru Adânc', status: 'Asediu',
+        id: 'k3', name: 'Silvania de Fier', x: 815, y: 128, type: 'land', biome: 'Codru Adânc', status: 'Asediu', banner: '#15803d',
         cities: ['Bastionul Estic', 'Târgul Rădăcinii'],
         locations: ['Crângul Străvechi', 'Turnul de Veghe', 'Cripta Regelui'],
-        boss: { name: 'Arhitectul Plăcilor', hp: 400, atk: 50, reward: 320, waves: ['Cercetaș', 'Brut de Piatră', 'Inquisitor'] }
+        boss: { name: 'Arhitectul Plăcilor', hp: 460, atk: 58, reward: 360, waves: ['Cercetaș', 'Brut de Piatră', 'Inchizitor'] }
       },
       {
-        id: 'k4', name: 'Deșertul Roșu', x: 255, y: 315, type: 'land', biome: 'Savana Aridă', status: 'Comerț',
+        id: 'k4', name: 'Deșertul Roșu', x: 255, y: 315, type: 'land', biome: 'Savana Aridă', status: 'Comerț', banner: '#b4532a',
         cities: ['Orașul Sticlei', 'Oaza Cenușii'],
         locations: ['Caravanserai', 'Catacombe', 'Arena Nisipului'],
-        boss: { name: 'Sultana Eclipsei', hp: 480, atk: 58, reward: 420, waves: ['Gardă Solară', 'Mag al Nisipului', 'Colos de Aramă'] }
+        boss: { name: 'Sultana Eclipsei', hp: 540, atk: 66, reward: 470, waves: ['Gardă Solară', 'Mag al Nisipului', 'Colos de Aramă'] }
       },
       {
-        id: 'k5', name: 'Zaragor', x: 840, y: 275, type: 'land', biome: 'Coastă & Stânci', status: 'Pașnic',
+        id: 'k5', name: 'Zaragor', x: 845, y: 280, type: 'land', biome: 'Coastă & Stânci', status: 'Pașnic', banner: '#6d28d9',
         cities: ['Fortul Zaragor', 'Limanul Răsăritului'],
         locations: ['Citadela Vântului', 'Mănăstirea Ruinelor', 'Câmpia Săbiilor'],
-        boss: { name: 'Vaelen de Fier', hp: 500, atk: 60, reward: 460, waves: ['Străjer', 'Lăncier', 'Marele Inchizitor'] }
+        boss: { name: 'Vaelen de Fier', hp: 560, atk: 68, reward: 520, waves: ['Străjer', 'Lăncier', 'Marele Inchizitor'] }
+      },
+      {
+        id: 'k6', name: 'Insulele de Jar', x: 635, y: 335, type: 'sea', biome: 'Arhipelag Vulcanic', status: 'Erupție', banner: '#991b1b',
+        cities: ['Portul Cenușii Negre', 'Caldera'],
+        locations: ['Forja Obsidienei', 'Epava Roșie', ' Altarul Focului'],
+        boss: { name: 'Titanul Magmei', hp: 600, atk: 72, reward: 580, waves: ['Acolit de Jar', 'Golem Bazalt', 'Amiral Vulcan'] }
       }
     ];
 
     const MARKET_ITEMS = [
-      { id: 'ship',   name: 'Galeră de Cenușă (Navă)', cost: 240, kind: 'ship', art: 'ship', desc: 'Deblochează arhipelagul și marea.' },
-      { id: 'repair', name: 'Repară Carena (+35%)',     cost: 70,  kind: 'repair', art: 'ship', needsShip: true, desc: 'Reface integritatea navei.' },
-      { id: 'blade',  name: 'Sabie de Oțel',           cost: 110, kind: 'item', slot: 'weapon', art: 'sword', tier: 'Rar', dur: 100, atk: 16 },
-      { id: 'axe',    name: 'Topor de Război',         cost: 145, kind: 'item', slot: 'weapon', art: 'axe',   tier: 'Epic', dur: 100, atk: 24 },
-      { id: 'staff',  name: 'Toiag Runic',             cost: 135, kind: 'item', slot: 'weapon', art: 'staff', tier: 'Rar', dur: 100, atk: 19 },
-      { id: 'mail',   name: 'Zale de Fier',            cost: 130, kind: 'item', slot: 'armor',  art: 'armor', tier: 'Rar', dur: 100, def: 12 },
-      { id: 'tonic',  name: 'Poțiune de Sânge',        cost: 45,  kind: 'item', slot: 'consumable', art: 'potion', tier: 'Comun', dur: 100, heal: 45 }
+      { id: 'ship_sloop',  name: 'Brigantină de Cenușă',   cost: 240, kind: 'ship', tier: 1, hullMax: 100, art: 'ship', desc: 'Navă de bază pentru arhipelaguri.' },
+      { id: 'ship_gal',    name: 'Galeră Imperială',        cost: 520, kind: 'ship', tier: 2, hullMax: 160, art: 'ship', desc: 'Carenă grea, rezistă la furtuni.' },
+      { id: 'repair',      name: 'Repară Carena (+40%)',    cost: 75,  kind: 'repair', art: 'ship', desc: 'Reface integritatea navei.' },
+      { id: 'blade',       name: 'Sabie de Oțel',           cost: 115, kind: 'item', slot: 'weapon', art: 'sword', tier: 'Rar', dur: 100, atk: 18 },
+      { id: 'axe',         name: 'Topor de Război',         cost: 155, kind: 'item', slot: 'weapon', art: 'axe',   tier: 'Epic', dur: 100, atk: 26 },
+      { id: 'staff',       name: 'Toiag Runic',             cost: 145, kind: 'item', slot: 'weapon', art: 'staff', tier: 'Rar', dur: 100, atk: 21 },
+      { id: 'mail',        name: 'Zale de Fier',            cost: 135, kind: 'item', slot: 'armor',  art: 'armor', tier: 'Rar', dur: 100, def: 14 },
+      { id: 'tonic',       name: 'Poțiune de Sânge',        cost: 45,  kind: 'item', slot: 'consumable', art: 'potion', tier: 'Comun', dur: 100, heal: 50 }
+    ];
+
+    const GUILD_CONTRACTS = [
+      { id: 'gc1', title: 'Escortă spre Portul Vechi', rewardGold: 130, rewardFame: 5, minLv: 1 },
+      { id: 'gc2', title: 'Curăță Catacombele Sticlei', rewardGold: 220, rewardFame: 9, minLv: 2 },
+      { id: 'gc3', title: 'Vânătoare de Corsari', rewardGold: 340, rewardFame: 14, minLv: 3 }
     ];
 
     const SLOT_RO = { weapon: 'Armă', armor: 'Armură', consumable: 'Consumabil' };
@@ -514,16 +613,18 @@
 
     function buildNPCs() {
       return [
-        { id: 'n1', name: 'Lyra',   gender: 'Fată',  race: 'Om',       role: 'Forjar',        kingdomId: 'k1', rel: 15, married: false, companion: false, lines: { cold: 'Nu am timp de vorbe.', warm: 'Oțelul meu ține piept la valuri.', ally: 'Merg până la capăt cu tine.' } },
-        { id: 'n2', name: 'Rowan',  gender: 'Băiat', race: 'Elf',      role: 'Mercenar',      kingdomId: 'k1', rel: 5,  married: false, companion: false, lines: { cold: 'Privește-ți spatele.', warm: 'Arcul meu e gata.', ally: 'Frate de arme pe viață.' } },
-        { id: 'n3', name: 'Vexia',  gender: 'Fată',  race: 'Draconid', role: 'Vrăjitoare',    kingdomId: 'k2', rel: 0,  married: false, companion: false, lines: { cold: 'Marea mușcă.', warm: 'Vântul îți știe numele.', ally: 'Focul meu îți deschide drumul.' } },
-        { id: 'n4', name: 'Zik',    gender: 'Băiat', race: 'Goblin',   role: 'Contrabandist', kingdomId: 'k3', rel: 10, married: false, companion: false, lines: { cold: 'Aurul întâi.', warm: 'Am rute secrete.', ally: 'Împărțim orice comoară.' } },
-        { id: 'n5', name: 'Aurelia',gender: 'Fată',  race: 'Celest',   role: 'Diplomat',      kingdomId: 'k4', rel: 20, married: false, companion: false, lines: { cold: 'Curtea e rece.', warm: 'Ai o stea deasupra.', ally: 'Lumina mea îți este scut.' } },
-        { id: 'n6', name: 'Moros',  gender: 'Băiat', race: 'Vampir',   role: 'Duelist',       kingdomId: 'k5', rel: -5, married: false, companion: false, lines: { cold: 'Noaptea nu iartă.', warm: 'Ai curaj nebun.', ally: 'Sângele și jurământul ne leagă.' } }
+        { id: 'n1', name: 'Lyra',    gender: 'Fată',  race: 'Om',       role: 'Forjar',        kingdomId: 'k1', rel: 15, married: false, companion: false, rivalry: false, lines: { cold: 'Nu am timp de vorbe.', warm: 'Oțelul meu ține piept la valuri.', ally: 'Merg până la capăt cu tine.' } },
+        { id: 'n2', name: 'Rowan',   gender: 'Băiat', race: 'Elf',      role: 'Mercenar',      kingdomId: 'k1', rel: 5,  married: false, companion: false, rivalry: false, lines: { cold: 'Privește-ți spatele.', warm: 'Arcul meu e gata.', ally: 'Frate de arme pe viață.' } },
+        { id: 'n3', name: 'Vexia',   gender: 'Fată',  race: 'Draconid', role: 'Vrăjitoare',    kingdomId: 'k2', rel: 0,  married: false, companion: false, rivalry: false, lines: { cold: 'Marea mușcă.', warm: 'Vântul îți știe numele.', ally: 'Focul meu îți deschide drumul.' } },
+        { id: 'n4', name: 'Zik',     gender: 'Băiat', race: 'Goblin',   role: 'Contrabandist', kingdomId: 'k3', rel: 10, married: false, companion: false, rivalry: false, lines: { cold: 'Aurul întâi.', warm: 'Am rute secrete.', ally: 'Împărțim orice comoară.' } },
+        { id: 'n5', name: 'Aurelia', gender: 'Fată',  race: 'Celest',   role: 'Diplomat',      kingdomId: 'k4', rel: 20, married: false, companion: false, rivalry: false, lines: { cold: 'Curtea e rece.', warm: 'Ai o stea deasupra.', ally: 'Lumina mea îți este scut.' } },
+        { id: 'n6', name: 'Moros',   gender: 'Băiat', race: 'Vampir',   role: 'Duelist',       kingdomId: 'k5', rel: -5, married: false, companion: false, rivalry: false, lines: { cold: 'Noaptea nu iartă.', warm: 'Ai curaj nebun.', ally: 'Sângele și jurământul ne leagă.' } },
+        { id: 'n7', name: 'Talia',   gender: 'Fată',  race: 'Elf',      role: 'Arcașă',        kingdomId: 'k2', rel: 12, married: false, companion: false, rivalry: false, lines: { cold: 'Nu mă opri pe creastă.', warm: 'Te acopăr din umbră.', ally: 'Ținta mea e și a ta.' } },
+        { id: 'n8', name: 'Bram',    gender: 'Băiat', race: 'Pitic',    role: 'Maestru Forjar', kingdomId: 'k6', rel: 18, married: false, companion: false, rivalry: false, lines: { cold: 'Oțelul prost crapă.', warm: 'Îți ascut lama pe cinste.', ally: 'Forja mea e a ta.' } }
       ];
     }
 
-    function createFreshState(name = 'Gaby', cls = 'Commoner', race = 'Om', hairStyle = 'Scurt', hairColorName = 'Negru Corb', powers = ['Scânteie'], seed = makeSeed(), created = false) {
+    function createFreshState(name = 'Gaby', gender = 'Băiat', cls = 'Commoner', race = 'Om', hairStyle = 'Scurt Militar', hairColorName = 'Negru Corb', powers = ['Scânteie'], seed = makeSeed(), created = false) {
       const base = CLASSES[cls] || CLASSES.Commoner;
       const rObj = RACES[race] || RACES.Om;
       const maxHp = Math.max(65, base.hp + rObj.hpMod);
@@ -543,6 +644,7 @@
         mapPanY: 0,
         character: {
           name: (name || 'Gaby').trim().slice(0, 24) || 'Gaby',
+          gender,
           cls,
           rank: base.rank,
           race,
@@ -562,14 +664,15 @@
         },
         npcs: buildNPCs(),
         guild: null,
+        completedContracts: [],
         ship: null,
         inventory: [
           { id: 'i1', name: 'Sabie de Fier', slot: 'weapon', art: 'sword', tier: 'Comun', dur: 90, atk: 8, equipped: true },
           { id: 'i2', name: 'Mantia Călătorului', slot: 'armor', art: 'armor', tier: 'Comun', dur: 95, def: 4, equipped: true },
-          { id: 'i3', name: 'Poțiune de Sânge', slot: 'consumable', art: 'potion', tier: 'Comun', dur: 100, heal: 45, equipped: false }
+          { id: 'i3', name: 'Poțiune de Sânge', slot: 'consumable', art: 'potion', tier: 'Comun', dur: 100, heal: 50, equipped: false }
         ],
         worldStatuses: Object.fromEntries(KINGDOMS.map(k => [k.id, k.status])),
-        log: [`Seed ${seed}: atlasul s-a trezit.`]
+        log: [`Seed ${seed}: atlasul dark fantasy s-a trezit.`]
       };
     }
 
@@ -603,50 +706,180 @@
 
     function pushLog(msg) {
       state.log.unshift(msg);
-      state.log = state.log.slice(0, 60);
+      state.log = state.log.slice(0, 80);
     }
 
-    function getHairHex(char) {
-      return HAIR_COLORS[char.hairColorName] || '#1e2430';
+    /* PIXEL-ART SPRITE RENDERER (SVG RECT MATRIX FOR CRISP SCALING) */
+    function pixelSpriteHTML(grid, palette, size = 64, radius = 12, bg = '#0e131d') {
+      const h = grid.length;
+      const w = grid[0].length;
+      let rects = '';
+      for (let y = 0; y < h; y++) {
+        const row = grid[y];
+        for (let x = 0; x < w; x++) {
+          const ch = row[x];
+          if (ch === '.' || !palette[ch]) continue;
+          rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${palette[ch]}"/>`;
+        }
+      }
+      return `<svg class="pixel" width="${size}" height="${size}" viewBox="0 0 ${w} ${h}" style="border-radius:${radius}px;background:${bg};border:1px solid rgba(212,175,55,0.32);flex-shrink:0">${rects}</svg>`;
     }
 
-    function itemArtSVG(art = 'sword', size = 44) {
-      if (art === 'axe') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#101622"/><line x1="14" y1="40" x2="36" y2="10" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><path d="M24 10 Q40 12 36 28 Q26 22 24 10 Z" fill="#d4af37"/></svg>`;
-      if (art === 'staff') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#101622"/><line x1="24" y1="42" x2="24" y2="14" stroke="#94a3b8" stroke-width="4"/><circle cx="24" cy="12" r="6" fill="#38bdf8"/></svg>`;
-      if (art === 'armor') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#101622"/><path d="M12 16 L20 12 L28 12 L36 16 L32 24 L32 38 L16 38 L16 24 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/></svg>`;
-      if (art === 'potion') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#101622"/><rect x="20" y="9" width="8" height="6" rx="2" fill="#cbd5e1"/><circle cx="24" cy="29" r="10" fill="#ef4444"/></svg>`;
-      if (art === 'ship') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#0d2238"/><path d="M8 31 L40 31 L34 39 L14 39 Z" fill="#d4af37"/><polygon points="24,9 36,28 24,28" fill="#e2e8f0"/></svg>`;
-      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#101622"/><line x1="14" y1="34" x2="36" y2="12" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><line x1="12" y1="26" x2="22" y2="36" stroke="#d4af37" stroke-width="4" stroke-linecap="round"/></svg>`;
-    }
-
-    function portraitSVG(char, eqW, eqA, size = 166) {
+    function characterPixelSVG(char, eqW, eqA, size = 148) {
       const r = RACES[char.race] || RACES.Om;
-      const hc = getHairHex(char);
-      const cape = char.cls === 'Arcanist' ? '#3b82f6' : char.cls === 'Ranger' ? '#10b981' : char.cls === 'Noble' ? '#a855f7' : '#d4af37';
-      const armor = eqA ? '#64748b' : '#4b3b2b';
-      const hs = char.hairStyle || 'Scurt';
+      const hair = HAIR_COLORS[char.hairColorName] || '#191d26';
+      const cape = char.cls === 'Arcanist' ? '#2563eb' : char.cls === 'Ranger' ? '#059669' : char.cls === 'Noble' ? '#7c3aed' : '#8f1d2c';
+      const armor = eqA ? '#94a3b8' : '#574332';
+      const isGirl = char.gender === 'Fată';
+      const hairIdx = (isGirl ? GIRL_HAIRSTYLES : BOY_HAIRSTYLES).indexOf(char.hairStyle);
+      const longHair = isGirl || (hairIdx % 3 === 1);
+      const crest = !isGirl && (hairIdx % 6 === 3);
+
+      const g = [
+        '................',
+        '.....HHHHHH.....',
+        '....HHHHHHHH....',
+        '....S.SSSS.S....',
+        '....SSSSSSSS....',
+        '.....SSSSSS.....',
+        '...CCCA..ACCC...',
+        '..CCCAACCAACCC..',
+        '.CCC.AAAAAA.CCC.',
+        '.CCC.AAAAAA.CCC.',
+        '..L..AAAAAA..L..',
+        '..L..BBBBBB..L..',
+        '.....BB..BB.....',
+        '.....FF..FF.....',
+        '....GGGGGGGG....',
+        '................'
+      ];
+      const pal = {
+        H: hair,
+        S: r.skin,
+        C: cape,
+        A: armor,
+        B: '#2b231d',
+        F: '#3f2e21',
+        G: 'rgba(0,0,0,0.45)',
+        L: eqW ? '#e2e8f0' : 'transparent'
+      };
+      let extra = '';
+      if (r.ear === 'horn') extra += '<rect x="3" y="1" width="2" height="3" fill="#e2e8f0"/><rect x="11" y="1" width="2" height="3" fill="#e2e8f0"/>';
+      if (r.ear === 'elf') extra += '<rect x="2" y="4" width="2" height="1" fill="' + r.skin + '"/><rect x="12" y="4" width="2" height="1" fill="' + r.skin + '"/>';
+      if (crest) extra += '<rect x="7" y="0" width="2" height="2" fill="#f2d36b"/>';
+      if (longHair) extra += '<rect x="3" y="4" width="1" height="7" fill="' + hair + '"/><rect x="12" y="4" width="1" height="7" fill="' + hair + '"/>';
+
+      const base = pixelSpriteHTML(g, pal, size, 14, '#0c1018');
+      return base.replace('</svg>', extra + '</svg>');
+    }
+
+    function itemPixelSVG(art = 'sword', size = 48) {
+      const maps = {
+        sword: {
+          pal: { S: '#e2e8f0', E: '#94a3b8', G: '#d4af37', W: '#5c3a28' },
+          g: [
+            '............S...',
+            '...........SS...',
+            '..........SS....',
+            '.........SS.....',
+            '........SS......',
+            '.......SS.......',
+            '......SS........',
+            '.....SS.........',
+            '....GGG.........',
+            '...G.G..........',
+            '..W.............',
+            '.W..............',
+            '................'
+          ]
+        },
+        axe: {
+          pal: { B: '#cbd5e1', G: '#d4af37', W: '#7c4a2d' },
+          g: [
+            '.......BBBB.....',
+            '......BBBBBB....',
+            '......B..BBB....',
+            '.......W..B.....',
+            '......W.........',
+            '.....W..........',
+            '....W...........',
+            '...W............',
+            '..W.............',
+            '.W..............',
+            '................'
+          ]
+        },
+        staff: {
+          pal: { M: '#38bdf8', G: '#f2d36b', W: '#8b5a3c' },
+          g: [
+            '.......MMM......',
+            '......MGGGM.....',
+            '.......MMM......',
+            '........W.......',
+            '........W.......',
+            '........W.......',
+            '........W.......',
+            '........W.......',
+            '........W.......',
+            '........W.......',
+            '................'
+          ]
+        },
+        armor: {
+          pal: { A: '#94a3b8', D: '#475569', G: '#d4af37' },
+          g: [
+            '....GG....GG....',
+            '...AAAA..AAAA...',
+            '..AAAAAAAAAAAA..',
+            '..AADAAAAAAADA..',
+            '...AAAAAAAAAA...',
+            '...AAAGGGAAAA...',
+            '...AAAAAAAAAA...',
+            '...DDDDDDDDDD...',
+            '................'
+          ]
+        },
+        potion: {
+          pal: { C: '#cbd5e1', R: '#ef4444', H: '#fca5a5' },
+          g: [
+            '......CCCC......',
+            '.......CC.......',
+            '.....RRRRRR.....',
+            '....RRHRRRRR....',
+            '...RRRRRRRRRR...',
+            '...RRRRRRRRRR...',
+            '....RRRRRRRR....',
+            '................'
+          ]
+        },
+        ship: {
+          pal: { S: '#f8fafc', W: '#92400e', G: '#d4af37' },
+          g: [
+            '.......S........',
+            '.......SS.......',
+            '.......SSS......',
+            '.......SSSS.....',
+            '....GGGGGGGG....',
+            '..WWWWWWWWWWWW..',
+            '...WWWWWWWWWW...',
+            '................'
+          ]
+        }
+      };
+      const m = maps[art] || maps.sword;
+      return pixelSpriteHTML(m.g, m.pal, size, 10, '#0d121c');
+    }
+
+    function d20SVG(value = 20, size = 76, spinning = false) {
+      const cls = spinning ? 'd20-spin' : '';
       return `
-        <svg width="${size}" height="${size}" viewBox="0 0 180 180">
-          <rect width="180" height="180" rx="18" fill="#0d1420" />
-          ${r.ear === 'wing' ? '<path d="M20 88 Q50 38 72 78 Z M160 88 Q130 38 108 78 Z" fill="#fef08a" opacity="0.55"/>' : ''}
-          ${hs === 'Lung' || hs === 'Împletituri' ? `<path d="M54 62 L126 62 L134 148 L46 148 Z" fill="${hc}" opacity="0.92"/>` : ''}
-          <path d="M26 174 C34 116, 146 116, 154 174 Z" fill="${cape}" opacity="0.92" />
-          <path d="M52 174 L62 122 L118 122 L128 174 Z" fill="${armor}" stroke="#cbd5e1" stroke-width="1.5" />
-          ${r.ear === 'elf' ? `<polygon points="56,70 32,60 60,82" fill="${r.skin}"/><polygon points="124,70 148,60 120,82" fill="${r.skin}"/>` : ''}
-          ${r.ear === 'goblin' ? `<polygon points="56,74 24,72 60,86" fill="${r.skin}"/><polygon points="124,74 156,72 120,86" fill="${r.skin}"/>` : ''}
-          ${r.ear === 'horn' ? '<path d="M62 46 Q42 16 69 24 Z" fill="#cbd5e1"/><path d="M118 46 Q138 16 111 24 Z" fill="#cbd5e1"/>' : ''}
-          <ellipse cx="90" cy="76" rx="28" ry="32" fill="${r.skin}" stroke="#334155" stroke-width="1.5" />
-          <circle cx="79" cy="72" r="3" fill="#0f172a" />
-          <circle cx="101" cy="72" r="3" fill="#0f172a" />
-          <path d="M81 90 Q90 96 99 90" fill="none" stroke="#3f2618" stroke-width="2.2" stroke-linecap="round" />
-          ${hs === 'Scurt' ? `<path d="M60 66 C63 38, 117 38, 120 66 C108 50, 72 50, 60 66 Z" fill="${hc}"/>` : ''}
-          ${hs === 'Crestă' ? `<path d="M82 18 L98 18 L94 56 L86 56 Z" fill="${hc}"/>` : ''}
-          ${hs === 'Coadă de cal' ? `<path d="M60 66 C63 38, 117 38, 120 66 Z" fill="${hc}"/><path d="M114 54 Q146 68 136 108" fill="none" stroke="${hc}" stroke-width="10" stroke-linecap="round"/>` : ''}
-          ${hs === 'Bucle' ? `<circle cx="65" cy="54" r="11" fill="${hc}"/><circle cx="90" cy="42" r="13" fill="${hc}"/><circle cx="115" cy="54" r="11" fill="${hc}"/>` : ''}
-          ${hs === 'Bob' ? `<path d="M56 64 C56 34, 124 34, 124 64 L126 96 L108 96 L108 66 L72 66 L72 96 L54 96 Z" fill="${hc}"/>` : ''}
-          ${hs === 'Păr rebel' ? `<polygon points="56,64 68,30 82,50 96,24 108,48 124,34 124,66" fill="${hc}"/>` : ''}
-          ${eqW ? '<line x1="150" y1="38" x2="154" y2="148" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round" />' : ''}
-          <rect x="3" y="3" width="174" height="174" rx="16" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1.5" />
+        <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 100 100">
+          <polygon points="50,4 94,28 94,72 50,96 6,72 6,28" fill="#1b160c" stroke="#f2d36b" stroke-width="4"/>
+          <polygon points="50,18 78,64 22,64" fill="#d4af37" stroke="#1b160c" stroke-width="2.5"/>
+          <line x1="50" y1="4" x2="50" y2="18" stroke="#f2d36b" stroke-width="2.5"/>
+          <line x1="94" y1="28" x2="78" y2="64" stroke="#f2d36b" stroke-width="2.5"/>
+          <line x1="6" y1="28" x2="22" y2="64" stroke="#f2d36b" stroke-width="2.5"/>
+          <text x="50" y="53" text-anchor="middle" font-size="24" font-weight="900" fill="#140f05">${value}</text>
         </svg>`;
     }
 
@@ -655,82 +888,100 @@
       const a = state.inventory.find(i => i.slot === 'armor' && i.equipped);
       const rMod = RACES[state.character.race]?.atkMod || 0;
       const gMod = state.guild ? state.guild.level * 4 : 0;
-      const compMod = state.npcs.filter(n => n.companion).length * 5;
+      const compMod = state.npcs.filter(n => n.companion).length * 6;
       return {
-        atk: 11 + rMod + gMod + compMod + (w?.atk || 0),
+        atk: 12 + rMod + gMod + compMod + (w?.atk || 0),
         def: 2 + (state.guild ? state.guild.level * 2 : 0) + (a?.def || 0),
         w, a
       };
     }
 
+    /* CREATOR SCREEN */
     function renderCreatorScreen() {
       const c = state.character;
       const clsObj = CLASSES[c.cls] || CLASSES.Commoner;
       const rObj = RACES[c.race] || RACES.Om;
+      const styles = c.gender === 'Fată' ? GIRL_HAIRSTYLES : BOY_HAIRSTYLES;
+      if (!styles.includes(c.hairStyle)) c.hairStyle = styles[0];
       const spent = c.powers.reduce((s, p) => s + (POWER_DEFS[p]?.cost || 0), 0);
       const eqW = state.inventory.find(i => i.slot === 'weapon' && i.equipped);
       const eqA = state.inventory.find(i => i.slot === 'armor' && i.equipped);
 
       document.getElementById('appRoot').innerHTML = `
-        <div class="creator-screen">
-          <div class="creator-card">
-            <div class="creator-top">
+        <div class="creator-wrap">
+          <div class="creator-card frame">
+            <div class="creator-head">
               <div>
                 <h1>MythicLife · Viață Nouă</h1>
-                <div class="muted">Creează-ți personajul — ecranul dispare după confirmare</div>
+                <div class="muted">Ecran separat de creare · dispare complet după confirmare</div>
               </div>
               <span class="tag warn">Ruletă: ${state.spinsLeft}/2</span>
             </div>
 
-            <div class="bit-hero">
-              ${portraitSVG(c, eqW, eqA, 138)}
-              <div style="flex:1;min-width:200px">
-                <div style="font-size:1.2rem;font-weight:800">${c.name}</div>
-                <div class="muted">${c.race} · ${c.cls} · ${c.hairStyle} · ${c.hairColorName}</div>
-                <div class="muted" style="margin-top:6px">Bonus: ${rObj.perk}</div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+            <div class="creator-hero">
+              ${characterPixelSVG(c, eqW, eqA, 142)}
+              <div style="flex:1;min-width:210px">
+                <div style="font-size:1.22rem;font-weight:800">${c.name}</div>
+                <div class="muted">${c.gender} · ${c.race} · ${c.cls}</div>
+                <div class="muted">Coafură: <strong>${c.hairStyle}</strong> · Culoare: <strong>${c.hairColorName}</strong></div>
+                <div class="muted" style="margin-top:4px">Bonus rasă: ${rObj.perk}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
                   ${c.powers.map(p => `<span class="tag ok">${p}</span>`).join('')}
                 </div>
               </div>
             </div>
 
-            <div class="bit-rows">
-              <div class="bit-row"><label>Nume</label><input id="inpName" value="${c.name}" maxlength="24" /></div>
-              <div class="bit-row"><label>Rasă</label><select id="selRace">${Object.keys(RACES).map(r => `<option ${r === c.race ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
-              <div class="bit-row"><label>Clasă</label><select id="selClass">${Object.keys(CLASSES).map(k => `<option ${k === c.cls ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
-              <div class="bit-row"><label>Stil păr</label><select id="selHair">${HAIR_STYLES.map(h => `<option ${h === c.hairStyle ? 'selected' : ''}>${h}</option>`).join('')}</select></div>
-              <div class="bit-row"><label>Culoare păr</label><select id="selColor">${Object.keys(HAIR_COLORS).map(col => `<option ${col === c.hairColorName ? 'selected' : ''}>${col}</option>`).join('')}</select></div>
+            <div class="creator-grid">
+              <div class="field"><label>Nume</label><input id="inpName" value="${c.name}" maxlength="24" /></div>
+              <div class="field"><label>Gen</label><select id="selGender"><option ${c.gender === 'Băiat' ? 'selected' : ''}>Băiat</option><option ${c.gender === 'Fată' ? 'selected' : ''}>Fată</option></select></div>
+              <div class="field"><label>Rasă</label><select id="selRace">${Object.keys(RACES).map(r => `<option ${r === c.race ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+              <div class="field"><label>Clasă</label><select id="selClass">${Object.keys(CLASSES).map(k => `<option ${k === c.cls ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
             </div>
 
-            <div class="bit-row" style="flex-direction:column;align-items:flex-start">
-              <div class="muted">Puteri de start (buget ${spent}/${START_BUDGET})</div>
+            <div class="field">
+              <label>Culoare păr (15 nuanțe)</label>
+              <div class="hair-picker-grid">
+                ${Object.keys(HAIR_COLORS).map(col => `<button type="button" class="hair-chip ${col === c.hairColorName ? 'active' : ''}" data-col="${col}">${col}</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Stil păr (${styles.length} opțiuni pentru ${c.gender})</label>
+              <div class="hair-picker-grid">
+                ${styles.map(h => `<button type="button" class="hair-chip ${h === c.hairStyle ? 'active' : ''}" data-hair="${h}">${h}</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Puteri de start (buget ${spent}/${START_BUDGET})</label>
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 ${clsObj.pool.map(p => {
                   const def = POWER_DEFS[p];
                   const active = c.powers.includes(p);
                   const blocked = !active && (c.powers.length >= MAX_POWERS || spent + def.cost > START_BUDGET);
-                  return `<button class="btn ${active ? 'primary' : ''}" data-p="${p}" ${blocked ? 'disabled' : ''}>${p} (${def.cost}pt)</button>`;
+                  return `<button type="button" class="btn ${active ? 'primary' : ''}" data-p="${p}" ${blocked ? 'disabled' : ''}>${p} (${def.cost}pt)</button>`;
                 }).join('')}
-                <button class="btn" id="btnSpinStart" ${state.spinsLeft <= 0 ? 'disabled' : ''}>🎲 Spin Ruletă (${state.spinsLeft})</button>
+                <button type="button" class="btn crimson" id="btnSpinStart" ${state.spinsLeft <= 0 ? 'disabled' : ''}>🎲 Spin Ruletă (${state.spinsLeft})</button>
               </div>
             </div>
 
-            <button class="btn primary" id="btnConfirm" style="padding:12px">Începe Viața</button>
+            <button type="button" class="btn primary" id="btnConfirm" style="padding:12px">Începe Viața</button>
           </div>
         </div>
       `;
 
       const read = () => {
         c.name = document.getElementById('inpName').value;
+        c.gender = document.getElementById('selGender').value;
         c.race = document.getElementById('selRace').value;
         c.cls = document.getElementById('selClass').value;
         c.rank = CLASSES[c.cls].rank;
-        c.hairStyle = document.getElementById('selHair').value;
-        c.hairColorName = document.getElementById('selColor').value;
       };
-      ['inpName', 'selRace', 'selClass', 'selHair', 'selColor'].forEach(id => {
+      ['inpName', 'selGender', 'selRace', 'selClass'].forEach(id => {
         document.getElementById(id).onchange = () => { read(); renderCreatorScreen(); };
       });
+      document.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { read(); c.hairColorName = b.dataset.col; SFX.click(); renderCreatorScreen(); });
+      document.querySelectorAll('[data-hair]').forEach(b => b.onclick = () => { read(); c.hairStyle = b.dataset.hair; SFX.click(); renderCreatorScreen(); });
       document.querySelectorAll('[data-p]').forEach(btn => {
         btn.onclick = () => {
           const p = btn.dataset.p;
@@ -755,7 +1006,7 @@
       };
       document.getElementById('btnConfirm').onclick = () => {
         read();
-        const fresh = createFreshState(c.name, c.cls, c.race, c.hairStyle, c.hairColorName, c.powers, state.seed, true);
+        const fresh = createFreshState(c.name, c.gender, c.cls, c.race, c.hairStyle, c.hairColorName, c.powers, state.seed, true);
         fresh.spinsLeft = 0;
         state = fresh;
         pushLog(`${fresh.character.name} (${fresh.character.race} ${fresh.character.rank}) a început cronica.`);
@@ -763,6 +1014,7 @@
       };
     }
 
+    /* DETAILED ATLAS CANVAS */
     function drawAtlasCanvas() {
       const canvas = document.getElementById('atlasCanvas');
       if (!canvas) return;
@@ -770,81 +1022,122 @@
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
       canvas.width = Math.max(320, rect.width * dpr);
-      canvas.height = Math.max(240, rect.height * dpr);
+      canvas.height = Math.max(260, rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const w = rect.width, h = rect.height;
-      ctx.fillStyle = '#0c1d2e';
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#0c2233');
+      grad.addColorStop(0.55, '#0b1926');
+      grad.addColorStop(1, '#071019');
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
       ctx.save();
       ctx.translate(w / 2 + state.mapPanX, h / 2 + state.mapPanY);
       ctx.scale(state.mapZoom, state.mapZoom);
-      ctx.translate(-520, -210);
+      ctx.translate(-530, -215);
 
-      // Ocean waves
-      ctx.strokeStyle = 'rgba(125,211,252,0.08)';
-      for (let y = 20; y < 410; y += 26) {
+      // Ocean wave lines
+      ctx.strokeStyle = 'rgba(125,211,252,0.09)';
+      ctx.lineWidth = 1;
+      for (let y = 16; y < 420; y += 22) {
         ctx.beginPath();
-        for (let x = 0; x < 1040; x += 40) {
-          ctx.lineTo(x, y + Math.sin(x * 0.04 + y) * 3);
+        for (let x = 0; x < 1060; x += 36) {
+          const wy = y + Math.sin(x * 0.035 + y * 0.5) * 3;
+          x === 0 ? ctx.moveTo(x, wy) : ctx.lineTo(x, wy);
         }
         ctx.stroke();
       }
 
-      // Continents (atlas style)
-      const drawLand = (pts, fill) => {
+      const drawOrganicLand = (cx, cy, rx, ry, seed, fill) => {
         ctx.beginPath();
-        pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        const steps = 28;
+        for (let i = 0; i <= steps; i++) {
+          const a = (i / steps) * Math.PI * 2;
+          const jitter = 0.78 + 0.34 * Math.sin(a * 4 + seed) + 0.14 * Math.cos(a * 7 - seed);
+          const px = cx + Math.cos(a) * rx * jitter;
+          const py = cy + Math.sin(a) * ry * jitter;
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
         ctx.closePath();
         ctx.fillStyle = fill;
         ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#d4af37';
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = 'rgba(242,211,107,0.65)';
         ctx.stroke();
       };
-      drawLand([[40,55],[240,35],[390,90],[360,210],[180,230],[70,175]], '#2b3d27');
-      drawLand([[110,255],[340,245],[410,365],[175,390],[85,335]], '#6b3e26');
-      drawLand([[680,45],[955,55],[985,220],[860,365],[705,310],[660,175]], '#263a2c');
-      drawLand([[465,155],[585,140],[615,245],[510,265],[450,215]], '#3f5f3b');
 
-      // Mountains
-      ctx.fillStyle = 'rgba(226,232,240,0.45)';
-      [[155,95],[215,82],[785,105],[835,92]].forEach(([mx, my]) => {
-        ctx.beginPath(); ctx.moveTo(mx - 22, my + 18); ctx.lineTo(mx, my - 16); ctx.lineTo(mx + 22, my + 18); ctx.closePath(); ctx.fill();
+      // Continents & islands
+      drawOrganicLand(215, 125, 155, 82, 1.1, '#2b3e29');
+      drawOrganicLand(255, 315, 145, 76, 2.4, '#704228');
+      drawOrganicLand(825, 135, 145, 84, 3.7, '#233b2c');
+      drawOrganicLand(845, 285, 130, 74, 5.1, '#3d334c');
+      drawOrganicLand(520, 205, 62, 46, 0.8, '#365848');
+      drawOrganicLand(635, 335, 56, 38, 4.2, '#5a2622');
+      // Archipelago islets
+      [[420, 145, 14], [465, 275, 11], [610, 160, 13], [705, 240, 10], [375, 235, 9]].forEach(([ix, iy, ir], idx) => {
+        drawOrganicLand(ix, iy, ir, ir * 0.75, idx * 1.9, '#3a543c');
       });
 
-      // Routes
-      ctx.setLineDash([5, 5]);
-      ctx.strokeStyle = 'rgba(244,239,230,0.35)';
+      // Forests (pine clusters)
+      const trees = [[155,130],[178,144],[775,125],[805,148],[845,112],[498,202],[532,214]];
+      trees.forEach(([tx, ty]) => {
+        ctx.fillStyle = '#14331d';
+        ctx.beginPath(); ctx.moveTo(tx, ty - 11); ctx.lineTo(tx - 7, ty + 4); ctx.lineTo(tx + 7, ty + 4); ctx.closePath(); ctx.fill();
+      });
+
+      // Mountains
+      const peaks = [[195,88],[232,78],[265,94],[795,84],[838,76],[225,292],[275,305]];
+      peaks.forEach(([mx, my]) => {
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.moveTo(mx - 18, my + 14); ctx.lineTo(mx, my - 15); ctx.lineTo(mx + 18, my + 14); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.moveTo(mx, my - 15); ctx.lineTo(mx - 6, my - 3); ctx.lineTo(mx + 6, my - 3); ctx.closePath(); ctx.fill();
+      });
+
+      // Trade routes
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(244,239,230,0.34)';
       for (let i = 0; i < KINGDOMS.length - 1; i++) {
-        ctx.beginPath(); ctx.moveTo(KINGDOMS[i].x, KINGDOMS[i].y); ctx.lineTo(KINGDOMS[i + 1].x, KINGDOMS[i + 1].y); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(KINGDOMS[i].x, KINGDOMS[i].y);
+        ctx.lineTo(KINGDOMS[i + 1].x, KINGDOMS[i + 1].y);
+        ctx.stroke();
       }
       ctx.setLineDash([]);
 
-      // Nodes
+      // Kingdom banners & markers
       KINGDOMS.forEach(k => {
         const active = k.id === state.selectedKingdomId;
+        // Banner
+        ctx.fillStyle = k.banner;
+        ctx.fillRect(k.x - 7, k.y - 28, 14, 18);
+        ctx.strokeStyle = '#f2d36b';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(k.x - 7, k.y - 28, 14, 18);
+
         ctx.beginPath();
-        ctx.arc(k.x, k.y, active ? 13 : 9, 0, Math.PI * 2);
-        ctx.fillStyle = k.type === 'sea' ? '#38bdf8' : '#facc15';
+        ctx.arc(k.x, k.y, active ? 11 : 8, 0, Math.PI * 2);
+        ctx.fillStyle = k.type === 'sea' ? '#38bdf8' : '#f2d36b';
         ctx.fill();
         ctx.lineWidth = active ? 3 : 1.5;
-        ctx.strokeStyle = '#0b0e14';
+        ctx.strokeStyle = '#090b10';
         ctx.stroke();
 
         ctx.font = '700 13px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 4;
-        ctx.strokeStyle = 'rgba(9,14,22,0.9)';
-        ctx.strokeText(k.name, k.x, k.y + 26);
+        ctx.strokeStyle = 'rgba(7,10,16,0.92)';
+        ctx.strokeText(k.name, k.x, k.y + 25);
         ctx.fillStyle = '#f4efe6';
-        ctx.fillText(k.name, k.x, k.y + 26);
+        ctx.fillText(k.name, k.x, k.y + 25);
       });
 
       ctx.restore();
     }
 
+    /* MAIN GAME UI */
     function renderGame() {
       const c = state.character;
       const tabs = [
@@ -853,7 +1146,7 @@
         { id: 'guild',  label: 'Breaslă' },
         { id: 'bag',    label: 'Rucsac' },
         { id: 'life',   label: 'Viață & Cronica' },
-        { id: 'market', label: 'Market' }
+        { id: 'market', label: 'Market & Șantier' }
       ];
 
       document.getElementById('appRoot').innerHTML = `
@@ -861,7 +1154,7 @@
           <div class="topbar-inner">
             <div class="row-1">
               <div class="identity">
-                <span class="brand">⚔️ MythicLife v0.5</span>
+                <span class="brand">⚔️ MythicLife v0.6</span>
                 <span class="sub-id">${c.name} · ${c.race} ${c.rank} · ${(c.ageMonths / 12).toFixed(1)}a</span>
               </div>
               <div class="vitals">
@@ -899,13 +1192,13 @@
       document.querySelectorAll('.tab').forEach(b => b.onclick = () => { SFX.click(); state.activeTab = b.dataset.tab; renderGame(); });
       document.getElementById('btnNextMonth').onclick = () => {
         c.ageMonths += 1; c.mana = Math.min(c.maxMana, c.mana + 6);
-        if (c.pregnantMonths > 0 && ++c.pregnantMonths >= 9) { c.pregnantMonths = 0; c.fame += 5; pushLog('S-a născut un moștenitor!'); SFX.victory(); }
-        const st = ['Pașnic', 'Comerț', 'Război', 'Asediu', 'Furtună'];
+        if (c.pregnantMonths > 0 && ++c.pregnantMonths >= 9) { c.pregnantMonths = 0; c.fame += 6; pushLog('S-a născut un moștenitor în familie!'); SFX.victory(); }
+        const st = ['Pașnic', 'Comerț', 'Război', 'Asediu', 'Furtună', 'Erupție'];
         const k = KINGDOMS[Math.floor(Math.random() * KINGDOMS.length)];
         state.worldStatuses[k.id] = st[Math.floor(Math.random() * st.length)];
-        if (Math.random() < 0.55) {
-          if (Math.random() < 0.55) { c.gold += 55; pushLog('Eveniment plăcut: dar regal (+55 aur).'); SFX.confirm(); }
-          else { c.hp = Math.max(15, c.hp - 18); pushLog('Eveniment neplăcut: ambuscadă (-18 HP).'); SFX.diceLow(); }
+        if (Math.random() < 0.58) {
+          if (Math.random() < 0.55) { c.gold += 60; pushLog('Eveniment plăcut: dar regal (+60 aur).'); SFX.confirm(); }
+          else { c.hp = Math.max(15, c.hp - 18); pushLog('Eveniment neplăcut: ambuscadă pe drum (-18 HP).'); SFX.diceLow(); }
         }
         saveState(true); renderGame();
       };
@@ -918,7 +1211,7 @@
       const fi = document.getElementById('fileImport');
       document.getElementById('btnImport').onclick = () => fi.click();
       fi.onchange = async () => { const f = fi.files?.[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (!d?.character?.name) throw 0; state = d; saveState(true); render(); } catch { SFX.defeat(); toast('JSON invalid.'); } };
-      document.getElementById('btnNewSeed').onclick = () => { state = createFreshState(c.name, c.cls, c.race, c.hairStyle, c.hairColorName, c.powers, makeSeed(), true); state.spinsLeft = 0; saveState(true); render(); };
+      document.getElementById('btnNewSeed').onclick = () => { state = createFreshState(c.name, c.gender, c.cls, c.race, c.hairStyle, c.hairColorName, c.powers, makeSeed(), true); state.spinsLeft = 0; saveState(true); render(); };
       document.getElementById('btnResetCreator').onclick = () => { state = createFreshState(); saveState(true); render(); };
 
       const root = document.getElementById('viewRoot');
@@ -937,7 +1230,7 @@
       const localNpcs = state.npcs.filter(n => n.kingdomId === k.id);
 
       root.innerHTML = `
-        <section class="card">
+        <section class="card frame">
           <div class="card-head">
             <h2>Atlas Fantasy · ${state.seed}</h2>
             <span class="muted">Trage harta · Zoom · Click pe regat</span>
@@ -958,10 +1251,10 @@
           <div class="row-card">
             <div>
               <div style="font-weight:800">${k.name} <span class="tag ${k.type === 'sea' ? 'sea' : 'warn'}">${k.biome} · ${status}</span></div>
-              <div class="muted">Boss: <strong>${k.boss.name}</strong> (HP ${k.boss.hp} · ATK ${k.boss.atk}) · Valuri: ${k.boss.waves.length}</div>
-              ${needsShip ? '<div class="muted" style="color:var(--warn)">Necesită navă din Market.</div>' : ''}
+              <div class="muted">Boss greu: <strong>${k.boss.name}</strong> (HP ${k.boss.hp} · ATK ${k.boss.atk}) · Valuri: ${k.boss.waves.length}</div>
+              ${needsShip ? '<div class="muted" style="color:var(--warn)">Necesită navă din Market & Șantier.</div>' : ''}
             </div>
-            <button class="btn primary" id="btnStartExp" ${needsShip ? 'disabled' : ''}>Expediție Boss</button>
+            <button class="btn crimson" id="btnStartExp" ${needsShip ? 'disabled' : ''}>Expediție Boss</button>
           </div>
           <div class="stack" style="margin-top:10px">
             ${state.mapSubTab === 'npcs'
@@ -985,9 +1278,9 @@
       canvas.onclick = e => {
         if (moved) return;
         const rect = canvas.getBoundingClientRect();
-        const px = (e.clientX - rect.left - rect.width / 2 - state.mapPanX) / state.mapZoom + 520;
-        const py = (e.clientY - rect.top - rect.height / 2 - state.mapPanY) / state.mapZoom + 210;
-        const hit = KINGDOMS.find(reg => Math.hypot(reg.x - px, reg.y - py) < 34);
+        const px = (e.clientX - rect.left - rect.width / 2 - state.mapPanX) / state.mapZoom + 530;
+        const py = (e.clientY - rect.top - rect.height / 2 - state.mapPanY) / state.mapZoom + 215;
+        const hit = KINGDOMS.find(reg => Math.hypot(reg.x - px, reg.y - py) < 38);
         if (hit) { SFX.click(); state.selectedKingdomId = hit.id; renderGame(); }
       };
       document.getElementById('btnZoomIn').onclick = () => { state.mapZoom = Math.min(1.9, state.mapZoom + 0.2); drawAtlasCanvas(); };
@@ -996,8 +1289,8 @@
       root.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { state.mapSubTab = b.dataset.sub; renderGame(); });
       root.querySelectorAll('[data-npc]').forEach(b => b.onclick = () => openNpcModal(b.dataset.npc));
       root.querySelectorAll('[data-visit]').forEach(b => b.onclick = () => {
-        if (Math.random() < 0.58) { state.character.gold += 30; pushLog(`+30 aur în ${b.dataset.visit}.`); SFX.confirm(); }
-        else { state.character.bounty += 5; pushLog(`+5 bounty în ${b.dataset.visit}.`); SFX.diceLow(); }
+        if (Math.random() < 0.58) { state.character.gold += 35; pushLog(`+35 aur explorând ${b.dataset.visit}.`); SFX.confirm(); }
+        else { state.character.bounty += 6; pushLog(`Patrulă în ${b.dataset.visit} (+6 bounty).`); SFX.diceLow(); }
         saveState(true); renderGame();
       });
       document.getElementById('btnStartExp').onclick = () => startExpedition(k);
@@ -1005,15 +1298,15 @@
 
     function renderNpcs(root) {
       root.innerHTML = `
-        <section class="card">
-          <div class="card-head"><h2>NPC-uri</h2><span class="muted">Relații, daruri, recrutare & căsătorie</span></div>
+        <section class="card frame">
+          <div class="card-head"><h2>NPC-uri</h2><span class="muted">Dialoguri, ponturi, duel, recrutare & căsătorie</span></div>
           <div class="stack">
             ${state.npcs.map(n => `
               <div class="row-card">
                 <div class="row-left">
-                  ${portraitSVG({ race: n.race, cls: 'Commoner', hairStyle: 'Scurt', hairColorName: 'Castaniu' }, null, null, 62)}
+                  ${characterPixelSVG({ race: n.race, cls: 'Noble', gender: n.gender, hairStyle: 'Cascadă Lungă', hairColorName: 'Castaniu Roșcat' }, null, null, 68)}
                   <div>
-                    <div style="font-weight:800">${n.name} <span class="tag">${n.gender} · ${n.race}</span> ${n.married ? '<span class="tag rel">Căsătorit</span>' : ''} ${n.companion ? '<span class="tag ok">Însoțitor</span>' : ''}</div>
+                    <div style="font-weight:800">${n.name} <span class="tag">${n.gender} · ${n.race}</span> ${n.married ? '<span class="tag rel">Căsătorit</span>' : ''} ${n.companion ? '<span class="tag ok">Însoțitor</span>' : ''} ${n.rivalry ? '<span class="tag bad">Rival</span>' : ''}</div>
                     <div class="muted">${n.role} · Relație: <strong>${n.rel}</strong></div>
                   </div>
                 </div>
@@ -1040,35 +1333,63 @@
         <div class="card-head"><h2>${n.name} · ${n.role}</h2><button class="btn" id="btnCloseM">Închide</button></div>
         <div class="row-card">
           <div class="row-left">
-            ${portraitSVG({ race: n.race, cls: 'Noble', hairStyle: 'Lung', hairColorName: 'Blond Grâu' }, null, null, 92)}
-            <div><span class="tag">${n.gender} · ${n.race}</span> <span class="tag ok">Relație ${n.rel}</span><div style="margin-top:6px;font-style:italic">„${line}”</div></div>
+            ${characterPixelSVG({ race: n.race, cls: 'Noble', gender: n.gender, hairStyle: 'Bucle Regale', hairColorName: 'Blond Grâu' }, null, null, 108)}
+            <div>
+              <span class="tag">${n.gender} · ${n.race}</span>
+              <span class="tag ${n.rel >= 35 ? 'ok' : n.rel < 0 ? 'bad' : 'warn'}">Relație ${n.rel}</span>
+              <div style="margin-top:7px;font-style:italic">„${line}”</div>
+            </div>
           </div>
         </div>
         <div class="sub-tabs">
           <button class="btn primary" id="btnGift" ${state.character.gold < 40 ? 'disabled' : ''}>Dar (40 Aur)</button>
+          <button class="btn" id="btnTip">Cere Pont</button>
+          <button class="btn" id="btnDuel">Duel Amical</button>
           <button class="btn" id="btnComp">${n.companion ? 'Eliberează' : 'Recrutează'}</button>
           <button class="btn" id="btnMarry" ${n.married || n.rel < 35 ? 'disabled' : ''}>Căsătorie</button>
         </div>
       `;
       document.getElementById('btnCloseM').onclick = () => { activeNpcId = null; document.getElementById('modalBackdrop').classList.remove('open'); };
-      document.getElementById('btnGift').onclick = () => { state.character.gold -= 40; n.rel += 12; saveState(true); SFX.confirm(); renderNpcModal(); renderGame(); };
+      document.getElementById('btnGift').onclick = () => { state.character.gold -= 40; n.rel += 12; pushLog(`I-ai oferit un dar lui ${n.name}.`); saveState(true); SFX.confirm(); renderNpcModal(); renderGame(); };
+      document.getElementById('btnTip').onclick = () => {
+        if (n.rel < 5) { n.rel -= 3; toast(`${n.name} nu are încredere în tine.`); }
+        else { state.character.gold += 30; n.rel += 4; pushLog(`${n.name} ți-a dat un pont profitabil (+30 aur).`); SFX.confirm(); }
+        saveState(true); renderNpcModal(); renderGame();
+      };
+      document.getElementById('btnDuel').onclick = () => {
+        const win = getBonuses().atk + Math.random() * 14 > 22;
+        if (win) { n.rel -= 8; n.rivalry = true; state.character.fame += 4; pushLog(`Ai câștigat duelul cu ${n.name}.`); SFX.victory(); toast('Ai câștigat duelul!'); }
+        else { n.rel += 5; state.character.hp = Math.max(15, state.character.hp - 12); pushLog(`Ai pierdut duelul cu ${n.name} (-12 HP).`); SFX.hit(); toast('Ai pierdut duelul.'); }
+        saveState(true); renderNpcModal(); renderGame();
+      };
       document.getElementById('btnComp').onclick = () => { n.companion = !n.companion; saveState(true); SFX.confirm(); renderNpcModal(); renderGame(); };
-      document.getElementById('btnMarry').onclick = () => { n.married = true; state.character.fame += 10; saveState(true); SFX.victory(); renderNpcModal(); renderGame(); };
+      document.getElementById('btnMarry').onclick = () => { n.married = true; state.character.fame += 12; pushLog(`Te-ai căsătorit cu ${n.name}!`); saveState(true); SFX.victory(); renderNpcModal(); renderGame(); };
     }
 
     function renderGuild(root) {
       const c = state.character;
+      const contractsHtml = state.guild ? GUILD_CONTRACTS.map(ct => {
+        const done = state.completedContracts.includes(ct.id);
+        const locked = state.guild.level < ct.minLv;
+        return `
+          <div class="row-card">
+            <div><strong>${ct.title}</strong><div class="muted">Cerință: Lv.${ct.minLv} · +${ct.rewardGold} aur · +${ct.rewardFame} faimă</div></div>
+            <button class="btn ${done || locked ? '' : 'primary'}" data-ct="${ct.id}" ${done || locked ? 'disabled' : ''}>${done ? 'Finalizat' : locked ? `Lv.${ct.minLv}+` : 'Acceptă'}</button>
+          </div>`;
+      }).join('') : '';
+
       root.innerHTML = `
-        <section class="card">
+        <section class="card frame">
           <div class="card-head"><h2>Breaslă</h2><span class="muted">${state.guild ? `Lv.${state.guild.level}` : 'Fără breaslă'}</span></div>
           ${!state.guild ? `
-            <div class="bit-row"><label>Numele breslei</label><input id="inpGuild" placeholder="ex. Ordinul Zorilor" maxlength="26" /></div>
+            <div class="field"><label>Numele breslei</label><input id="inpGuild" placeholder="ex. Ordinul Zorilor" maxlength="26" /></div>
             <button class="btn primary" id="btnCreateGuild" style="margin-top:10px">Înființează (150 Aur)</button>
           ` : `
             <div class="row-card">
               <div><strong>${state.guild.name}</strong><div class="muted">Bonus: ATK +${state.guild.level * 4}, DEF +${state.guild.level * 2}</div></div>
               <button class="btn primary" id="btnUpGuild" ${c.gold < 180 * state.guild.level ? 'disabled' : ''}>Upgrade (${180 * state.guild.level} Aur)</button>
             </div>
+            <div class="stack" style="margin-top:10px">${contractsHtml}</div>
           `}
         </section>
       `;
@@ -1080,6 +1401,12 @@
       document.getElementById('btnUpGuild')?.addEventListener('click', () => {
         c.gold -= 180 * state.guild.level; state.guild.level += 1; saveState(true); SFX.confirm(); renderGame();
       });
+      root.querySelectorAll('[data-ct]').forEach(btn => btn.onclick = () => {
+        const ct = GUILD_CONTRACTS.find(x => x.id === btn.dataset.ct);
+        if (!ct) return;
+        c.gold += ct.rewardGold; c.fame += ct.rewardFame; state.completedContracts.push(ct.id);
+        pushLog(`Contract finalizat: ${ct.title} (+${ct.rewardGold} aur).`); saveState(true); SFX.victory(); renderGame();
+      });
     }
 
     function renderBag(root) {
@@ -1087,16 +1414,14 @@
       const filters = [['all', 'Toate'], ['weapon', 'Arme'], ['armor', 'Armuri'], ['consumable', 'Consumabile']];
       const list = state.inventory.filter(i => state.bagFilter === 'all' || i.slot === state.bagFilter);
       const sel = list.find(i => i.id === state.selectedItemId) || list[0] || null;
-      const eqW = state.inventory.find(i => i.slot === 'weapon' && i.equipped);
-      const eqA = state.inventory.find(i => i.slot === 'armor' && i.equipped);
       const b = getBonuses();
 
       root.innerHTML = `
-        <section class="card">
+        <section class="card frame">
           <div class="card-head"><h2>Rucsac & Portret</h2><span class="muted">ATK ${b.atk} · DEF ${b.def}</span></div>
           <div class="bag-layout">
             <div class="portrait-box">
-              ${portraitSVG(c, eqW, eqA, 166)}
+              ${characterPixelSVG(c, b.w, b.a, 166)}
               <div style="font-weight:700">${sel ? sel.name : 'Gol'}</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
                 ${sel?.slot === 'consumable'
@@ -1110,7 +1435,7 @@
               <div class="stack">
                 ${list.map(it => `
                   <div class="row-card ${sel && it.id === sel.id ? 'selected' : ''}" data-id="${it.id}">
-                    <div class="row-left">${itemArtSVG(it.art, 44)}<div><strong>${it.name}</strong><div class="muted">${it.tier} · DUR ${it.dur}%</div></div></div>
+                    <div class="row-left">${itemPixelSVG(it.art, 46)}<div><strong>${it.name}</strong><div class="muted">${it.tier} · DUR ${it.dur}%</div></div></div>
                     <span class="tag ${it.equipped ? 'ok' : ''}">${it.equipped ? 'Echipat' : (SLOT_RO[it.slot] || it.slot)}</span>
                   </div>`).join('')}
               </div>
@@ -1121,7 +1446,7 @@
       root.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { state.bagFilter = x.dataset.f; renderGame(); });
       root.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { state.selectedItemId = x.dataset.id; renderGame(); });
       document.getElementById('btnEq')?.addEventListener('click', () => { state.inventory.forEach(i => { if (i.slot === sel.slot) i.equipped = false; }); sel.equipped = true; saveState(true); SFX.confirm(); renderGame(); });
-      document.getElementById('btnUse')?.addEventListener('click', () => { c.hp = Math.min(c.maxHp, c.hp + (sel.heal || 45)); state.inventory = state.inventory.filter(i => i.id !== sel.id); saveState(true); SFX.confirm(); renderGame(); });
+      document.getElementById('btnUse')?.addEventListener('click', () => { c.hp = Math.min(c.maxHp, c.hp + (sel.heal || 50)); state.inventory = state.inventory.filter(i => i.id !== sel.id); saveState(true); SFX.confirm(); renderGame(); });
       document.getElementById('btnDel')?.addEventListener('click', () => { state.inventory = state.inventory.filter(i => i.id !== sel.id); state.selectedItemId = state.inventory[0]?.id || null; saveState(true); renderGame(); });
     }
 
@@ -1129,28 +1454,31 @@
       const c = state.character;
       const years = Number((c.ageMonths / 12).toFixed(1));
       root.innerHTML = `
-        <section class="card">
+        <section class="card frame">
           <div class="card-head"><h2>Viață & Cronica</h2><span class="muted">Vârstă: ${years}a · Faimă: ${c.fame}</span></div>
+          <div class="row-card" style="margin-bottom:10px">
+            <div class="muted"><strong>Ce este aici:</strong> <em>Viața</em> simulează vârsta, sănătatea, familia/sarcina și odihna la trecerea lunilor. <em>Cronica</em> păstrează jurnalul evenimentelor și deciziilor tale.</div>
+          </div>
           <div class="sub-tabs">
             <button class="btn primary" id="btnPreg" ${years < 16 || c.pregnantMonths > 0 ? 'disabled' : ''}>${c.pregnantMonths > 0 ? `Sarcină (${c.pregnantMonths}/9)` : 'Sarcină (16+)'}</button>
-            <button class="btn" id="btnRest">Odihnă (+25 HP, +20 Mană)</button>
+            <button class="btn" id="btnRest">Odihnă (+30 HP, +25 Mană)</button>
           </div>
           <div class="log">${state.log.map(l => `<div class="log-item">${l}</div>`).join('')}</div>
         </section>
       `;
-      document.getElementById('btnPreg').onclick = () => { c.pregnantMonths = 1; pushLog('A început o sarcină.'); saveState(true); renderGame(); };
-      document.getElementById('btnRest').onclick = () => { c.hp = Math.min(c.maxHp, c.hp + 25); c.mana = Math.min(c.maxMana, c.mana + 20); saveState(true); SFX.confirm(); renderGame(); };
+      document.getElementById('btnPreg').onclick = () => { c.pregnantMonths = 1; pushLog('A început o sarcină în familie.'); saveState(true); renderGame(); };
+      document.getElementById('btnRest').onclick = () => { c.hp = Math.min(c.maxHp, c.hp + 30); c.mana = Math.min(c.maxMana, c.mana + 25); saveState(true); SFX.confirm(); renderGame(); };
     }
 
     function renderMarket(root) {
       const c = state.character;
       root.innerHTML = `
-        <section class="card">
-          <div class="card-head"><h2>Market & Șantier</h2><span class="muted">Aur: ${c.gold}</span></div>
+        <section class="card frame">
+          <div class="card-head"><h2>Market & Șantier Naval</h2><span class="muted">Aur: ${c.gold} · Navă: ${state.ship ? `${state.ship.name} (${state.ship.hull}/${state.ship.hullMax})` : 'Niciuna'}</span></div>
           <div class="stack">
             ${MARKET_ITEMS.map(it => {
-              const dis = (it.kind === 'repair' && !state.ship) || (it.kind === 'ship' && state.ship) || c.gold < it.cost;
-              return `<div class="row-card"><div class="row-left">${itemArtSVG(it.art, 46)}<div><strong>${it.name}</strong><div class="muted">${it.desc || `${it.tier} · ${it.cost} aur`}</div></div></div><button class="btn ${dis ? '' : 'primary'}" data-buy="${it.id}" ${dis ? 'disabled' : ''}>${it.cost} aur</button></div>`;
+              const dis = (it.kind === 'repair' && !state.ship) || (it.kind === 'ship' && state.ship && state.ship.hullMax >= it.hullMax) || c.gold < it.cost;
+              return `<div class="row-card"><div class="row-left">${itemPixelSVG(it.art, 48)}<div><strong>${it.name}</strong><div class="muted">${it.desc || `${it.tier} · ${it.cost} aur`}</div></div></div><button class="btn ${dis ? '' : 'primary'}" data-buy="${it.id}" ${dis ? 'disabled' : ''}>${it.cost} aur</button></div>`;
             }).join('')}
           </div>
         </section>
@@ -1159,8 +1487,8 @@
         const it = MARKET_ITEMS.find(m => m.id === btn.dataset.buy);
         if (!it || c.gold < it.cost) return;
         c.gold -= it.cost;
-        if (it.kind === 'ship') state.ship = { name: it.name, hull: 100 };
-        else if (it.kind === 'repair' && state.ship) state.ship.hull = Math.min(100, state.ship.hull + 35);
+        if (it.kind === 'ship') state.ship = { name: it.name, hull: it.hullMax, hullMax: it.hullMax };
+        else if (it.kind === 'repair' && state.ship) state.ship.hull = Math.min(state.ship.hullMax, state.ship.hull + Math.round(state.ship.hullMax * 0.4));
         else {
           const id = 'i_' + Date.now();
           state.inventory.push({ id, name: it.name, slot: it.slot, art: it.art, tier: it.tier, dur: it.dur, atk: it.atk || 0, def: it.def || 0, heal: it.heal || 0, equipped: false });
@@ -1170,12 +1498,13 @@
       });
     }
 
+    /* COMBAT WITH WAVES, HEAVY BOSS & SINGLE d20 AT START */
     function startExpedition(kingdom) {
       const enemies = [
-        ...kingdom.boss.waves.map((name, idx) => ({ name, hp: 75 + idx * 28, maxHp: 75 + idx * 28, atk: 19 + idx * 6, isBoss: false })),
+        ...kingdom.boss.waves.map((name, idx) => ({ name, hp: 90 + idx * 32, maxHp: 90 + idx * 32, atk: 22 + idx * 7, isBoss: false })),
         { name: kingdom.boss.name, hp: kingdom.boss.hp, maxHp: kingdom.boss.hp, atk: kingdom.boss.atk, isBoss: true }
       ];
-      expState = { kingdom, waveIdx: 0, enemies, d20Rolled: false, d20Value: null, mult: 1, log: [`Expediție spre ${kingdom.name}. d20 opțional o singură dată la start.`] };
+      expState = { kingdom, waveIdx: 0, enemies, d20Rolled: false, d20Value: 20, d20Spinning: false, mult: 1, log: [`Expediție spre ${kingdom.name}. d20 opțional o singură dată la start.`] };
       renderExpedition();
       document.getElementById('modalBackdrop').classList.add('open');
     }
@@ -1183,18 +1512,20 @@
     function renderExpedition() {
       if (!expState) return;
       const c = state.character, b = getBonuses(), enemy = expState.enemies[expState.waveIdx];
-      const eqW = state.inventory.find(i => i.slot === 'weapon' && i.equipped);
-      const eqA = state.inventory.find(i => i.slot === 'armor' && i.equipped);
       const box = document.getElementById('modalBox');
       box.innerHTML = `
         <div class="card-head"><h2>${expState.kingdom.name} · Etapa ${expState.waveIdx + 1}/${expState.enemies.length}</h2><button class="btn" id="btnRetreat">Retragere</button></div>
         <div class="stage">
-          <div class="fighter">${portraitSVG(c, eqW, eqA, 114)}<strong>${c.name}</strong><div class="muted">HP ${c.hp}/${c.maxHp} · Mană ${c.mana}</div><div class="bar"><i style="width:${Math.max(0, c.hp / c.maxHp * 100)}%"></i></div></div>
-          <div style="text-align:center"><div class="tag ${enemy.isBoss ? 'bad' : 'warn'}">${enemy.isBoss ? 'BOSS' : 'MONSTRU'}</div><div style="font-weight:800;margin-top:6px">VS</div>${expState.d20Rolled ? `<div class="tag ${expState.d20Value >= 11 ? 'ok' : 'bad'}">d20: ${expState.d20Value}</div>` : ''}</div>
-          <div class="fighter"><svg width="114" height="114" viewBox="0 0 120 120"><rect width="120" height="120" rx="14" fill="#2c1118"/><polygon points="60,18 98,96 22,96" fill="#dc2626"/><circle cx="60" cy="64" r="10" fill="#fbbf24"/></svg><strong>${enemy.name}</strong><div class="muted">HP ${enemy.hp}/${enemy.maxHp} · ATK ${enemy.atk}</div><div class="bar enemy"><i style="width:${Math.max(0, enemy.hp / enemy.maxHp * 100)}%"></i></div></div>
+          <div class="fighter">${characterPixelSVG(c, b.w, b.a, 118)}<strong>${c.name}</strong><div class="muted">HP ${c.hp}/${c.maxHp} · Mană ${c.mana}</div><div class="bar"><i style="width:${Math.max(0, c.hp / c.maxHp * 100)}%"></i></div></div>
+          <div class="d20-box">
+            <div class="tag ${enemy.isBoss ? 'bad' : 'warn'}">${enemy.isBoss ? 'BOSS GREU' : 'MONSTRU'}</div>
+            ${d20SVG(expState.d20Value, 74, expState.d20Spinning)}
+            <div class="muted">${expState.d20Rolled ? (expState.d20Value >= 11 ? 'BUFF' : 'DEZASTRA') : '1x la start'}</div>
+          </div>
+          <div class="fighter">${pixelSpriteHTML(['..RR....RR..','.RRRR..RRRR.','.RRRRRRRRRR.','.RRYYRRYYRR.','.RRRRRRRRRR.','..RRRRRRRR..','...RR..RR...'], { R: '#dc2626', Y: '#facc15' }, 118, 14, '#240c14')}<strong>${enemy.name}</strong><div class="muted">HP ${enemy.hp}/${enemy.maxHp} · ATK ${enemy.atk}</div><div class="bar enemy"><i style="width:${Math.max(0, enemy.hp / enemy.maxHp * 100)}%"></i></div></div>
         </div>
         <div class="sub-tabs">
-          <button class="btn ${expState.d20Rolled ? '' : 'primary'}" id="btnD20" ${expState.d20Rolled ? 'disabled' : ''}>🎲 d20 (1x start)</button>
+          <button class="btn crimson" id="btnD20" ${expState.d20Rolled ? 'disabled' : ''}>🎲 Aruncă d20 (1x)</button>
           <button class="btn primary" id="btnAtk">Lovitură (${Math.round(b.atk * expState.mult)})</button>
           <button class="btn" id="btnSpell" ${c.mana < 15 ? 'disabled' : ''}>Putere (15 Mană)</button>
         </div>
@@ -1203,10 +1534,11 @@
       document.getElementById('btnRetreat').onclick = () => { expState = null; document.getElementById('modalBackdrop').classList.remove('open'); renderGame(); };
       document.getElementById('btnD20').onclick = () => {
         const roll = Math.floor(Math.random() * 20) + 1;
-        expState.d20Rolled = true; expState.d20Value = roll;
-        if (roll <= 10) { expState.mult = roll === 1 ? 0.5 : 0.72; c.hp = Math.max(15, c.hp - (roll === 1 ? 22 : 10)); expState.log.unshift(`🎲 d20 = ${roll} (DEZASTRA): ${expState.mult}x DMG.`); SFX.diceLow(); }
+        expState.d20Rolled = true; expState.d20Value = roll; expState.d20Spinning = true;
+        if (roll <= 10) { expState.mult = roll === 1 ? 0.5 : 0.72; c.hp = Math.max(15, c.hp - (roll === 1 ? 24 : 12)); expState.log.unshift(`🎲 d20 = ${roll} (DEZASTRA): ${expState.mult}x DMG.`); SFX.diceLow(); }
         else { expState.mult = roll >= 19 ? 1.75 : 1.3; c.mana = Math.min(c.maxMana, c.mana + 15); expState.log.unshift(`🎲 d20 = ${roll} (BUFF): ${expState.mult}x DMG + 15 Mană.`); SFX.diceHigh(); }
         saveState(true); renderExpedition();
+        setTimeout(() => { if (expState) { expState.d20Spinning = false; renderExpedition(); } }, 680);
       };
       const doHit = (dmg, spell) => {
         if (spell) { c.mana -= 15; SFX.spell(); } else SFX.hit();
@@ -1214,10 +1546,10 @@
         if (c.race === 'Vampir') c.hp = Math.min(c.maxHp, c.hp + 5);
         if (enemy.hp <= 0) {
           if (expState.waveIdx < expState.enemies.length - 1) { expState.waveIdx += 1; saveState(true); renderExpedition(); return; }
-          c.gold += expState.kingdom.boss.reward; c.fame += 12; pushLog(`VICTORIE în ${expState.kingdom.name} (+${expState.kingdom.boss.reward} aur).`);
+          c.gold += expState.kingdom.boss.reward; c.fame += 14; pushLog(`VICTORIE în ${expState.kingdom.name} (+${expState.kingdom.boss.reward} aur).`);
           saveState(true); SFX.victory(); expState = null; document.getElementById('modalBackdrop').classList.remove('open'); renderGame(); return;
         }
-        const hit = Math.max(8, enemy.atk - b.def + Math.floor(Math.random() * 8));
+        const hit = Math.max(10, enemy.atk - b.def + Math.floor(Math.random() * 9));
         c.hp = Math.max(0, c.hp - hit);
         expState.log.unshift(`${enemy.name} te lovește pentru ${hit} DMG.`);
         if (c.hp <= 0) {
@@ -1227,7 +1559,7 @@
         saveState(true); renderExpedition();
       };
       document.getElementById('btnAtk').onclick = () => doHit(b.atk, false);
-      document.getElementById('btnSpell').onclick = () => doHit(b.atk + 22, true);
+      document.getElementById('btnSpell').onclick = () => doHit(b.atk + 24, true);
     }
 
     function render() {
