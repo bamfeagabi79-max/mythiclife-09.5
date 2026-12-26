@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2250%22 font-size=%2252%22>⚔</text></svg>" />
   <title>MythicLife v1.1 — Demon Slayer Anime RPG, Guild, Rank & Regional Bosses</title>
   <style>
     :root {
@@ -334,6 +335,150 @@
     .inv-badge { position: absolute; top: 4px; right: 5px; font-size: 0.65rem; font-weight: 800; padding: 1px 5px; border-radius: 6px; background: rgba(52, 211, 153, 0.25); color: var(--ok); }
     .inv-name { font-size: 0.7rem; text-align: center; line-height: 1.15; }
 
+    /* RADIAL CLASS WHEEL */
+    .class-wheel-field { align-items: center; }
+    .class-wheel {
+      position: relative;
+      width: min(440px, 86vw);
+      aspect-ratio: 1.5;
+      margin: 4px auto 8px;
+      overflow: hidden;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 58%, rgba(245,196,81,.14), transparent 18%),
+        radial-gradient(circle at 50% 58%, transparent 28%, rgba(212,175,55,.18) 29%, transparent 30%),
+        linear-gradient(180deg, rgba(31,38,58,.96), rgba(10,14,23,.98));
+      border: 1px solid rgba(212,175,55,.38);
+      box-shadow: inset 0 0 32px rgba(0,0,0,.58);
+    }
+    .class-wheel::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 8%;
+      width: 28%;
+      height: 8%;
+      transform: translateX(-50%);
+      background: #080b12;
+      border: 2px solid rgba(245,196,81,.52);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+    .class-wheel-core {
+      position: absolute;
+      left: 50%;
+      top: 58%;
+      width: 96px;
+      height: 96px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: radial-gradient(circle at 35% 30%, #303956, #111624 68%);
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 24px rgba(245,196,81,.22), inset 0 0 18px rgba(0,0,0,.72);
+      color: var(--gold-bright);
+      font-family: Georgia, serif;
+      font-weight: 900;
+      z-index: 3;
+    }
+    .class-wheel-core small { display: block; color: var(--muted); font-family: system-ui, sans-serif; margin-top: 3px; }
+    .class-node {
+      position: absolute;
+      width: 112px;
+      min-height: 74px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(212,175,55,.42);
+      border-radius: 14px;
+      background: linear-gradient(180deg,#202a40,#111725);
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,.42);
+      z-index: 2;
+    }
+    .class-node:nth-of-type(2) { left: 23%; top: 28%; }
+    .class-node:nth-of-type(3) { left: 77%; top: 28%; }
+    .class-node:nth-of-type(4) { left: 23%; top: 76%; }
+    .class-node:nth-of-type(5) { left: 77%; top: 76%; }
+    .class-node.active {
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg,rgba(245,196,81,.28),#171f32);
+      box-shadow: 0 0 20px rgba(245,196,81,.24);
+    }
+    .class-node strong { display: block; margin: 9px 5px 3px; color: var(--ink); font-size: .78rem; }
+    .class-node small { display: block; margin: 0 5px 8px; color: var(--muted); font-size: .62rem; line-height: 1.25; }
+
+    /* PAPER-DOLL INVENTORY */
+    .paper-doll {
+      position: relative;
+      width: 190px;
+      max-width: 100%;
+      min-height: 250px;
+      display: grid;
+      place-items: center;
+    }
+    .paper-doll .anime-portrait { width: 150px; height: 150px; }
+    .paper-doll-slot {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(212,175,55,.48);
+      border-radius: 9px;
+      background: rgba(8,12,20,.92);
+      box-shadow: 0 5px 12px rgba(0,0,0,.38);
+      cursor: pointer;
+    }
+    .paper-doll-slot[data-slot="weapon"] { left: 0; top: 74px; }
+    .paper-doll-slot[data-slot="armor"] { right: 0; top: 74px; }
+    .paper-doll-slot[data-slot="consumable"] { left: 12px; bottom: 8px; }
+    .paper-doll-slot[data-slot="charm"] { right: 12px; bottom: 8px; }
+    .paper-doll-slot.empty { border-style: dashed; opacity: .68; }
+    .paper-doll-slot small { position: absolute; bottom: -16px; color: var(--muted); font-size: .58rem; white-space: nowrap; }
+    .cosmetics-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+    .cosmetic-slot { min-height: 76px; border: 1px dashed rgba(212,175,55,.32); border-radius: 9px; display: grid; place-items: center; color: var(--muted); font-size: .68rem; text-align: center; }
+
+    /* ZONE MARKET */
+    .zone-market { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 12px; }
+    .zone-market-sidebar { display: flex; flex-direction: column; gap: 7px; }
+    .zone-market-button {
+      width: 100%;
+      min-height: 64px;
+      border: 1px solid rgba(212,175,55,.28);
+      border-radius: 10px;
+      background: linear-gradient(180deg,#182132,#0d121e);
+      text-align: left;
+      padding: 9px;
+      cursor: pointer;
+    }
+    .zone-market-button.active { border-color: var(--gold-bright); background: linear-gradient(180deg,rgba(245,196,81,.22),#111827); }
+    .zone-market-button strong { display: block; color: var(--gold-bright); font-size: .76rem; }
+    .zone-market-button small { color: var(--muted); font-size: .65rem; }
+    .zone-shop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap: 8px; }
+    .zone-product {
+      min-height: 150px;
+      border: 1px solid rgba(212,175,55,.32);
+      border-radius: 12px;
+      background: linear-gradient(180deg,#201c18,#101522);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+    .zone-product strong { font-size: .78rem; }
+    .zone-product .muted { font-size: .68rem; }
+    @media (max-width: 680px) {
+      .class-wheel { width: 100%; aspect-ratio: 1.32; }
+      .class-node { width: 104px; }
+      .zone-market { grid-template-columns: 1fr; }
+      .zone-market-sidebar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .paper-doll { margin: 0 auto; }
+    }
+
     /* MODAL & COMBAT */
     .vn-layout { display: grid; grid-template-columns: 200px 1fr; gap: 14px; align-items: start; background: linear-gradient(180deg, rgba(24, 32, 51, 0.96), rgba(12, 16, 26, 0.98)); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     @media (max-width: 680px) { .vn-layout { grid-template-columns: 1fr; justify-items: center; } }
@@ -411,6 +556,7 @@
     .battle-action:disabled { opacity: 0.45; cursor: not-allowed; }
     .battle-action.d20-spinning .battle-action-icon { animation: d20Spin 0.65s ease-in-out; }
     .battle-action-icon { display: block; margin-bottom: 2px; font-size: 1.15rem; line-height: 1; }
+    .battle-action-icon svg { display: block; width: 46px; height: 46px; margin: -3px auto -2px; filter: drop-shadow(2px 3px 0 rgba(79,49,38,.28)); }
     .battle-action strong { display: block; overflow: hidden; text-overflow: ellipsis; color: #473927; font-size: 0.72rem; white-space: nowrap; }
     .battle-action small { display: block; margin-top: 2px; color: #77684f; font-size: 0.62rem; }
     .battle-cost { position: absolute; top: 2px; right: 4px; color: #9b3431; font-size: 0.62rem; font-weight: 900; }
@@ -1348,7 +1494,12 @@
           <div class="field"><label for="inpName">Numele personajului</label><input id="inpName" value="${safe(c.name)}" maxlength="24" placeholder="Scrie un nume" /></div>
           <div class="field"><label>Gen</label><div class="gender-toggle">${['Băiat', 'Fată'].map(gender => `<button type="button" class="btn ${c.gender === gender ? 'primary' : ''}" data-gender="${gender}">${gender}</button>`).join('')}</div></div>
           <div class="field"><label>Rasă</label><div class="choice-grid">${Object.entries(RACES).map(([raceName, raceData]) => `<button type="button" class="choice-card ${c.race === raceName ? 'active' : ''}" data-race="${raceName}"><strong>${raceLabels[raceName]}</strong><small>${raceDescriptions[raceName]} · ${raceData.hpMod >= 0 ? '+' : ''}${raceData.hpMod} viață</small></button>`).join('')}</div></div>
-          <div class="field"><label>Clasă</label><div class="choice-grid">${Object.entries(CLASSES).map(([className]) => `<button type="button" class="choice-card ${c.cls === className ? 'active' : ''}" data-class="${className}"><strong>${classLabels[className]}</strong><small>${classDescriptions[className]}</small></button>`).join('')}</div></div></section>`;
+          <div class="field class-wheel-field"><label>Clasă</label>
+            <div class="class-wheel" role="radiogroup" aria-label="Alege clasa">
+              <div class="class-wheel-core">${safe(classLabels[c.cls] || c.cls)}<small>${c.rank || 'ÎNCEPĂTOR'}</small></div>
+              ${Object.entries(CLASSES).map(([className]) => `<button type="button" class="class-node ${c.cls === className ? 'active' : ''}" role="radio" aria-checked="${c.cls === className}" data-class="${className}"><strong>${classLabels[className]}</strong><small>${classDescriptions[className]}</small></button>`).join('')}
+            </div>
+          </div></section>`;
       } else if (creatorStep === 2) {
         stageContent = `<section class="creator-stage"><h2 class="stage-title">Ce te face de neuitat?</h2><p class="stage-subtitle">Aruncă zarurile și descoperă-ți trăsătura de început.</p>
           <div class="reel-box"><div class="row-top"><strong>🎰 Trăsătură · ${c.traits.length} / ${MAX_TRAITS}</strong><button class="btn crimson" id="btnSpinTrait" ${rouletteState.traitSpinning || traitAtCap ? 'disabled' : ''}>${rouletteState.traitSpinning ? 'Se rostogolește…' : traitAtCap ? 'Rotire unică folosită' : 'Învârte o dată'}</button></div>
@@ -1844,7 +1995,10 @@
     function renderBag(root) {
       const c = state.character, b = getBonuses();
       const traits = ownedNames('trait'), powers = ownedNames('power');
-      const list = state.inventory.filter(i => state.bagFilter === 'all' || i.slot === state.bagFilter);
+      const cosmeticMode = state.bagFilter === 'cosmetics';
+      const list = cosmeticMode
+        ? []
+        : state.inventory.filter(i => state.bagFilter === 'all' || i.slot === state.bagFilter);
       const sel = list.find(i => i.id === state.selectedItemId) || list[0] || null;
       const weapon = state.inventory.find(i => i.slot === 'weapon' && i.equipped);
       const armor = state.inventory.find(i => i.slot === 'armor' && i.equipped);
@@ -1892,7 +2046,10 @@
         <div class="ability-bars">${abilityBar('power', 'Puteri', powers)}${abilityBar('trait', 'Trăsături', traits)}</div>
         <div class="bag-layout inventory-shell">
           <aside class="stone-inspect">
-            ${pixelPortraitMarkup({ ...c, archetype: 'hero' }, 168)}
+            <div class="paper-doll">
+              ${pixelPortraitMarkup({ ...c, archetype: 'hero' }, 150)}
+              ${slots.map(slot => `<button type="button" class="paper-doll-slot ${slot.item ? '' : 'empty'}" data-equip-slot="${slot.key}" title="${slot.label}">${slot.item ? itemPixelSVG(slot.item.art, 38) : itemPixelSVG(slot.art, 38)}<small>${slot.label}</small></button>`).join('')}
+            </div>
             <strong class="inspect-name">${c.name}</strong>
             <span class="muted">${c.race} · ${c.cls}</span>
             <hr class="stone-divider" style="width:100%">
@@ -1905,9 +2062,15 @@
             <div class="equipment-grid">${slots.map(slot => `<div class="equipment-slot ${slot.item ? '' : 'empty'}" data-equip-slot="${slot.key}">${slot.item ? itemPixelSVG(slot.item.art, 48) : itemPixelSVG(slot.art, 48)}<div class="equipment-slot-name">${slot.label}</div>${slot.item ? `<span class="rar-tag ${slot.item.rarity}">${slot.item.rarity}</span>` : '<span class="muted">Gol</span>'}</div>`).join('')}</div>
           </section>
           <section class="bag-grid-panel">
-            <div class="bag-filter-row">${[['all','Toate'],['weapon','Arme'],['armor','Armuri'],['consumable','Consumabile']].map(([k,l]) => `<button class="btn ${state.bagFilter === k ? 'primary' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
+            <div class="bag-filter-row">${[['all','Toate'],['weapon','Arme'],['armor','Armuri'],['cosmetics','Cosmetice']].map(([k,l]) => `<button class="btn ${state.bagFilter === k ? 'primary' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
             <div class="bag-capacity"><span>Portbagaj</span><span>${used} / ${capacity}<span class="capacity-track"><i style="width:${Math.min(100,used/capacity*100)}%"></i></span></span></div>
-            <div class="inv-grid">${list.map(it => `<div class="inv-slot rar-${it.rarity} ${sel && it.id === sel.id ? 'selected' : ''}" data-id="${it.id}"><span class="inv-gem"></span>${it.equipped ? '<span class="inv-badge">E</span>' : ''}${itemPixelSVG(it.art, 48)}<div class="inv-name">${it.name}</div><span class="rar-tag ${it.rarity}" style="font-size:.58rem;padding:1px 5px">${RARITY_META[it.rarity].label}</span></div>`).join('')}</div>
+            ${cosmeticMode
+              ? `<div class="cosmetics-row">${[
+                  ['Hairstyle','Coafură',c.hairStyle],
+                  ['Outfit','Ținută',c.cls],
+                  ['Frame','Cadru',c.portraitFrameTint === '#e87255' ? 'Jar' : c.portraitFrameTint === '#a879ed' ? 'Arcane' : 'Aur']
+                ].map(([key,label,value]) => `<button type="button" class="cosmetic-slot" data-cosmetic="${key}"><span>✦ ${label}<br><strong>${String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[char]))}</strong></span></button>`).join('')}</div>`
+              : `<div class="inv-grid">${list.map(it => `<div class="inv-slot rar-${it.rarity} ${sel && it.id === sel.id ? 'selected' : ''}" data-id="${it.id}"><span class="inv-gem"></span>${it.equipped ? '<span class="inv-badge">E</span>' : ''}${itemPixelSVG(it.art, 48)}<div class="inv-name">${it.name}</div><span class="rar-tag ${it.rarity}" style="font-size:.58rem;padding:1px 5px">${RARITY_META[it.rarity].label}</span></div>`).join('')}</div>`}
           </section>
         </div>`;
       root.appendChild(sec);
@@ -1945,6 +2108,12 @@
         const item = state.inventory.find(i => i.slot === slot && i.equipped);
         if (item) { state.selectedItemId = item.id; state.bagFilter = 'all'; renderGame(); }
       });
+      sec.querySelectorAll('[data-cosmetic]').forEach(button => button.onclick = () => {
+        creatorEditing = true;
+        appearanceBackup = JSON.parse(JSON.stringify(state));
+        creatorStep = 1;
+        renderCreatorScreen();
+      });
       document.getElementById('btnEq')?.addEventListener('click', () => { state.inventory.forEach(i => { if (i.slot === sel.slot) i.equipped = false; }); sel.equipped = true; saveState(true); renderGame(); });
       document.getElementById('btnUse')?.addEventListener('click', () => { c.hp = Math.min(c.maxHp, c.hp + (sel.heal || 55)); state.inventory = state.inventory.filter(i => i.id !== sel.id); saveState(true); renderGame(); });
       document.getElementById('btnDel')?.addEventListener('click', () => { state.inventory = state.inventory.filter(i => i.id !== sel.id); saveState(true); renderGame(); });
@@ -1974,9 +2143,30 @@
 
     function renderMarket(root) {
       const allShop = [...WEAPON_CATALOG.map(w => ({ ...w, kind: 'item' })), ...MARKET_ITEMS];
+      const kingdom = KINGDOMS.find(k => k.id === state.selectedKingdomId) || KINGDOMS[0];
+      const kingdomIndex = KINGDOMS.findIndex(k => k.id === kingdom.id);
+      const zoneShops = [
+        ...allShop.filter((it, index) => index % KINGDOMS.length === kingdomIndex),
+        ...allShop.filter(it => it.kind === 'ship').slice(0, kingdomIndex < 3 ? 1 : 2)
+      ];
+      const uniqueShop = [...new Map(zoneShops.map(it => [it.id, it])).values()];
+      const zoneItems = uniqueShop.length ? uniqueShop : allShop.slice(0, 8);
       const sec = document.createElement('section'); sec.className = 'card frame';
-      sec.innerHTML = `<div class="card-head"><h2>Market</h2><span class="muted">Aur: ${state.character.gold}</span></div><div class="stack">${allShop.map(it => `<div class="row-card"><div class="row-top"><div class="row-left">${itemPixelSVG(it.art, 46)}<div><strong>${it.name}</strong> <span class="rar-tag ${it.rarity}">${RARITY_META[it.rarity].label}</span><div class="muted">${it.atk ? `ATK +${it.atk}` : it.def ? `DEF +${it.def}` : ''} · ${it.cost}g</div></div></div><button class="btn primary" data-buy="${it.id}" ${state.character.gold < it.cost ? 'disabled' : ''}>Cumpără</button></div></div>`).join('')}</div>`;
+      sec.innerHTML = `
+        <div class="card-head"><h2>Market zonal</h2><span class="muted">Aur: ${state.character.gold}</span></div>
+        <div class="zone-market">
+          <aside class="zone-market-sidebar">${KINGDOMS.slice(0, 7).map(k => `<button type="button" class="zone-market-button ${k.id === kingdom.id ? 'active' : ''}" data-market-zone="${k.id}"><strong>${k.name}</strong><small>${k.biome} · ${k.status}</small></button>`).join('')}</aside>
+          <section>
+            <div class="card-head"><div><strong>${kingdom.name}</strong><div class="muted">${kingdom.cities[state.selectedCityIdx] || kingdom.cities[0]}</div></div><span class="tag sea">${kingdom.status}</span></div>
+            <div class="zone-shop-grid">${zoneItems.map(it => `<article class="zone-product">${itemPixelSVG(it.art, 52)}<strong>${it.name}</strong><span class="rar-tag ${it.rarity}">${RARITY_META[it.rarity].label}</span><span class="muted">${it.atk ? `ATK +${it.atk}` : it.def ? `DEF +${it.def}` : it.kind === 'ship' ? 'Vas regional' : 'Consumabil'} · ${it.cost} Aur</span><button class="btn primary" data-buy="${it.id}" ${state.character.gold < it.cost ? 'disabled' : ''}>Cumpără</button></article>`).join('')}</div>
+          </section>
+        </div>`;
       root.appendChild(sec);
+      sec.querySelectorAll('[data-market-zone]').forEach(button => button.onclick = () => {
+        state.selectedKingdomId = button.dataset.marketZone;
+        state.selectedCityIdx = 0;
+        renderGame();
+      });
       sec.querySelectorAll('[data-buy]').forEach(btn => btn.onclick = () => {
         const it = allShop.find(m => m.id === btn.dataset.buy); if (!it || state.character.gold < it.cost) return;
         state.character.gold -= it.cost;
@@ -2216,7 +2406,7 @@
           ${expState.victory ? '<div class="battle-result">✦ VICTORY ✦</div>' : ''}
         </div>
         <div class="battle-actions">
-          <button class="battle-action ${expState.d20Spinning ? 'd20-spinning' : ''}" id="btnD20" ${expState.d20Rolled || expState.victory ? 'disabled' : ''}><span class="battle-cost">ONCE</span><span class="battle-action-icon">🎲</span><strong>Destin</strong><small>d20 · ${expState.d20Value}</small></button>
+          <button class="battle-action ${expState.d20Spinning ? 'd20-spinning' : ''}" id="btnD20" ${expState.d20Rolled || expState.victory ? 'disabled' : ''}><span class="battle-cost">ONCE</span><span class="battle-action-icon">${d20SVG(expState.d20Value, 46, expState.d20Spinning)}</span><strong>Destin</strong><small>d20 · ${expState.d20Value}</small></button>
           <button class="battle-action" id="btnAtk" ${expState.victory ? 'disabled' : ''}><span class="battle-cost">0 MP</span><span class="battle-action-icon">⚔️</span><strong>Atac</strong><small>Lovitură ${b.atk}</small></button>
           <button class="battle-action" id="btnSpell" ${c.mana < 15 || expState.victory || !equippedPower ? 'disabled' : ''}><span class="battle-cost">15 MP</span><span class="battle-action-icon">✨</span><strong>${equippedPower || 'Magie neechipată'}</strong><small>${spellDamage} daune</small></button>
           <button class="battle-action" id="btnGuard" ${expState.victory ? 'disabled' : ''}><span class="battle-cost">0 MP</span><span class="battle-action-icon">🛡️</span><strong>Apără</strong><small>Reducere daune</small></button>
