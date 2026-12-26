@@ -314,11 +314,31 @@
       'Castaniu Roșcat': '#9b4a2b', 'Blond Grâu': '#e6c265', 'Blond Cenușiu': '#c8c0ad',
       'Roșcat Cupru': '#c4572d', 'Arămiu': '#dd742b', 'Vișiniu': '#9e1943',
       'Argintiu': '#d7e0eb', 'Alb Gheață': '#f4f9ff', 'Albastru Nocturn': '#2b55c9',
-      'Turcoaz Abisal': '#149187', 'Mov Amurg': '#8b46ff', 'Smarald Silvic': '#1db954'
+      'Turcoaz Abisal': '#149187', 'Mov Amurg': '#8b46ff', 'Smarald Silvic': '#1db954',
+      'Șaten Cenușiu': '#76685f', 'Castaniu Miere': '#b77a42', 'Blond Platinat': '#f3e5bb',
+      'Roz Trandafir': '#e879a8', 'Roșu Rubiniu': '#d12f4a', 'Lavandă': '#a78bdb',
+      'Albastru Safir': '#3678d4', 'Verde Jad': '#3c9b79', 'Portocaliu Ambră': '#e68a32'
     };
 
-    const BOY_HAIRSTYLES = ['Middle Part', 'Curtains', 'Buzz Cut', 'Side Part', 'Quiff', 'Mullet', 'Slick Back', 'Spiky', 'Pompadour', 'Mohawk', 'Viking Braids', 'Man Bun'];
-    const GIRL_HAIRSTYLES = ['Middle Part', 'Curtains', 'Bob', 'Lob', 'Pixie', 'High Ponytail', 'Braided Crown', 'Space Buns', 'Wavy Long', 'Hime Cut', 'Twin Braids', 'Celestial Curls'];
+    const BOY_HAIRSTYLES = ['Middle Part', 'Curtains', 'Buzz Cut', 'Side Part', 'Quiff', 'Mullet', 'Slick Back', 'Spiky', 'Pompadour', 'Mohawk', 'Viking Braids', 'Man Bun', 'Undercut', 'Wolf Cut', 'Wavy Shag', 'Long Flow', 'Braided Sides', 'Top Knot'];
+    const GIRL_HAIRSTYLES = ['Middle Part', 'Curtains', 'Bob', 'Lob', 'Pixie', 'High Ponytail', 'Braided Crown', 'Space Buns', 'Wavy Long', 'Hime Cut', 'Twin Braids', 'Celestial Curls', 'Wolf Cut', 'Side Braid', 'Low Bun', 'Long Layers', 'Ribbon Ponytail', 'Braided Tails'];
+    const BANG_STYLES = ['Fără', 'Drepte', 'Perdea', 'Descentrate', 'Wispy', 'Împletite'];
+    const HAIR_ACCESSORIES = ['Fără', 'Bentiță', 'Coarne', 'Urechi', 'Coroană', 'Eșarfă', 'Mască'];
+    const SCAR_STYLES = ['Fără', 'Fină', 'Diagonală', 'Trei semne'];
+    const EYE_COLORS = {
+      'Azur': '#38bdf8', 'Maree': '#5eead4', 'Smarald': '#4ade80', 'Chihlimbar': '#fbbf24',
+      'Aur': '#f8de7e', 'Rubin': '#fb7185', 'Violet': '#c084fc', 'Argintiu': '#e2e8f0',
+      'Maro': '#9a6847', 'Negru': '#18151c'
+    };
+    const KINGDOM_PORTRAIT_THEMES = {
+      k1: { name: 'Zunit', background: '#172536', accent: '#b8d9ec', hair: ['Alb Gheață', 'Argintiu', 'Blond Cenușiu', 'Negru Corb', 'Albastru Nocturn'], eyes: ['Azur', 'Argintiu', 'Maree'], outfits: ['#526273', '#354657', '#8797a6'], accessories: ['Bentiță', 'Coroană', 'Fără'], mood: ['neutral', 'angry', 'neutral'] },
+      k2: { name: 'Sylvaris', background: '#183328', accent: '#b8d8bd', hair: ['Smarald Silvic', 'Blond Grâu', 'Argintiu', 'Castaniu Miere', 'Verde Jad'], eyes: ['Smarald', 'Aur', 'Maro'], outfits: ['#315d42', '#41634d', '#65765a'], accessories: ['Urechi', 'Bentiță', 'Fără'], mood: ['happy', 'neutral', 'neutral'] },
+      k3: { name: 'Drakoria', background: '#3b1c19', accent: '#f29a57', hair: ['Roșcat Cupru', 'Arămiu', 'Roșu Rubiniu', 'Negru Corb', 'Portocaliu Ambră'], eyes: ['Chihlimbar', 'Rubin', 'Aur'], outfits: ['#542722', '#38242a', '#74351f'], accessories: ['Coarne', 'Fără', 'Bentiță'], mood: ['angry', 'neutral', 'neutral'] },
+      k4: { name: 'Starlight Archipelago', background: '#12323c', accent: '#72e0d0', hair: ['Turcoaz Abisal', 'Albastru Safir', 'Blond Platinat', 'Argintiu', 'Maree'], eyes: ['Maree', 'Azur', 'Argintiu'], outfits: ['#23616b', '#315c72', '#457c75'], accessories: ['Bentiță', 'Eșarfă', 'Fără'], mood: ['happy', 'neutral', 'neutral'] },
+      k5: { name: 'Red Desert', background: '#42291f', accent: '#efc16d', hair: ['Castaniu Miere', 'Arămiu', 'Blond Grâu', 'Roșcat Cupru', 'Negru Corb'], eyes: ['Aur', 'Chihlimbar', 'Maro'], outfits: ['#79502f', '#8c5b37', '#665044'], accessories: ['Eșarfă', 'Bentiță', 'Fără'], mood: ['neutral', 'happy', 'neutral'] },
+      k6: { name: 'Zaragor Abyss', background: '#241d3d', accent: '#bd9af2', hair: ['Mov Amurg', 'Negru Corb', 'Argintiu', 'Vișiniu', 'Lavandă'], eyes: ['Violet', 'Argintiu', 'Rubin'], outfits: ['#352d4e', '#30263a', '#4a3457'], accessories: ['Mască', 'Fără', 'Bentiță'], mood: ['neutral', 'angry', 'neutral'] },
+      k7: { name: 'Khaz-Dur', background: '#30291f', accent: '#d9ad67', hair: ['Arămiu', 'Castaniu Închis', 'Șaten Cald', 'Blond Grâu', 'Roșcat Cupru'], eyes: ['Chihlimbar', 'Maro', 'Aur'], outfits: ['#51463a', '#68543d', '#41434a'], accessories: ['Bentiță', 'Fără', 'Coroană'], mood: ['neutral', 'angry', 'happy'] }
+    };
 
     const CLASSES = {
       Commoner: { hp: 95, mana: 75, gold: 260, rank: 'Commoner' },
@@ -470,7 +490,32 @@
     function hashSeed(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
     function totalDays(cal) { return ((cal.year - 1) * 360) + ((cal.month - 1) * 30) + cal.day; }
 
-    function buildNPCs() {
+    function seededPick(values, seed, id, salt = '') {
+      return values[hashSeed(`${seed}:${id}:${salt}`) % values.length];
+    }
+
+    function withNPCVisuals(npc, seed) {
+      const theme = KINGDOM_PORTRAIT_THEMES[npc.kingdomId] || KINGDOM_PORTRAIT_THEMES.k1;
+      const hairStyles = npc.gender === 'Fată' ? GIRL_HAIRSTYLES : BOY_HAIRSTYLES;
+      const hairColorName = seededPick(theme.hair, seed, npc.id, 'hair');
+      const colorNames = Object.keys(HAIR_COLORS);
+      return {
+        ...npc,
+        hairStyle: npc.hairStyle || seededPick(hairStyles, seed, npc.id, 'style'),
+        hairColorName,
+        bangsStyle: seededPick(BANG_STYLES, seed, npc.id, 'bangs'),
+        highlightColorName: seededPick(colorNames, seed, npc.id, 'highlight'),
+        ombreColorName: hashSeed(`${seed}:${npc.id}:ombre`) % 3 === 0 ? seededPick(theme.hair, seed, npc.id, 'ombre') : 'Fără',
+        eyesColorName: seededPick(theme.eyes, seed, npc.id, 'eyes'),
+        outfitColor: seededPick(theme.outfits, seed, npc.id, 'outfit'),
+        accessory: seededPick(theme.accessories, seed, npc.id, 'accessory'),
+        scarStyle: seededPick(SCAR_STYLES, seed, npc.id, 'scar'),
+        mood: seededPick(theme.mood, seed, npc.id, 'mood'),
+        kingdomTheme: theme.name
+      };
+    }
+
+    function buildNPCs(seed = 'mythiclife') {
       const base = [
         { id: 'n1', name: 'Lyra', gender: 'Fată', race: 'Om', role: 'Forjar', archetype: 'smith', kingdomId: 'k1', cityIdx: 0, rel: 15, hairStyle: 'Braided Crown', hairColorName: 'Castaniu Roșcat' },
         { id: 'n2', name: 'Rowan', gender: 'Băiat', race: 'Elf', role: 'Mercenar', archetype: 'ranger', kingdomId: 'k2', cityIdx: 0, rel: 5, hairStyle: 'Curtains', hairColorName: 'Blond Cenușiu' },
@@ -485,39 +530,64 @@
       const roles = ['Forjar', 'Mercenar', 'Arcaș', 'Vindecător', 'Negustor', 'Spion', 'Duelist', 'Preot', 'Căpitan', 'Alchimist'];
       const archs = ['smith', 'ranger', 'mage', 'noble', 'rogue', 'knight', 'witch', 'plague'];
       const races = Object.keys(RACES);
-      const hairCols = Object.keys(HAIR_COLORS);
-      const list = base.map(n => ({ ...n, married: false, companion: false, rivalry: false, inGuild: false, lines: { cold: 'Nu te cunosc destul.', warm: 'Ai un nume care începe să se audă.', ally: 'Jur să lupt lângă tine.' } }));
+      const list = base.map(n => withNPCVisuals({
+        ...n, married: false, companion: false, rivalry: false, inGuild: false,
+        lines: { cold: 'Nu te cunosc destul.', warm: 'Ai un nume care începe să se audă.', ally: 'Jur să lupt lângă tine.' }
+      }, seed));
 
       let idx = 0;
+      const nameOffset = hashSeed(`${seed}:npc-names`) % names.length;
       for (const k of KINGDOMS) {
         const existing = list.filter(x => x.kingdomId === k.id).length;
         const need = Math.max(0, 11 - existing);
         for (let i = 0; i < need; i++) {
-          const gender = (idx % 2 === 0) ? 'Fată' : 'Băiat';
+          const id = `np_${k.id}_${i}`;
+          const gender = hashSeed(`${seed}:${id}:gender`) % 2 === 0 ? 'Fată' : 'Băiat';
           const hairList = gender === 'Fată' ? GIRL_HAIRSTYLES : BOY_HAIRSTYLES;
-          const nm = names[idx % names.length] + (idx >= names.length ? ` ${idx}` : '');
-          list.push({
-            id: `np_${k.id}_${i}`,
+          const nameIdx = idx + nameOffset;
+          const nm = names[nameIdx % names.length] + (nameIdx >= names.length ? ` ${nameIdx}` : '');
+          const npc = {
+            id,
             name: nm,
             gender,
-            race: races[(idx + i) % races.length],
-            role: roles[(idx + i) % roles.length],
-            archetype: archs[(idx + i) % archs.length],
+            race: seededPick(races, seed, id, 'race'),
+            role: seededPick(roles, seed, id, 'role'),
+            archetype: seededPick(archs, seed, id, 'archetype'),
             kingdomId: k.id,
             cityIdx: i % k.cities.length,
-            rel: ((idx * 7 + i * 3) % 25) - 5,
+            rel: hashSeed(`${seed}:${id}:relationship`) % 25 - 5,
             married: false,
             companion: false,
             rivalry: false,
             inGuild: false,
-            hairStyle: hairList[(idx + i) % hairList.length],
-            hairColorName: hairCols[(idx * 2 + i) % hairCols.length],
+            hairStyle: seededPick(hairList, seed, id, 'style'),
             lines: { cold: `În ${k.name.split(' (')[0]} nu primești încredere gratis.`, warm: 'Ai ținut piept la câteva valuri.', ally: 'Steagul breslei tale îmi este casă.' }
-          });
+          };
+          list.push(withNPCVisuals(npc, seed));
           idx++;
         }
       }
       return list;
+    }
+
+    function mergeSavedNPCs(generated, saved, seed) {
+      const savedById = new Map((Array.isArray(saved) ? saved : []).filter(n => n && n.id).map(n => [n.id, n]));
+      const merge = (npc) => {
+        const previous = savedById.get(npc.id);
+        savedById.delete(npc.id);
+        const visual = withNPCVisuals({ ...npc, ...(previous || {}) }, seed);
+        return { ...visual, ...(previous || {}) };
+      };
+      const merged = generated.map(merge);
+      for (const legacy of savedById.values()) {
+        const visual = withNPCVisuals({ ...legacy, kingdomId: legacy.kingdomId || 'k1' }, seed);
+        merged.push({
+          ...visual, rel: Number.isFinite(legacy.rel) ? legacy.rel : 0,
+          married: Boolean(legacy.married), companion: Boolean(legacy.companion),
+          rivalry: Boolean(legacy.rivalry), inGuild: Boolean(legacy.inGuild)
+        });
+      }
+      return merged;
     }
 
     function createFreshState(name = 'Gaby', gender = 'Băiat', cls = 'Commoner', race = 'Om', hairStyle = 'Middle Part', hairColorName = 'Negru Corb', powers = ['Scânteie', 'Pas Sprinten'], traits = ['Norocos'], seed = makeSeed(), created = false) {
@@ -537,13 +607,15 @@
         character: {
           name: (name || 'Gaby').trim().slice(0, 24) || 'Gaby', gender, cls, rank: base.rank, race,
           hairStyle, hairColorName: HAIR_COLORS[hairColorName] ? hairColorName : 'Negru Corb',
+          bangsStyle: 'Perdea', highlightColorName: 'Blond Grâu', ombreColorName: 'Fără',
+          eyesColorName: 'Azur', accessory: 'Fără', scarStyle: 'Fără',
           ageMonths: 18 * 12, xp: 0,
           hp: Math.max(65, base.hp + rObj.hpMod + tHp), maxHp: Math.max(65, base.hp + rObj.hpMod + tHp),
           mana: Math.max(45, base.mana + rObj.manaMod + tMana), maxMana: Math.max(45, base.mana + rObj.manaMod + tMana),
           stamina: 100, gold: base.gold, fame: 0, investments: 0,
           powers: powers.slice(0, MAX_POWERS), traits: traits.slice(0, MAX_TRAITS)
         },
-        npcs: buildNPCs(),
+        npcs: buildNPCs(seed),
         guild: { name: 'Ordinul Zorilor', motto: 'Oțel, sânge și jurământ', level: 1 },
         completedContracts: [],
         ship: null,
@@ -564,11 +636,12 @@
           if (!raw) continue;
           const s = JSON.parse(raw);
           if (s?.character?.name) {
-            const fresh = createFreshState();
+            const seed = typeof s.seed === 'string' ? s.seed : makeSeed();
+            const fresh = createFreshState('Gaby', 'Băiat', 'Commoner', 'Om', 'Middle Part', 'Negru Corb', ['Scânteie', 'Pas Sprinten'], ['Norocos'], seed, false);
             return {
               ...fresh, ...s,
               character: { ...fresh.character, ...s.character },
-              npcs: Array.isArray(s.npcs) && s.npcs.length >= 60 ? s.npcs : fresh.npcs,
+              npcs: mergeSavedNPCs(fresh.npcs, s.npcs, seed),
               guild: { ...fresh.guild, ...(s.guild || {}) },
               log: Array.isArray(s.log) ? s.log.map(x => typeof x === 'string' ? { cat: 'world', text: x } : x) : fresh.log
             };
@@ -579,7 +652,7 @@
     }
 
     let state = loadState();
-    let expState = null, activeNpcId = null, menuOpen = false, atlasCache = null;
+    let expState = null, activeNpcId = null, menuOpen = false, atlasCache = null, creatorEditing = false, appearanceBackup = null;
     let rouletteTimers = { trait: null, power: null };
     let rouletteState = { traitSpinning: false, powerSpinning: false, traitPreview: null, powerPreview: null };
 
@@ -645,16 +718,85 @@
       const b = Math.max(0, Math.min(255, (num & 255) + amt));
       return `rgb(${r},${g},${b})`;
     }
-    function animePortraitSVG(cfg, size = 120, view = 'front') {
-      const r = RACES[cfg.race] || RACES.Om;
-      const hair = HAIR_COLORS[cfg.hairColorName] || '#141720';
-      const hairLo = shadeHex(hair, -34);
-      const arch = cfg.archetype || 'hero', mood = cfg.mood || 'neutral';
-      const uid = `${(cfg.name || arch).replace(/[^a-zA-Z0-9]/g, '')}_${size}_${view}`;
-      const flip = view === 'side' ? 'transform="translate(120,0) scale(-1,1)"' : '';
-      if (arch === 'dragon') return `<svg class="anime-portrait" width="${size}" height="${size}" viewBox="0 0 120 120"><rect width="120" height="120" fill="#2b0a12"/><path d="M22,50 L4,6 L38,26 Z M98,50 L116,6 L82,26 Z" fill="#f8de7e" stroke="#07090e" stroke-width="2.8"/><path d="M12,120 Q30,68 60,68 Q90,68 108,120 Z" fill="#450a0a" stroke="#07090e" stroke-width="3"/><path d="M28,42 Q60,10 92,42 L98,74 L74,100 L60,113 L46,100 L22,74 Z" fill="#b91c1c" stroke="#07090e" stroke-width="3"/><polygon points="38,58 55,64 41,72" fill="#fef08a"/><polygon points="82,58 65,64 79,72" fill="#fef08a"/></svg>`;
-      const mouth = mood === 'happy' ? 'M53,86 Q60,93 67,86' : mood === 'angry' ? 'M53,89 Q60,84 67,89' : 'M55,88 Q60,90 65,88';
-      return `<svg class="anime-portrait" width="${size}" height="${size}" viewBox="0 0 120 120"><defs><radialGradient id="bg_${uid}" cx="50%" cy="28%" r="72%"><stop offset="0%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#090d16"/></radialGradient></defs><rect width="120" height="120" fill="url(#bg_${uid})"/><g ${flip}><path d="M14,120 Q26,90 60,90 Q94,90 106,120 Z" fill="#991b1b" stroke="#07090e" stroke-width="2.8"/><rect x="52" y="84" width="16" height="17" rx="6" fill="${r.shade}" stroke="#07090e" stroke-width="2.1"/><path d="M32,45 Q60,24 88,45 L84,78 Q60,102 36,78 Z" fill="${r.skin}" stroke="#07090e" stroke-width="2.5"/><ellipse cx="46" cy="65.5" rx="4.7" ry="6.1" fill="#38bdf8"/><ellipse cx="74" cy="65.5" rx="4.7" ry="6.1" fill="#38bdf8"/><path d="${mouth}" fill="none" stroke="#881337" stroke-width="2.2" stroke-linecap="round"/><path d="M26,48 Q60,14 94,48 L95,72 L72,56 L60,47 L48,56 L25,72 Z" fill="${hair}" stroke="#07090e" stroke-width="2.5"/><path d="M22,42 Q60,12 98,42 L104,108 L86,108 L82,56 L38,56 L34,108 L16,108 Z" fill="${hairLo}" opacity="0.55"/></g></svg>`;
+    function portraitConfig(entity = {}) {
+      const theme = KINGDOM_PORTRAIT_THEMES[entity.kingdomId] || null;
+      const hairColorName = HAIR_COLORS[entity.hairColorName] ? entity.hairColorName : 'Negru Corb';
+      const accessory = HAIR_ACCESSORIES.includes(entity.accessory) ? entity.accessory : 'Fără';
+      return {
+        ...entity,
+        race: RACES[entity.race] ? entity.race : 'Om',
+        hairColorName,
+        highlightColorName: HAIR_COLORS[entity.highlightColorName] ? entity.highlightColorName : (theme?.accent || 'Blond Grâu'),
+        ombreColorName: HAIR_COLORS[entity.ombreColorName] ? entity.ombreColorName : 'Fără',
+        bangsStyle: BANG_STYLES.includes(entity.bangsStyle) ? entity.bangsStyle : 'Perdea',
+        eyesColorName: EYE_COLORS[entity.eyesColorName] ? entity.eyesColorName : 'Azur',
+        accessory,
+        scarStyle: SCAR_STYLES.includes(entity.scarStyle) ? entity.scarStyle : 'Fără',
+        backgroundColor: theme?.background || '#263247',
+        accentColor: theme?.accent || '#f8de7e',
+        outfitColor: /^#[0-9a-f]{6}$/i.test(entity.outfitColor || '') ? entity.outfitColor : '#45516a',
+        mood: ['happy', 'angry', 'neutral'].includes(entity.mood) ? entity.mood : 'neutral'
+      };
+    }
+
+    let portraitSequence = 0;
+    function animePortraitSVG(input, size = 120, view = 'front') {
+      const cfg = portraitConfig(input);
+      const race = RACES[cfg.race], hair = HAIR_COLORS[cfg.hairColorName];
+      const highlight = HAIR_COLORS[cfg.highlightColorName], ombre = HAIR_COLORS[cfg.ombreColorName];
+      const eye = EYE_COLORS[cfg.eyesColorName], uid = `portrait_${++portraitSequence}`;
+      const mood = cfg.mood, flip = view === 'side' ? 'transform="translate(120,0) scale(-1,1)"' : '';
+      const hairStyle = cfg.hairStyle || 'Middle Part';
+      const longHair = /Long|Flow|Braid|Curls|Mullet|Ponytail|Shag|Layers|Man Bun|Twin|Hime|Crown|Tails|Braids/i.test(hairStyle);
+      const shortHair = /Buzz|Pixie|Bob|Undercut/i.test(hairStyle);
+      let styleDetail = '';
+      if (/Mohawk|Spiky/i.test(hairStyle)) styleDetail = '<path d="M34,42 L38,26 L47,39 L54,19 L62,38 L72,23 L78,41" fill="' + hair + '" stroke="#10131b" stroke-width="2.5"/>';
+      else if (/Ponytail|Tails|Top Knot|Man Bun/i.test(hairStyle)) styleDetail = '<path d="M85,42 Q106,34 103,61 Q100,72 91,76 L84,67 Q96,59 91,49 Z" fill="' + hair + '" stroke="#10131b" stroke-width="2.5"/><circle cx="81" cy="34" r="9" fill="' + hair + '" stroke="#10131b" stroke-width="2.5"/>';
+      else if (/Braid/i.test(hairStyle)) styleDetail = '<path d="M31,46 Q19,59 29,71 Q17,83 29,94 Q20,105 29,113 M89,46 Q101,59 91,71 Q103,83 91,94 Q100,105 91,113" fill="none" stroke="' + hair + '" stroke-width="7" stroke-linecap="round"/><path d="M29,67 L35,72 M91,67 L85,72 M29,90 L35,95 M91,90 L85,95" stroke="' + highlight + '" stroke-width="2"/>';
+      else if (/Curls|Wavy|Shag/i.test(hairStyle)) styleDetail = '<path d="M28,43 Q21,32 31,28 Q36,18 45,27 Q51,16 59,24 Q70,14 76,27 Q89,20 93,33" fill="none" stroke="' + highlight + '" stroke-width="4" stroke-linecap="round"/>';
+      const backHair = longHair
+        ? 'M24,43 Q60,8 96,43 L103,109 Q92,117 83,103 L81,60 L39,60 L37,103 Q28,117 17,109 Z'
+        : shortHair
+          ? 'M25,47 Q60,12 95,47 L92,83 L82,75 L79,54 L40,54 L37,75 L27,83 Z'
+          : 'M23,46 Q60,11 97,46 L96,96 L83,101 L81,57 L39,57 L37,101 L24,96 Z';
+      const bangs = cfg.bangsStyle === 'Fără'
+        ? 'M26,46 Q60,13 94,46 L83,54 Q60,43 37,56 Z'
+        : cfg.bangsStyle === 'Drepte'
+          ? 'M25,44 Q60,12 95,44 L93,61 L81,56 L72,61 L61,55 L48,61 L37,55 L27,62 Z'
+          : cfg.bangsStyle === 'Descentrate'
+            ? 'M25,44 Q60,12 95,44 L88,61 Q70,50 59,61 L35,58 Z'
+            : cfg.bangsStyle === 'Wispy'
+              ? 'M25,44 Q60,12 95,44 L88,61 L78,53 L70,65 L60,53 L48,63 L41,53 L29,62 Z'
+              : 'M25,44 Q60,12 95,44 L87,59 Q72,51 60,58 L39,56 Z';
+      const mouth = mood === 'happy' ? 'M52,86 Q60,95 68,86' : mood === 'angry' ? 'M52,90 Q60,84 68,90' : 'M54,88 Q60,90 66,88';
+      const brow = mood === 'angry'
+        ? '<path d="M38,57 L51,61 M82,57 L69,61" stroke="#38242a" stroke-width="3" stroke-linecap="round"/>'
+        : '<path d="M38,58 Q45,55 52,58 M68,58 Q75,55 82,58" stroke="#38242a" stroke-width="2.6" stroke-linecap="round"/>';
+      let accessory = '';
+      if (cfg.accessory === 'Coarne') accessory = `<path d="M34,39 L23,15 Q42,21 43,37 M86,39 L97,15 Q78,21 77,37" fill="${cfg.accentColor}" stroke="#11131b" stroke-width="2.5"/>`;
+      if (cfg.accessory === 'Urechi') accessory = '<path d="M32,46 Q13,18 29,25 L43,42 M88,46 Q107,18 91,25 L77,42" fill="#77a66a" stroke="#11131b" stroke-width="2.5"/>';
+      if (cfg.accessory === 'Bentiță') accessory = `<path d="M27,43 Q60,14 93,43" fill="none" stroke="${cfg.accentColor}" stroke-width="5"/>`;
+      if (cfg.accessory === 'Coroană') accessory = `<path d="M37,33 L34,16 L47,27 L60,10 L73,27 L86,16 L83,35 Z" fill="${cfg.accentColor}" stroke="#11131b" stroke-width="2.4"/>`;
+      if (cfg.accessory === 'Eșarfă') accessory = `<path d="M28,84 Q60,96 92,84 L88,101 Q60,111 32,101 Z" fill="${cfg.accentColor}" stroke="#11131b" stroke-width="2"/>`;
+      if (cfg.accessory === 'Mască') accessory = `<path d="M35,67 Q60,58 85,67 L79,85 Q60,94 41,85 Z" fill="${cfg.accentColor}" opacity=".92" stroke="#11131b" stroke-width="2"/>`;
+      const scar = cfg.scarStyle === 'Fină' ? '<path d="M77,66 L69,79" stroke="#8f3f48" stroke-width="2"/>' : cfg.scarStyle === 'Diagonală' ? '<path d="M80,61 L69,81" stroke="#8f3f48" stroke-width="2.5"/>' : cfg.scarStyle === 'Trei semne' ? '<path d="M77,62 L69,72 M82,67 L74,77 M86,72 L78,82" stroke="#8f3f48" stroke-width="2"/>' : '';
+      const ombreFill = cfg.ombreColorName !== 'Fără' ? 'url(#ombre_' + uid + ')' : 'url(#hair_' + uid + ')';
+      const highlightPath = longHair
+        ? '<path d="M31,50 Q30,72 29,94 M89,50 Q91,71 91,94" fill="none" stroke="' + highlight + '" stroke-width="3" opacity=".72"/>'
+        : '<path d="M39,35 Q60,20 79,35" fill="none" stroke="' + highlight + '" stroke-width="3" opacity=".72"/>';
+      return `<svg class="anime-portrait" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${String(cfg.name || 'Personaj').replace(/[<>&"]/g, '')}">
+        <defs><radialGradient id="bg_${uid}" cx="50%" cy="25%" r="78%"><stop offset="0%" stop-color="${cfg.backgroundColor}"/><stop offset="100%" stop-color="#090d16"/></radialGradient><linearGradient id="hair_${uid}" x2="0" y2="1"><stop stop-color="${hair}"/><stop offset="1" stop-color="${shadeHex(hair, -38)}"/></linearGradient><linearGradient id="ombre_${uid}" x2="0" y2="1"><stop offset="42%" stop-color="${hair}"/><stop offset="100%" stop-color="${ombre}"/></linearGradient></defs>
+        <rect width="120" height="120" fill="url(#bg_${uid})"/><circle cx="60" cy="45" r="38" fill="${cfg.accentColor}" opacity=".08"/>
+        <g ${flip}><path d="M12,120 Q23,89 60,89 Q97,89 108,120 Z" fill="${cfg.outfitColor}" stroke="#080b12" stroke-width="3"/><path d="M43,94 L60,108 L77,94" fill="none" stroke="${cfg.accentColor}" stroke-width="3" opacity=".8"/>
+        <rect x="52" y="81" width="16" height="19" rx="6" fill="${race.shade}" stroke="#11131b" stroke-width="2"/>
+        <path d="${backHair}" fill="${ombreFill}" stroke="#10131b" stroke-width="2.6"/>
+        <path d="M32,44 Q60,21 88,44 L84,77 Q60,101 36,77 Z" fill="${race.skin}" stroke="#10131b" stroke-width="2.6"/>
+        <path d="M31,52 Q21,61 32,68 M89,52 Q99,61 88,68" fill="${race.shade}" stroke="#10131b" stroke-width="2"/>
+        <ellipse cx="46" cy="65" rx="5.1" ry="6.4" fill="${eye}" stroke="#342b32" stroke-width="1.4"/><ellipse cx="74" cy="65" rx="5.1" ry="6.4" fill="${eye}" stroke="#342b32" stroke-width="1.4"/>
+        <ellipse cx="47" cy="64" rx="1.5" ry="2" fill="#fff" opacity=".85"/><ellipse cx="75" cy="64" rx="1.5" ry="2" fill="#fff" opacity=".85"/>${brow}
+        <path d="${mouth}" fill="none" stroke="#881337" stroke-width="2.2" stroke-linecap="round"/>${scar}
+        <path d="${bangs}" fill="${ombreFill}" stroke="#10131b" stroke-width="2.4"/>${styleDetail}${highlightPath}${accessory}
+        </g></svg>`;
     }
 
     function itemPixelSVG(art = 'sword', size = 48) {
@@ -715,14 +857,15 @@
     function renderCreatorScreen() {
       const c = state.character, styles = c.gender === 'Fată' ? GIRL_HAIRSTYLES : BOY_HAIRSTYLES;
       if (!styles.includes(c.hairStyle)) c.hairStyle = styles[0];
+      const appearanceSelect = (key, label, options, value) => `<div class="field"><label>${label}</label><select data-appearance="${key}">${options.map(option => `<option value="${option}" ${value === option ? 'selected' : ''}>${option}</option>`).join('')}</select></div>`;
       document.getElementById('appRoot').innerHTML = `
         <div class="creator-wrap"><div class="creator-card frame">
-          <div class="creator-head"><div><h1>MythicLife v1.1 · Viață Nouă</h1><div class="muted">Rank E→S · 70+ NPC-uri · Guild cu aliați · Boși regionali</div></div><span class="tag warn">v1.1</span></div>
+          <div class="creator-head"><div><h1>MythicLife v1.1 · ${creatorEditing ? 'Editare înfățișare' : 'Viață Nouă'}</h1><div class="muted">${creatorEditing ? 'Progresul, relațiile și inventarul rămân neschimbate.' : 'Rank E→S · NPC-uri cu identitate · Guild cu aliați · Boși regionali'}</div></div><span class="tag warn">${creatorEditing ? 'EDITARE' : 'v1.1'}</span></div>
           <div class="creator-hero">
             <div style="display:flex;flex-direction:column;align-items:center;gap:8px">${animePortraitSVG({ ...c, archetype: 'hero', mood: 'happy' }, 172, state.creatorView)}<div class="turnaround-row">${['front','side'].map(v => `<button class="btn ${state.creatorView === v ? 'primary' : ''}" data-view="${v}">${v}</button>`).join('')}</div></div>
             <div><div style="font-size:1.3rem;font-weight:900">${c.name}</div><div class="muted">${c.gender} · ${c.race} · ${c.cls}</div><div class="slot-tags" style="margin-top:8px">${c.traits.map(t => `<span class="tag rel">${t}</span>`).join('')}${c.powers.map(p => `<span class="tag ok">${p}</span>`).join('')}</div></div>
           </div>
-          <div class="creator-grid">
+          ${creatorEditing ? '' : `<div class="creator-grid">
             <div class="field"><label>Nume</label><input id="inpName" value="${c.name}" maxlength="24" /></div>
             <div class="field"><label>Gen</label><select id="selGender"><option ${c.gender === 'Băiat' ? 'selected' : ''}>Băiat</option><option ${c.gender === 'Fată' ? 'selected' : ''}>Fată</option></select></div>
             <div class="field"><label>Rasă</label><select id="selRace">${Object.keys(RACES).map(r => `<option ${r === c.race ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
@@ -731,19 +874,47 @@
           <div class="roulette-panel">
             <div class="reel-box"><div style="display:flex;justify-content:space-between"><strong>🎰 Trăsături</strong><button class="btn crimson" id="btnSpinTrait">Învârte</button></div><div class="reel-window ${rouletteState.traitSpinning ? 'spinning' : ''}">${rouletteState.traitPreview || c.traits[0] || '-'}</div></div>
             <div class="reel-box"><div style="display:flex;justify-content:space-between"><strong>✨ Puteri</strong><button class="btn crimson" id="btnSpinPower">Învârte</button></div><div class="reel-window ${rouletteState.powerSpinning ? 'spinning' : ''}">${rouletteState.powerPreview || c.powers[0] || '-'}</div></div>
-          </div>
+          </div>`}
           <div class="field"><label>Culoare păr</label><div class="seg-grid">${Object.entries(HAIR_COLORS).map(([col, hex]) => `<button class="chip ${col === c.hairColorName ? 'active' : ''}" data-col="${col}"><span class="swatch-dot" style="background:${hex}"></span>${col}</button>`).join('')}</div></div>
           <div class="field"><label>Coafuri</label><div class="seg-grid">${styles.map(h => `<button class="chip ${h === c.hairStyle ? 'active' : ''}" data-hair="${h}">${h}</button>`).join('')}</div></div>
-          <button class="btn primary" id="btnConfirm" style="padding:12px">Începe MythicLife v1.1</button>
+          <div class="creator-grid">
+            ${appearanceSelect('bangsStyle', 'Breton', BANG_STYLES, c.bangsStyle)}
+            ${appearanceSelect('highlightColorName', 'Șuvițe / highlights', Object.keys(HAIR_COLORS), c.highlightColorName)}
+            ${appearanceSelect('ombreColorName', 'Vârfuri ombré', ['Fără', ...Object.keys(HAIR_COLORS)], c.ombreColorName)}
+            ${appearanceSelect('eyesColorName', 'Culoarea ochilor', Object.keys(EYE_COLORS), c.eyesColorName)}
+            ${appearanceSelect('accessory', 'Accesoriu', HAIR_ACCESSORIES, c.accessory)}
+            ${appearanceSelect('scarStyle', 'Cicatrice', SCAR_STYLES, c.scarStyle)}
+          </div>
+          ${creatorEditing ? '<div class="row-actions"><button class="btn primary" id="btnConfirm" style="padding:12px">Salvează înfățișarea</button><button class="btn" id="btnCancelAppearance" style="padding:12px">Anulează</button></div>' : '<button class="btn primary" id="btnConfirm" style="padding:12px">Începe MythicLife v1.1</button>'}
         </div></div>`;
-      const read = () => { c.name = document.getElementById('inpName').value; c.gender = document.getElementById('selGender').value; c.race = document.getElementById('selRace').value; c.cls = document.getElementById('selClass').value; c.rank = CLASSES[c.cls].rank; };
+      const read = () => {
+        if (creatorEditing) return;
+        c.name = document.getElementById('inpName').value;
+        c.gender = document.getElementById('selGender').value;
+        c.race = document.getElementById('selRace').value;
+        c.cls = document.getElementById('selClass').value;
+        c.rank = CLASSES[c.cls].rank;
+      };
       document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { state.creatorView = b.dataset.view; renderCreatorScreen(); });
-      ['inpName', 'selGender', 'selRace', 'selClass'].forEach(id => document.getElementById(id).onchange = () => { read(); renderCreatorScreen(); });
+      if (!creatorEditing) ['inpName', 'selGender', 'selRace', 'selClass'].forEach(id => document.getElementById(id).onchange = () => { read(); renderCreatorScreen(); });
       document.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { read(); c.hairColorName = b.dataset.col; renderCreatorScreen(); });
       document.querySelectorAll('[data-hair]').forEach(b => b.onclick = () => { read(); c.hairStyle = b.dataset.hair; renderCreatorScreen(); });
-      document.getElementById('btnSpinTrait').onclick = () => { read(); spinRoulette('trait', p => { if (!c.traits.includes(p)) { if (c.traits.length >= MAX_TRAITS) c.traits.shift(); c.traits.push(p); } }); };
-      document.getElementById('btnSpinPower').onclick = () => { read(); spinRoulette('power', p => { if (!c.powers.includes(p)) { if (c.powers.length >= MAX_POWERS) c.powers.shift(); c.powers.push(p); } }); };
-      document.getElementById('btnConfirm').onclick = () => { read(); const fresh = createFreshState(c.name, c.gender, c.cls, c.race, c.hairStyle, c.hairColorName, c.powers, c.traits, state.seed, true); state = fresh; saveState(true); renderGame(); };
+      document.querySelectorAll('[data-appearance]').forEach(select => select.onchange = () => { c[select.dataset.appearance] = select.value; renderCreatorScreen(); });
+      document.getElementById('btnSpinTrait')?.addEventListener('click', () => { read(); spinRoulette('trait', p => { if (!c.traits.includes(p)) { if (c.traits.length >= MAX_TRAITS) c.traits.shift(); c.traits.push(p); } }); });
+      document.getElementById('btnSpinPower')?.addEventListener('click', () => { read(); spinRoulette('power', p => { if (!c.powers.includes(p)) { if (c.powers.length >= MAX_POWERS) c.powers.shift(); c.powers.push(p); } }); });
+      document.getElementById('btnConfirm').onclick = () => {
+        read();
+        if (creatorEditing) {
+          creatorEditing = false; appearanceBackup = null; saveState(true); renderGame(); return;
+        }
+        const fresh = createFreshState(c.name, c.gender, c.cls, c.race, c.hairStyle, c.hairColorName, c.powers, c.traits, state.seed, true);
+        for (const key of ['bangsStyle', 'highlightColorName', 'ombreColorName', 'eyesColorName', 'accessory', 'scarStyle']) fresh.character[key] = c[key];
+        state = fresh; saveState(true); renderGame();
+      };
+      document.getElementById('btnCancelAppearance')?.addEventListener('click', () => {
+        if (appearanceBackup) state.character = appearanceBackup;
+        creatorEditing = false; appearanceBackup = null; renderGame();
+      });
     }
 
     /* ATLAS DRAW */
@@ -793,7 +964,7 @@
       const c = state.character, b = getBonuses(), cal = formatCalendar(), rankInfo = getRankInfo(c.fame);
       const tabs = [['map', 'Atlas'], ['npcs', `NPC-uri (${state.npcs.length})`], ['guild', `Breaslă & Guild (${rankInfo.rank})`], ['bag', 'Inventar'], ['life', 'Viață'], ['market', 'Market']];
       document.getElementById('appRoot').innerHTML = `
-        <header class="topbar"><div class="topbar-inner"><span class="brand-title">⚔ MythicLife v1.1</span><div class="row-2"><button class="btn" id="btnWait1">1 Zi</button><button class="btn" id="btnWait7">7 Zile</button><button class="btn" id="btnSave">Salvează</button><button class="btn" id="btnSound">${state.soundEnabled ? '🔊' : '🔇'}</button><div class="spacer"></div><div class="menu-wrap"><button class="btn" id="btnMenu">⋮ Mai mult</button><div class="menu-pop ${menuOpen ? 'open' : ''}"><button id="btnResetCreator" style="color:#fecaca">Reset & Refă Caracterul</button></div></div></div></div></header>
+        <header class="topbar"><div class="topbar-inner"><span class="brand-title">⚔ MythicLife v1.1</span><div class="row-2"><button class="btn" id="btnWait1">1 Zi</button><button class="btn" id="btnWait7">7 Zile</button><button class="btn" id="btnSave">Salvează</button><button class="btn" id="btnSound">${state.soundEnabled ? '🔊' : '🔇'}</button><div class="spacer"></div><div class="menu-wrap"><button class="btn" id="btnMenu">⋮ Mai mult</button><div class="menu-pop ${menuOpen ? 'open' : ''}"><button id="btnEditAppearance">✦ Edit Appearance</button><button id="btnResetCreator" style="color:#fecaca">Reset & Refă Caracterul</button></div></div></div></div></header>
         <main class="wrap ${state.hudExpanded ? 'hud-expanded' : ''}" id="viewRoot"></main>
         <footer class="bottom-dock"><div class="dock-inner"><div class="hud-strip"><strong>Rank ${rankInfo.rank}</strong> · <span>Faimă <strong>${c.fame}</strong></span> · <span>HP ${c.hp}<span class="hud-mini-bar"><i style="width:${c.hp/c.maxHp*100}%;background:#34d399"></i></span></span> · <span>Aur <strong>${c.gold}</strong></span> · <span class="muted">${cal.short}</span><div class="spacer"></div><button class="btn" id="btnHudToggle" style="padding:2px 8px;font-size:0.7rem">${state.hudExpanded ? 'Pliază ▲' : 'Status ▼'}</button></div>${state.hudExpanded ? `<div class="status-cluster"><div class="cal-badge"><div class="cal-main">${cal.short}</div><div class="cal-sub">${cal.season}</div></div><div class="cluster-bars"><div class="cluster-top"><strong>${c.name}</strong> <span class="muted">Rank ${rankInfo.rank} (${rankInfo.label}) · ATK ${b.atk} · DEF ${b.def}</span></div><div class="mini-bars"><div class="mbar">HP ${c.hp}/${c.maxHp}<i style="width:${c.hp/c.maxHp*100}%;background:#34d399"></i></div><div class="mbar">MP ${c.mana}/${c.maxMana}<i style="width:${c.mana/c.maxMana*100}%;background:#38bdf8"></i></div><div class="mbar">Stamină ${c.stamina}%<i style="width:${c.stamina}%;background:#f8de7e"></i></div><div class="mbar">Faimă ${c.fame}<i style="width:${Math.min(100,c.fame/550*100)}%;background:#c084fc"></i></div></div></div><div class="cluster-side"><span class="tag ok">Guild ${b.allies.length}/${rankInfo.maxSlots}</span></div></div>` : ''}<nav class="tabs">${tabs.map(([id, lbl]) => `<button class="tab ${state.activeTab === id ? 'active' : ''}" data-tab="${id}">${lbl}</button>`).join('')}</nav></div></footer>`;
       document.getElementById('btnHudToggle').onclick = () => { state.hudExpanded = !state.hudExpanded; renderGame(); };
@@ -803,6 +974,10 @@
       document.getElementById('btnSave').onclick = () => saveState(false);
       document.getElementById('btnSound').onclick = () => { state.soundEnabled = !state.soundEnabled; renderGame(); };
       document.getElementById('btnMenu').onclick = (e) => { e.stopPropagation(); menuOpen = !menuOpen; renderGame(); };
+      document.getElementById('btnEditAppearance').onclick = () => {
+        appearanceBackup = { ...state.character };
+        creatorEditing = true; menuOpen = false; renderCreatorScreen();
+      };
       document.getElementById('btnResetCreator')?.addEventListener('click', () => { state = createFreshState(); saveState(true); renderCreatorScreen(); });
 
       const root = document.getElementById('viewRoot');
@@ -1032,7 +1207,7 @@
     function startExpedition(kingdom, bossDef, zone) {
       const t = BOSS_TIERS[bossDef.tier] || BOSS_TIERS.Mare, enemies = [];
       for (let i = 0; i < t.waves; i++) enemies.push({ name: `Gardă ${zone.name} #${i + 1}`, hp: Math.round(130 * t.hpMult), maxHp: Math.round(130 * t.hpMult), atk: Math.round(28 * t.atkMult), archetype: 'cultist', isBoss: false });
-      enemies.push({ name: bossDef.name, hp: Math.round(bossDef.hp * t.hpMult), maxHp: Math.round(bossDef.hp * t.hpMult), atk: Math.round(bossDef.atk * t.atkMult), archetype: bossDef.archetype, isBoss: true });
+      enemies.push({ name: bossDef.name, hp: Math.round(bossDef.hp * t.hpMult), maxHp: Math.round(bossDef.hp * t.hpMult), atk: Math.round(bossDef.atk * t.atkMult), archetype: bossDef.archetype, kingdomId: kingdom.id, hairColorName: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].hair, state.seed, bossDef.id, 'combat-hair'), eyesColorName: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].eyes, state.seed, bossDef.id, 'combat-eyes'), outfitColor: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].outfits, state.seed, bossDef.id, 'combat-outfit'), accessory: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].accessories, state.seed, bossDef.id, 'combat-accessory'), isBoss: true });
       const allies = getGuildAllies().map(a => ({ name: a.name, role: a.role, hp: 110, maxHp: 110, atk: 24 }));
       expState = { kingdom, zone, bossDef, waveIdx: 0, enemies, allies, d20Rolled: false, d20Value: 20, d20Spinning: false, mult: 1, guarding: false, spinTimer: null, log: [`Expediție în ${zone.name} (${allies.length} aliați).`] };
       renderExpedition(); openModal();
@@ -1049,7 +1224,7 @@
         <div class="arena-stage ${fury ? 'fury' : ''}">
           <div class="fighter">${animePortraitSVG({ ...c, archetype: 'hero' }, 122, 'front')}<strong>${c.name}</strong><div class="muted">HP ${c.hp}/${c.maxHp} · MP ${c.mana}</div><div class="bar"><i style="width:${Math.max(0,c.hp/c.maxHp*100)}%"></i></div></div>
           <div class="arena-center">${d20SVG(expState.d20Value, 54, expState.d20Spinning)}<span class="muted">${expState.mult}x</span></div>
-          <div class="fighter">${animePortraitSVG({ race: 'Vampir', hairColorName: 'Argintiu', archetype: enemy.archetype }, 122, 'side')}<strong>${enemy.name}</strong><div class="muted">HP ${enemy.hp}/${enemy.maxHp} · ATK ${enemy.atk}</div><div class="bar enemy"><i style="width:${Math.max(0,enemy.hp/enemy.maxHp*100)}%"></i></div></div>
+          <div class="fighter">${animePortraitSVG(enemy, 122, 'side')}<strong>${enemy.name}</strong><div class="muted">HP ${enemy.hp}/${enemy.maxHp} · ATK ${enemy.atk}</div><div class="bar enemy"><i style="width:${Math.max(0,enemy.hp/enemy.maxHp*100)}%"></i></div></div>
         </div>
         <div class="card-hand">
           <button class="action-card" id="btnD20" ${expState.d20Rolled ? 'disabled' : ''}><span class="card-cost">1</span><strong>🎲 Zar d20</strong></button>
