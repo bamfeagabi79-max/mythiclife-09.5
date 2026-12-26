@@ -293,7 +293,12 @@
     .battle-unit { min-width: 0; padding: 8px 10px; background: linear-gradient(180deg, #f3ead4, #ddd0b2); border: 3px solid #907b59; box-shadow: inset 0 0 0 2px #f8efd9, 2px 3px 0 #86714f; }
     .battle-unit.enemy-unit { text-align: right; }
     .battle-unit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-    .enemy-unit .battle-unit-head { flex-direction: row-reverse; }
+    .enemy-unit .battle-unit-head { flex-direction: row; }
+    .battle-enemy-identity { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .battle-enemy-identity > div { min-width: 0; }
+    .enemy-unit .battle-enemy-identity { flex-direction: row-reverse; text-align: right; }
+    .monster-portrait { display: block; flex: 0 0 auto; overflow: hidden; border: 2px solid #786347; border-radius: 50%; background: #262638; box-shadow: 0 2px 0 #ab9876, inset 0 0 8px #0008; image-rendering: pixelated; }
+    .battle-unit .monster-portrait { width: 40px; height: 40px; }
     .battle-unit-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #382f24; font: 800 0.93rem Georgia, serif; }
     .battle-unit-sub { color: #72654e; font-size: 0.68rem; white-space: nowrap; }
     .battle-vs { align-self: center; color: #9a2e31; font: 900 1.05rem Georgia, serif; text-shadow: 1px 1px #fff0d1; }
@@ -474,10 +479,11 @@
     ];
 
     const BOSS_TIERS = {
-      Mic: { hpMult: 0.85, atkMult: 0.85, rewardMult: 0.7, days: 2, waves: 1, fame: 4 },
-      Mare: { hpMult: 1.25, atkMult: 1.18, rewardMult: 1.15, days: 4, waves: 2, fame: 8 },
-      Uriaș: { hpMult: 1.85, atkMult: 1.52, rewardMult: 1.85, days: 6, waves: 3, fame: 15 },
-      Godlike: { hpMult: 2.75, atkMult: 2.05, rewardMult: 3.3, days: 9, waves: 3, fame: 26 }
+      Mic: { hpMult: 0.9, atkMult: 0.9, rewardMult: 0.7, days: 2, waves: 1, fame: 4 },
+      Mare: { hpMult: 1.35, atkMult: 1.25, rewardMult: 1.15, days: 4, waves: 2, fame: 8 },
+      Uriaș: { hpMult: 2, atkMult: 1.65, rewardMult: 1.85, days: 6, waves: 3, fame: 15 },
+      Godlike: { hpMult: 3, atkMult: 2.2, rewardMult: 3.3, days: 9, waves: 4, fame: 26 },
+      Primordial: { hpMult: 3.8, atkMult: 2.55, rewardMult: 4.5, days: 12, waves: 5, fame: 38 }
     };
 
     const ZONE_TYPES = {
@@ -497,6 +503,21 @@
       { id: 'k6', name: 'Abisul Zaragor', tribe: 'Clanul Eclipselor', x: 0.79, y: 0.52, type: 'sea', biome: 'Abis & Coastă', status: 'Asediu', cities: ['Zaragor I · Fortul Umbrei', 'Zaragor II · Limanul Zorilor', 'Zaragor III · Citadela Vântului', 'Zaragor IV · Turnul Eclipselor', 'Zaragor V · Câmpia Săbiilor'], zones: [{ id: 'z6a', name: 'Poarta Eclipselor', kind: 'ruins', bossId: 'b6a' }, { id: 'z6b', name: 'Sanctuarul Nopții', kind: 'ruins', bossId: 'b6b' }, { id: 'z6c', name: 'Abisul Eclipselor', kind: 'reef', bossId: 'b6c' }], bosses: [{ id: 'b6a', name: 'Sentinela Vidului', tier: 'Uriaș', archetype: 'witch', hp: 910, atk: 90, reward: 690 }, { id: 'b6b', name: 'Împăratul Umbrelor', tier: 'Godlike', archetype: 'lich', hp: 1620, atk: 138, reward: 1840, dropId: 'w_leg_3' }, { id: 'b6c', name: 'Dragonul Eclipselor', tier: 'Godlike', archetype: 'dragon', hp: 1700, atk: 145, reward: 1960, dropId: 'w_leg_1' }] },
       { id: 'k7', name: 'Regatul Piticilor (Khaz-Dur)', tribe: 'Breasla Nicovalei', x: 0.53, y: 0.48, type: 'land', biome: 'Mine & Munți', status: 'Pașnic', cities: ['Khaz I · Poarta Nicovalei', 'Khaz II · Sala Cristalului', 'Khaz III · Podul Aurului', 'Khaz IV · Galeria Fierului', 'Khaz V · Inima Muntelui'], zones: [{ id: 'z7a', name: 'Galeria Fierului', kind: 'cave', bossId: 'b7a' }, { id: 'z7b', name: 'Mina Adâncă', kind: 'cave', bossId: 'b7b' }, { id: 'z7c', name: 'Inima Muntelui', kind: 'mountain', bossId: 'b7c' }], bosses: [{ id: 'b7a', name: 'Golemul Runic', tier: 'Mare', archetype: 'mage', hp: 560, atk: 66, reward: 410 }, { id: 'b7b', name: 'Regele Nicovalei', tier: 'Godlike', archetype: 'knight', hp: 1560, atk: 134, reward: 1740, dropId: 'w_leg_1' }, { id: 'b7c', name: 'Dragonul Nicovalei', tier: 'Godlike', archetype: 'dragon', hp: 1660, atk: 140, reward: 1900, dropId: 'w_leg_3' }] }
     ];
+
+    const ELDER_LAIRS = [
+      { kingdomId: 'k1', zone: { id: 'z1e', name: 'Cuibul Phoenixului de Gheață', kind: 'cave', bossId: 'b1e' }, boss: { id: 'b1e', name: 'Phoenixul de Gheață', tier: 'Primordial', archetype: 'phoenix', hp: 2140, atk: 162, reward: 2600, dropId: 'w_mit_1' } },
+      { kingdomId: 'k2', zone: { id: 'z2e', name: 'Sanctuarul Treantului-Coroană', kind: 'forest', bossId: 'b2e' }, boss: { id: 'b2e', name: 'Treantul-Coroană', tier: 'Primordial', archetype: 'treant', hp: 2320, atk: 154, reward: 2750, dropId: 'w_mit_2' } },
+      { kingdomId: 'k3', zone: { id: 'z3d', name: 'Cuibul Hidrei de Lavă', kind: 'cave', bossId: 'b3d' }, boss: { id: 'b3d', name: 'Hidra de Lavă', tier: 'Primordial', archetype: 'hydra', hp: 2480, atk: 176, reward: 2950, dropId: 'w_mit_1' } },
+      { kingdomId: 'k4', zone: { id: 'z4d', name: 'Tronul Leviatanului', kind: 'reef', bossId: 'b4d' }, boss: { id: 'b4d', name: 'Leviatanul Stelar', tier: 'Primordial', archetype: 'leviathan', hp: 2560, atk: 174, reward: 3050, dropId: 'w_mit_2' } },
+      { kingdomId: 'k5', zone: { id: 'z5f', name: 'Mormântul Basiliscului Solar', kind: 'ruins', bossId: 'b5f' }, boss: { id: 'b5f', name: 'Basiliscul Solar', tier: 'Primordial', archetype: 'serpent', hp: 2260, atk: 168, reward: 2800, dropId: 'w_mit_1' } },
+      { kingdomId: 'k6', zone: { id: 'z6d', name: 'Poarta Hidrei Vidului', kind: 'ruins', bossId: 'b6d' }, boss: { id: 'b6d', name: 'Hidra Vidului', tier: 'Primordial', archetype: 'hydra', hp: 2700, atk: 182, reward: 3200, dropId: 'w_mit_2' } },
+      { kingdomId: 'k7', zone: { id: 'z7d', name: 'Inima Golemului de Cristal', kind: 'cave', bossId: 'b7d' }, boss: { id: 'b7d', name: 'Golemul de Cristal', tier: 'Primordial', archetype: 'golem', hp: 2880, atk: 188, reward: 3400, dropId: 'w_mit_1' } }
+    ];
+    ELDER_LAIRS.forEach(({ kingdomId, zone, boss }) => {
+      const kingdom = KINGDOMS.find(item => item.id === kingdomId);
+      kingdom.zones.push(zone);
+      kingdom.bosses.push(boss);
+    });
 
     const DRAGON_LAIRS = {
       z1a: 'Bârlogul Wyrmului Alb', z1d: 'Peștera Hydrei Gheațurilor',
@@ -533,7 +554,20 @@
       { id: 'c13', title: 'Pazește Convoiul Regal', minRank: 'B', waves: 3, days: 5, rewardGold: 580, rewardFame: 10 },
       { id: 'c14', title: 'Vânătoarea Comandantului de Fier', minRank: 'A', waves: 2, days: 5, rewardGold: 820, rewardFame: 14 },
       { id: 'c15', title: 'Închide Altarul Eclipselor', minRank: 'A', waves: 3, days: 6, rewardGold: 980, rewardFame: 16 },
-      { id: 'c16', title: 'Asediul Citadelei Draconide', minRank: 'S', waves: 3, days: 7, rewardGold: 1550, rewardFame: 24 }
+      { id: 'c16', title: 'Asediul Citadelei Draconide', minRank: 'S', waves: 3, days: 7, rewardGold: 1550, rewardFame: 24 },
+      { id: 'c17', title: 'Urmărește Phoenixul de Gheață', minRank: 'B', waves: 3, days: 6, rewardGold: 740, rewardFame: 12 },
+      { id: 'c18', title: 'Vânează Hidra de Lavă', minRank: 'A', waves: 4, days: 8, rewardGold: 1280, rewardFame: 20 },
+      { id: 'c19', title: 'Recuperează Oul Leviatanului', minRank: 'B', waves: 3, days: 5, rewardGold: 690, rewardFame: 11 },
+      { id: 'c20', title: 'Rupe Sigiliile Porții Vidului', minRank: 'A', waves: 4, days: 8, rewardGold: 1420, rewardFame: 22 },
+      { id: 'c21', title: 'Înfruntă Golemul Primordial', minRank: 'S', waves: 5, days: 10, rewardGold: 2200, rewardFame: 34 },
+      { id: 'c22', title: 'Apără Caravana de Basiliscuri', minRank: 'C', waves: 2, days: 4, rewardGold: 380, rewardFame: 6 },
+      { id: 'c23', title: 'Vindecă Sanctuarul Treantului', minRank: 'B', waves: 3, days: 6, rewardGold: 810, rewardFame: 13 }
+    ];
+
+    const CITY_QUESTS = [
+      { id: 'scout', title: 'Cercetează o zonă sălbatică', condition: 'explore', gold: 90, fame: 2, xp: 35 },
+      { id: 'contract', title: 'Finalizează un contract de breaslă', condition: 'contract', gold: 150, fame: 3, xp: 55 },
+      { id: 'beast', title: 'Învinge un boss regional', condition: 'boss', gold: 210, fame: 4, xp: 75 }
     ];
 
     const CITY_FOODS = [
@@ -698,7 +732,7 @@
         npcKingdomFilter: 'all', npcStatusFilter: 'all', npcSearch: '',
         selectedKingdomId: 'k1', selectedCityIdx: 0, selectedItemId: 'i1',
         creatorView: 'front', spinsLeft: 3, mapZoom: 1,
-        exploredZones: {}, claimedCityQuests: {}, npcModalTab: 'talk', lastLootReveal: null,
+        exploredZones: {}, claimedCityQuests: {}, defeatedBosses: {}, npcModalTab: 'talk', lastLootReveal: null,
         activeGuildContract: null,
         calendar: { year: 1, month: 3, day: 12, todIdx: 0 },
         character: {
@@ -738,6 +772,10 @@
             return {
               ...fresh, ...s,
               character: { ...fresh.character, ...s.character },
+              exploredZones: s.exploredZones && typeof s.exploredZones === 'object' ? s.exploredZones : {},
+              claimedCityQuests: s.claimedCityQuests && typeof s.claimedCityQuests === 'object' ? s.claimedCityQuests : {},
+              defeatedBosses: s.defeatedBosses && typeof s.defeatedBosses === 'object' ? s.defeatedBosses : {},
+              completedContracts: Array.isArray(s.completedContracts) ? s.completedContracts : [],
               npcs: mergeSavedNPCs(fresh.npcs, s.npcs, seed),
               guild: { ...fresh.guild, ...(s.guild || {}) },
               log: Array.isArray(s.log) ? s.log.map(x => typeof x === 'string' ? { cat: 'world', text: x } : x) : fresh.log
@@ -1240,13 +1278,20 @@
           <div class="city-grid">${k.cities.map((cname, idx) => `<button class="city-tile ${idx === cityIdx ? 'active' : ''}" data-city="${idx}"><strong>${cname}</strong></button>`).join('')}</div>
           <div class="district-grid">
             <div class="district-card"><strong>🍖 Taverna</strong>${CITY_FOODS.map(f => `<div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">${f.name}</span><button class="btn" data-buyf="${f.id}" ${state.character.gold < f.cost ? 'disabled' : ''}>${f.cost}g</button></div>`).join('')}</div>
-            <div class="district-card"><strong>📜 Contract Local</strong><div class="muted">Recompensă: +110 Aur, +2 Faimă.</div><button class="btn primary" id="btnCityQuest">Acceptă Quest</button></div>
+            <div class="district-card"><strong>📜 Contracte Locale · ${k.cities[cityIdx]}</strong><div class="muted">Misiuni unice în fiecare oraș; completează obiectivele în lume ca să le revendici.</div>${CITY_QUESTS.map(q => {
+              const questKey = `${k.id}-${cityIdx}-${q.id}`, claimed = !!state.claimedCityQuests[questKey];
+              const complete = q.condition === 'explore' ? Object.values(state.exploredZones).some(Boolean)
+                : q.condition === 'contract' ? state.completedContracts.length > 0
+                  : Object.values(state.defeatedBosses).some(Boolean);
+              return `<div class="row-actions"><span class="muted">${q.title} · +${q.gold} Aur · +${q.fame} Faimă</span><button class="btn ${complete && !claimed ? 'primary' : ''}" data-city-quest="${q.id}" ${!complete || claimed ? 'disabled' : ''}>${claimed ? 'Finalizat' : complete ? 'Revendică' : 'Obiectiv neterminat'}</button></div>`;
+            }).join('')}</div>
           </div>
         ` : state.mapSubTab === 'zones' ? `
           <div class="stack">${k.zones.map(z => {
             const bs = k.bosses.find(x => x.id === z.bossId); if (!bs) return '';
             const zt = ZONE_TYPES[z.kind] || ZONE_TYPES.mountain, explored = !!state.exploredZones[z.id];
-            return `<div class="row-card"><div class="row-top"><div class="row-left">${animePortraitSVG({ race: 'Vampir', hairColorName: 'Argintiu', archetype: bs.archetype, mood: 'angry' }, 66, 'front')}<div><strong>${zt.icon} ${z.name}</strong> <span class="tag ${bs.tier === 'Godlike' ? 'myth' : 'warn'}">${bs.tier}</span><div class="muted">${bs.name} · HP ${bs.hp} · ATK ${bs.atk}${bs.tier === 'Godlike' ? ' · Drop Garantat Legendar' : ''}</div></div></div></div><div class="row-actions"><button class="btn" data-travel="${z.id}" ${needsShip ? 'disabled' : ''}>Cercetează</button><button class="btn crimson" data-hunt="${z.id}" ${needsShip || !explored ? 'disabled' : ''}>${explored ? 'Luptă' : 'Cercetează întâi'}</button></div></div>`;
+            const minRank = bossMinRank(bs), rankLocked = RANK_ORDER[rankInfo.rank] < RANK_ORDER[minRank];
+            return `<div class="row-card"><div class="row-top"><div class="row-left">${monsterPortraitSVG(bs.archetype, 66, bs.name)}<div><strong>${zt.icon} ${z.name}</strong> <span class="tag ${bs.tier === 'Primordial' ? 'myth' : bs.tier === 'Godlike' ? 'myth' : 'warn'}">${bs.tier}</span><span class="tag ${rankLocked ? 'bad' : 'ok'}">Rank ${minRank}+</span><div class="muted">${bs.name} · HP ${bs.hp} · ATK ${bs.atk}${bs.tier === 'Godlike' || bs.tier === 'Primordial' ? ' · Drop Garantat Legendar' : ''}</div></div></div></div><div class="row-actions"><button class="btn" data-travel="${z.id}" ${needsShip || rankLocked ? 'disabled' : ''}>${rankLocked ? `Cere Rank ${minRank}` : 'Cercetează'}</button><button class="btn crimson" data-hunt="${z.id}" ${needsShip || rankLocked || !explored ? 'disabled' : ''}>${rankLocked ? `Cere Rank ${minRank}` : explored ? 'Luptă' : 'Cercetează întâi'}</button></div></div>`;
           }).join('')}</div>
         ` : state.mapSubTab === 'islands' ? `
           <div class="stack">${ISLANDS.map(isl => {
@@ -1266,9 +1311,20 @@
       sec.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { state.mapSubTab = b.dataset.sub; renderGame(); });
       sec.querySelectorAll('[data-city]').forEach(b => b.onclick = () => { state.selectedCityIdx = Number(b.dataset.city); renderGame(); });
       sec.querySelectorAll('[data-buyf]').forEach(b => b.onclick = () => { const f = CITY_FOODS.find(x => x.id === b.dataset.buyf); if (!f || state.character.gold < f.cost) return; state.character.gold -= f.cost; state.character.hp = Math.min(state.character.maxHp, state.character.hp + f.heal); state.character.stamina = Math.min(100, state.character.stamina + f.stamina); advanceTime(0, 1, `Masă: ${f.name}`, 'life'); saveState(true); renderGame(); });
-      document.getElementById('btnCityQuest')?.addEventListener('click', () => { state.character.gold += 110; state.character.fame += 2; state.character.xp += 35; advanceTime(1, 1, `Quest local în ${k.cities[cityIdx]}`, 'guild'); saveState(true); SFX.victory(); renderGame(); });
-      sec.querySelectorAll('[data-travel]').forEach(b => b.onclick = () => { const z = k.zones.find(x => x.id === b.dataset.travel); if (!z) return; state.exploredZones[z.id] = true; advanceTime(2, 1, `Explorare ${z.name}`, 'world'); saveState(true); renderGame(); });
-      sec.querySelectorAll('[data-hunt]').forEach(b => b.onclick = () => { const z = k.zones.find(x => x.id === b.dataset.hunt); const bs = k.bosses.find(x => x.id === z?.bossId); if (z && bs) startExpedition(k, bs, z); });
+      sec.querySelectorAll('[data-city-quest]').forEach(btn => btn.onclick = () => {
+        const quest = CITY_QUESTS.find(item => item.id === btn.dataset.cityQuest);
+        if (!quest) return;
+        const questKey = `${k.id}-${cityIdx}-${quest.id}`;
+        const complete = quest.condition === 'explore' ? Object.values(state.exploredZones).some(Boolean)
+          : quest.condition === 'contract' ? state.completedContracts.length > 0
+            : Object.values(state.defeatedBosses).some(Boolean);
+        if (!complete || state.claimedCityQuests[questKey]) return;
+        state.claimedCityQuests[questKey] = true;
+        state.character.gold += quest.gold; state.character.fame += quest.fame; state.character.xp += quest.xp;
+        advanceTime(1, 1, `Quest local: ${quest.title}`, 'guild'); saveState(true); SFX.victory(); renderGame();
+      });
+      sec.querySelectorAll('[data-travel]').forEach(b => b.onclick = () => { const z = k.zones.find(x => x.id === b.dataset.travel), bs = k.bosses.find(x => x.id === z?.bossId); if (!z || !bs || RANK_ORDER[rankInfo.rank] < RANK_ORDER[bossMinRank(bs)]) return; state.exploredZones[z.id] = true; advanceTime(2, 1, `Explorare ${z.name}`, 'world'); saveState(true); renderGame(); });
+      sec.querySelectorAll('[data-hunt]').forEach(b => b.onclick = () => { const z = k.zones.find(x => x.id === b.dataset.hunt); const bs = k.bosses.find(x => x.id === z?.bossId); if (z && bs && state.exploredZones[z.id] && RANK_ORDER[rankInfo.rank] >= RANK_ORDER[bossMinRank(bs)]) startExpedition(k, bs, z); });
       sec.querySelectorAll('[data-isl]').forEach(b => b.onclick = () => { const isl = ISLANDS.find(x => x.id === b.dataset.isl); if (isl) startExpedition(k, { id: isl.id, name: isl.name, tier: 'Mare', archetype: 'rogue', hp: isl.hp, atk: isl.atk, reward: isl.gold, fameBonus: isl.fame }, { id: isl.id, name: isl.name, kind: 'reef' }); });
       sec.querySelectorAll('[data-npc]').forEach(b => b.onclick = () => openNpcModal(b.dataset.npc));
     }
@@ -1467,6 +1523,39 @@
       });
     }
 
+    function bossMinRank(boss) {
+      return boss.tier === 'Primordial' ? 'S' : boss.tier === 'Godlike' ? 'A' : boss.tier === 'Uriaș' ? 'C' : boss.tier === 'Mare' ? 'D' : 'E';
+    }
+
+    function monsterPortraitSVG(archetype, size = 56, label = 'Monstru') {
+      const palette = {
+        dragon: ['#563c63', '#b75a68', '#f3ca76'], phoenix: ['#922f37', '#f17a37', '#ffe59b'],
+        hydra: ['#26395d', '#547db4', '#a8e9f2'], leviathan: ['#164d70', '#39a5bd', '#b7edff'],
+        serpent: ['#41633c', '#8da842', '#f3d477'], golem: ['#334b63', '#5c93ae', '#9ce8f0'],
+        treant: ['#405b3b', '#77964b', '#d4ce79'],
+        wolf: ['#414653', '#77869b', '#e1d8c3'], griffin: ['#604a38', '#b18a4e', '#f4df9b'],
+        kraken: ['#34345f', '#795dab', '#e0a9ee'], demon: ['#49243b', '#a3344d', '#ffb159'],
+        lich: ['#393655', '#746da2', '#a5e1df'], knight: ['#424750', '#929ca5', '#f1ce7a'],
+        cultist: ['#353047', '#69617e', '#bca3e7'], mage: ['#26345b', '#587cba', '#a8e9f2'],
+        ranger: ['#38503b', '#758750', '#e3d18e'], inquis: ['#423238', '#946253', '#e7c17d'],
+        rogue: ['#354150', '#567d86', '#e8c46c'], noble: ['#493a56', '#a56c88', '#f4d37f'],
+        witch: ['#38284d', '#8158a4', '#e59cda']
+      };
+      const [shadow, main, light] = palette[archetype] || palette.dragon;
+      let creature;
+      if (archetype === 'dragon') creature = `<path d="M20 48 8 28l17 9 4-20 12 16 15-14-4 23 15-9-12 22-10 13H29z"/><path fill="${light}" d="m48 44 15-4-9 11-10-2z"/><path fill="${light}" d="m28 46-8-6 10 1z"/>`;
+      else if (archetype === 'phoenix') creature = `<path d="m36 65-5-18-22-19 23 8-8-22 19 18 17-17-5 24 21-8-22 23-4 16z"/><path fill="${light}" d="m36 53 5-13 7 13-7 9z"/>`;
+      else if (archetype === 'hydra') creature = `<path d="M22 66 25 48l-9-8 4-15 12 2 6 12 5-14 13-3 7 12-10 11 2 21z"/><path d="m25 42-9-16 4-13 9 4 4 14m10 12 2-19 8-12 8 7-2 17m-4 12 12-12 11 1-1 10-13 9"/>`;
+      else if (archetype === 'golem') creature = `<path d="m19 29 15-14 22 8 8 16-7 28-17 8-21-10-6-20z"/><path fill="${light}" d="m32 28 9-8 10 8-6 8z"/><path fill="${shadow}" d="m24 47 13 3 10-5 9 8-9 13-16-2z"/>`;
+      else if (archetype === 'treant') creature = `<path d="m31 72 3-23-19-13 5-12 18 12 5-20 8-7 5 9-4 18 18-12 7 9-21 18 2 21z"/><circle cx="25" cy="23" r="9" fill="${light}"/><circle cx="56" cy="20" r="11" fill="${light}"/>`;
+      else if (archetype === 'leviathan' || archetype === 'serpent') creature = `<path d="M15 61c-9-19 10-31 24-18s27 13 31-2c4-14-11-20-20-11l-9-9c17-18 44-6 42 15-2 25-29 31-49 16-9-7-18-4-16 7z"/><path fill="${light}" d="m60 29 16-9-5 16z"/>`;
+      else if (archetype === 'wolf' || archetype === 'griffin') creature = `<path d="m18 68 5-24-9-16 14 5 9-17 8 13 17-8-5 19 13 11-16 7-3 13-11-8-11 8-3-12z"/><path fill="${light}" d="m45 38 17 3-10 9-10-3z"/>`;
+      else if (archetype === 'kraken') creature = `<path d="M31 46c-11-18 6-30 19-20 13 10 0 20-5 26 15-5 25 6 16 16-8 9-18-2-22-10-1 15-14 22-21 12-6-9 4-16 14-20-16 4-25-7-18-16 7-9 15-4 17 12z"/>`;
+      else if (archetype === 'demon' || archetype === 'lich' || archetype === 'witch') creature = `<path d="m24 35-9-21 20 12 8-12 8 12 19-12-8 23 4 29-20 8-22-8z"/><path fill="${light}" d="m31 43 10 4-10 5zm20 0 10 4-10 5z"/><path fill="${shadow}" d="M37 58h16l-8 9z"/>`;
+      else creature = `<path d="m25 24 23-9 19 12-4 34-18 12-23-12z"/><path fill="${light}" d="m30 34 13-5 11 5-3 20-9 9-12-10z"/><path d="M18 24 8 9l19 9m37 6 9-15-18 9"/>`;
+      return `<svg class="monster-portrait" width="${size}" height="${size}" viewBox="0 0 88 88" role="img" aria-label="${label}"><rect width="88" height="88" rx="12" fill="${shadow}"/><circle cx="44" cy="39" r="36" fill="${main}"/><path d="M0 68 18 55l13 10 17-11 16 12 24-15v37H0z" fill="${shadow}" opacity=".8"/><g fill="${main}" stroke="${shadow}" stroke-width="3" stroke-linejoin="round">${creature}</g><path d="M30 42h8v5h-8zm20 0h8v5h-8z" fill="${light}"/><path d="m39 57 5 2 5-2" fill="none" stroke="${light}" stroke-width="3"/></svg>`;
+    }
+
     function drawBattleScene(canvas, hero, enemy, exp) {
       if (!canvas) return;
       const ctx = canvas.getContext('2d'), W = 480, H = 210;
@@ -1522,36 +1611,99 @@
       rect(89, 134, 7, 30, heroPalette.cloak); rect(84, 158, 8, 8, '#879a75');
 
       ctx.fillStyle = 'rgba(39, 39, 27, 0.34)'; ctx.beginPath(); ctx.ellipse(370, 183, enemy.isBoss ? 54 : 34, 7, 0, 0, Math.PI * 2); ctx.fill();
-      const tierColor = exp.bossDef.tier === 'Godlike' ? '#554254' : exp.bossDef.tier === 'Uriaș' ? '#66523e' : '#52634b';
+      const colors = {
+        dragon: ['#352c40', '#6b566c', '#b75a68'], phoenix: ['#71302d', '#d35c30', '#ffd373'],
+        hydra: ['#203c62', '#427aa0', '#a8e9f2'], leviathan: ['#174767', '#2988a4', '#c0efff'],
+        serpent: ['#354d34', '#6e8d3e', '#e6cf76'], golem: ['#334655', '#618ba0', '#a7e8ed'],
+        treant: ['#3e5134', '#718746', '#d0c976'], wolf: ['#41434a', '#77776d', '#d8d4c1'],
+        griffin: ['#5a4532', '#a27a43', '#f1d18b'], kraken: ['#34345f', '#7157a1', '#d5a4e4'],
+        demon: ['#412435', '#8e3449', '#f3a247'], lich: ['#323044', '#66638d', '#a8d8dd'],
+        knight: ['#383b42', '#737d84', '#d5c38f'], cultist: ['#302b3c', '#61566d', '#b59bdb'],
+        mage: ['#273653', '#4b6d9c', '#a8dce7'], ranger: ['#344a35', '#647344', '#dbd092'],
+        inquis: ['#443238', '#835649', '#e0bd79'], rogue: ['#34414a', '#547a7a', '#e4c271'],
+        noble: ['#45364e', '#8e5b79', '#e8ca83'], witch: ['#352848', '#70518e', '#e0a0dc']
+      };
+      const [shadow, hide, accent] = colors[enemy.archetype] || colors.dragon;
+      ctx.save();
+      ctx.translate(370, 178); ctx.scale(enemy.isBoss ? 1 : 0.78, enemy.isBoss ? 1 : 0.78); ctx.translate(-370, -178);
       if (enemy.archetype === 'dragon') {
-        polygon([[366, 132], [317, 91], [319, 62], [333, 71], [340, 52], [359, 83], [374, 68], [381, 109]], '#352c40');
-        polygon([[360, 120], [327, 88], [325, 70], [344, 93], [342, 66], [364, 99], [375, 114]], '#6b566c');
-        polygon([[378, 125], [399, 82], [413, 61], [416, 82], [438, 67], [427, 99], [445, 92], [426, 132]], '#352c40');
-        polygon([[385, 115], [404, 88], [411, 69], [414, 96], [430, 77], [420, 108], [429, 103], [411, 127]], '#765970');
-        polygon([[350, 122], [347, 106], [351, 92], [361, 80], [374, 85], [370, 99], [365, 112], [380, 121], [397, 118], [414, 130], [413, 145], [401, 157], [383, 164], [368, 158], [360, 147], [374, 137], [391, 139], [398, 132], [388, 126], [375, 131], [362, 137], [350, 133]], tierColor);
+        polygon([[366, 132], [317, 91], [319, 62], [340, 52], [359, 83], [374, 68], [381, 109]], shadow);
+        polygon([[360, 120], [327, 88], [325, 70], [344, 93], [342, 66], [364, 99], [375, 114]], hide);
+        polygon([[378, 125], [399, 82], [413, 61], [438, 67], [427, 99], [445, 92], [426, 132]], shadow);
+        polygon([[385, 115], [404, 88], [411, 69], [414, 96], [430, 77], [420, 108], [429, 103], [411, 127]], accent);
+        polygon([[350, 122], [351, 92], [361, 80], [374, 85], [370, 99], [365, 112], [380, 121], [397, 118], [414, 130], [413, 145], [401, 157], [383, 164], [368, 158], [360, 147], [374, 137], [391, 139], [398, 132], [388, 126], [375, 131], [362, 137], [350, 133]], hide);
         polygon([[350, 132], [365, 136], [379, 136], [395, 140], [403, 149], [390, 155], [375, 151], [365, 146]], '#ab8977');
-        polygon([[349, 92], [337, 86], [321, 88], [324, 78], [336, 73], [351, 76], [359, 84], [357, 94], [347, 100], [330, 98], [320, 94]], tierColor);
-        rect(319, 88, 18, 5, '#392f40'); rect(327, 84, 5, 4, '#e9cc7a'); rect(328, 84, 2, 2, '#a32f38');
-        rect(328, 76, 4, 10, '#e5bd72'); rect(345, 75, 4, 9, '#e5bd72');
-        rect(355, 145, 10, 17, '#463744'); rect(352, 159, 18, 5, '#392f40');
-        rect(393, 149, 10, 17, '#463744'); rect(390, 163, 17, 5, '#392f40');
-        rect(365, 107, 5, 4, '#c88d72'); rect(375, 122, 5, 4, '#c88d72'); rect(386, 145, 5, 4, '#db9d79');
-        rect(412, 143, 18, 6, tierColor); polygon([[427, 140], [446, 141], [431, 151]], '#352c40');
+        polygon([[349, 92], [337, 86], [321, 88], [324, 78], [336, 73], [351, 76], [359, 84], [357, 94], [347, 100], [330, 98], [320, 94]], hide);
+        rect(319, 88, 18, 5, shadow); rect(327, 84, 5, 4, accent); rect(328, 84, 2, 2, '#a32f38');
+        rect(355, 145, 10, 17, shadow); rect(352, 159, 18, 5, shadow); rect(393, 149, 10, 17, shadow); rect(390, 163, 17, 5, shadow);
+        rect(412, 143, 18, 6, hide); polygon([[427, 140], [446, 141], [431, 151]], shadow);
+      } else if (enemy.archetype === 'phoenix') {
+        polygon([[364, 143], [333, 112], [306, 101], [331, 99], [319, 76], [352, 93], [365, 67], [379, 99], [411, 77], [401, 105], [438, 96], [404, 129], [394, 160]], shadow);
+        polygon([[365, 145], [345, 115], [363, 123], [380, 104], [390, 130], [411, 111], [394, 147], [380, 164]], hide);
+        polygon([[360, 115], [371, 96], [387, 117], [381, 144], [366, 154], [354, 139]], accent);
+        rect(368, 118, 5, 4, '#fff3b2'); polygon([[357, 106], [350, 92], [366, 104]], '#f3c95f');
+        polygon([[378, 159], [363, 177], [373, 169], [383, 180], [386, 162]], '#d84c35');
+      } else if (enemy.archetype === 'hydra') {
+        polygon([[350, 151], [355, 125], [374, 114], [396, 122], [406, 151], [394, 166], [360, 166]], hide);
+        for (const [x, y] of [[350, 116], [375, 103], [402, 115]]) {
+          polygon([[x, y + 18], [x - 7, y - 2], [x - 3, y - 16], [x + 4, y - 10], [x + 11, y - 15], [x + 11, y + 1], [x + 6, y + 17]], shadow);
+          rect(x + 2, y - 4, 4, 4, accent); rect(x + 2, y + 4, 9, 3, '#e9d5bb');
+        }
+        rect(356, 158, 9, 18, shadow); rect(385, 158, 9, 18, shadow);
+      } else if (enemy.archetype === 'golem' || enemy.archetype === 'knight') {
+        polygon([[350, 111], [364, 99], [394, 105], [405, 119], [400, 156], [384, 167], [355, 160], [341, 137]], shadow);
+        polygon([[354, 117], [368, 107], [391, 111], [397, 131], [388, 153], [365, 154], [349, 139]], hide);
+        polygon([[344, 118], [328, 108], [321, 133], [345, 149]], shadow); polygon([[398, 117], [418, 106], [425, 134], [402, 149]], shadow);
+        polygon([[360, 157], [378, 157], [374, 178], [357, 179]], shadow); polygon([[383, 157], [399, 157], [405, 177], [387, 178]], shadow);
+        polygon([[353, 115], [372, 94], [394, 109], [385, 118], [366, 115]], accent);
+        rect(360, 127, 8, 5, accent); rect(382, 127, 8, 5, accent);
+        if (enemy.archetype === 'knight') { rect(359, 143, 31, 4, '#c8c5b4'); rect(372, 113, 5, 35, accent); }
+      } else if (enemy.archetype === 'treant') {
+        polygon([[357, 164], [362, 124], [350, 108], [330, 101], [346, 96], [362, 111], [370, 82], [383, 107], [408, 92], [421, 99], [394, 119], [400, 162]], shadow);
+        polygon([[365, 161], [366, 122], [375, 105], [389, 119], [389, 163]], hide);
+        polygon([[360, 125], [339, 140], [321, 132], [331, 151], [358, 144]], hide); polygon([[394, 125], [415, 137], [432, 127], [425, 149], [398, 146]], hide);
+        for (const [x, y] of [[348, 102], [371, 91], [402, 99]]) polygon([[x, y + 10], [x + 7, y - 7], [x + 14, y + 10]], accent);
+        rect(368, 177, 9, 7, shadow); rect(387, 176, 10, 7, shadow);
+      } else if (['leviathan', 'serpent', 'kraken'].includes(enemy.archetype)) {
+        polygon([[342, 161], [324, 147], [331, 126], [351, 120], [370, 134], [389, 128], [402, 111], [426, 113], [437, 128], [420, 141], [402, 137], [389, 155], [371, 163], [354, 154]], hide);
+        polygon([[347, 152], [335, 143], [344, 132], [358, 136], [369, 148], [388, 141], [400, 126], [419, 125], [425, 131], [415, 135], [399, 133], [389, 152], [372, 158]], accent);
+        if (enemy.archetype === 'kraken') {
+          polygon([[355, 154], [340, 177], [348, 181], [367, 158]], shadow); polygon([[373, 157], [371, 181], [380, 182], [385, 158]], shadow);
+          polygon([[392, 151], [414, 173], [421, 168], [401, 145]], shadow); polygon([[405, 143], [435, 159], [439, 151], [418, 136]], shadow);
+        } else polygon([[419, 115], [432, 100], [437, 112], [430, 121]], shadow);
+        rect(419, 124, 5, 4, '#ffec9c');
+      } else if (enemy.archetype === 'wolf' || enemy.archetype === 'griffin') {
+        polygon([[344, 134], [354, 117], [379, 112], [398, 122], [405, 143], [389, 159], [359, 157]], hide);
+        polygon([[352, 120], [349, 101], [365, 114]], shadow); polygon([[382, 115], [394, 98], [395, 121]], shadow);
+        polygon([[398, 131], [425, 135], [439, 146], [417, 150], [397, 145]], accent); rect(388, 124, 5, 4, '#ffe18a');
+        rect(353, 153, 9, 22, shadow); rect(375, 155, 9, 21, shadow); rect(395, 150, 8, 24, shadow);
+        if (enemy.archetype === 'griffin') polygon([[358, 128], [344, 94], [367, 111], [382, 93], [393, 127]], accent);
       } else {
-        const fur = enemy.archetype === 'wolf' ? '#737568' : enemy.archetype === 'griffin' ? '#806045' : tierColor;
-        rect(348, 126, 45, 33, fur); rect(378, 111, 21, 23, fur);
-        rect(351, 154, 9, 21, '#403d36'); rect(372, 154, 9, 22, '#403d36'); rect(389, 151, 8, 23, '#403d36');
-        rect(340, 117, 15, 12, fur); rect(336, 113, 8, 8, '#d2b889'); rect(387, 107, 8, 8, '#43372f');
-        if (enemy.archetype === 'griffin' || enemy.isBoss) polygon([[356, 131], [335, 99], [363, 112], [376, 100], [385, 133]], fur);
-        rect(352, 132, 28, 5, '#9a8051'); rect(362, 127, 4, 4, '#e4c66e');
+        polygon([[354, 123], [349, 108], [357, 95], [371, 101], [382, 95], [396, 108], [393, 129], [405, 143], [394, 164], [359, 164], [345, 145]], shadow);
+        polygon([[357, 124], [363, 108], [382, 109], [392, 126], [389, 151], [364, 154]], hide);
+        polygon([[356, 111], [348, 91], [365, 103]], shadow); polygon([[384, 104], [402, 90], [394, 115]], shadow);
+        polygon([[360, 147], [374, 142], [390, 147], [378, 155]], accent); rect(360, 123, 7, 5, accent); rect(381, 123, 7, 5, accent);
+        rect(354, 158, 10, 18, shadow); rect(384, 158, 10, 18, shadow);
       }
+      ctx.restore();
 
     }
 
     /* COMBAT WITH GUILD ALLIES & FURY PHASE */
     function startExpedition(kingdom, bossDef, zone) {
       const t = BOSS_TIERS[bossDef.tier] || BOSS_TIERS.Mare, enemies = [];
-      for (let i = 0; i < t.waves; i++) enemies.push({ name: `Gardă ${zone.name} #${i + 1}`, hp: Math.round(130 * t.hpMult), maxHp: Math.round(130 * t.hpMult), atk: Math.round(28 * t.atkMult), archetype: 'cultist', isBoss: false });
+      const monsterPools = {
+        k1: ['wolf', 'golem', 'phoenix'], k2: ['wolf', 'griffin', 'treant'], k3: ['phoenix', 'demon', 'dragon'],
+        k4: ['leviathan', 'kraken', 'serpent'], k5: ['serpent', 'griffin', 'demon'], k6: ['lich', 'hydra', 'demon'], k7: ['golem', 'knight', 'dragon']
+      };
+      const pool = monsterPools[kingdom.id] || ['wolf', 'cultist', 'mage'];
+      for (let i = 0; i < t.waves; i++) {
+        const archetype = pool[i % pool.length], hp = Math.round((i === t.waves - 1 ? 190 : 155) * t.hpMult);
+        enemies.push({
+          name: `${['Cercetaș', 'Prădător', 'Paznic', 'Campion', 'Căpetenie'][i]} ${zone.name}`,
+          hp, maxHp: hp, atk: Math.round((i === t.waves - 1 ? 40 : 32) * t.atkMult), archetype, isBoss: false
+        });
+      }
       enemies.push({ name: bossDef.name, hp: Math.round(bossDef.hp * t.hpMult), maxHp: Math.round(bossDef.hp * t.hpMult), atk: Math.round(bossDef.atk * t.atkMult), archetype: bossDef.archetype, kingdomId: kingdom.id, hairColorName: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].hair, state.seed, bossDef.id, 'combat-hair'), eyesColorName: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].eyes, state.seed, bossDef.id, 'combat-eyes'), outfitColor: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].outfits, state.seed, bossDef.id, 'combat-outfit'), accessory: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].accessories, state.seed, bossDef.id, 'combat-accessory'), isBoss: true });
       const allies = getGuildAllies().map(a => ({ name: a.name, role: a.role, hp: 110, maxHp: 110, atk: 24 }));
       expState = { kingdom, zone, bossDef, waveIdx: 0, enemies, allies, d20Rolled: false, d20Value: 20, d20Spinning: false, mult: 1, guarding: false, spinTimer: null, fx: null, victory: false, log: [`Expediție în ${zone.name} (${allies.length} aliați).`] };
@@ -1581,7 +1733,7 @@
           </div>
           <div class="battle-vs">${expState.victory ? 'WIN' : `WAVE ${expState.waveIdx + 1} / ${expState.enemies.length}`}</div>
           <div class="battle-unit enemy-unit">
-            <div class="battle-unit-head"><span class="battle-unit-name">${enemy.name}</span><span class="battle-unit-sub">${expState.bossDef.tier}${fury ? ' · FURIE' : ''}</span></div>
+            <div class="battle-unit-head"><div class="battle-enemy-identity">${monsterPortraitSVG(enemy.archetype, 40, enemy.name)}<div><span class="battle-unit-name">${enemy.name}</span><div class="battle-unit-sub">${enemy.isBoss ? expState.bossDef.tier : 'Monstru de gardă'}${fury ? ' · FURIE' : ''}${enemy.isBoss && ((enemy.turns || 0) + 1) % 3 === 0 ? ' · LOVITURĂ SPECIALĂ' : ''}</div></div></div></div>
             <div class="battle-bars">
               <div class="battle-meter enemy-meter"><i style="width:${Math.max(0, enemy.hp / enemy.maxHp * 100)}%"></i></div>
               <div class="battle-meter-label"><span>♥ HP</span><span>${enemy.hp} / ${enemy.maxHp}</span></div>
@@ -1647,7 +1799,9 @@
           const reward = Math.round(expState.bossDef.reward * t.rewardMult);
           const fameGain = expState.bossDef.fameBonus || t.fame;
           let drop = WEAPON_CATALOG.find(w => w.id === expState.bossDef.dropId);
-          if (expState.bossDef.tier === 'Godlike') {
+          if (expState.bossDef.tier === 'Primordial') {
+            drop = drop || WEAPON_CATALOG.filter(w => w.rarity === 'Mitic')[0];
+          } else if (expState.bossDef.tier === 'Godlike') {
             if (Math.random() < 0.2) drop = WEAPON_CATALOG.filter(w => w.rarity === 'Mitic')[Math.floor(Math.random() * 2)];
             else if (!drop) drop = WEAPON_CATALOG.filter(w => w.rarity === 'Legendar')[0];
           } else {
@@ -1656,6 +1810,7 @@
           }
           state.inventory.push({ id: 'loot_' + Date.now(), name: drop.name, slot: 'weapon', art: drop.art, rarity: drop.rarity, dur: 100, atk: drop.atk, equipped: false });
           state.lastLootReveal = { bossName: expState.bossDef.name, gold: reward, fame: fameGain, item: drop };
+          state.defeatedBosses[expState.bossDef.id] = true;
           c.gold += reward; c.fame += fameGain; c.xp += 110;
           advanceTime(t.days, 0, `Victorie vs ${expState.bossDef.name}`, 'combat');
           saveState(true); SFX.victory();
@@ -1666,11 +1821,13 @@
         }
 
         const furyNow = enemy.hp <= enemy.maxHp * 0.5;
-        const rawHit = Math.max(12, Math.round(enemy.atk * (furyNow ? 1.35 : 1)) - b.def);
+        enemy.turns = (enemy.turns || 0) + 1;
+        const specialStrike = enemy.isBoss && enemy.turns % 3 === 0;
+        const rawHit = Math.max(12, Math.round(enemy.atk * (furyNow ? 1.35 : 1) * (specialStrike ? 1.4 : 1)) - b.def);
         const finalHit = expState.guarding ? Math.max(5, Math.round(rawHit * 0.4)) : rawHit;
         const targetAlly = expState.allies.find(a => a.hp > 0 && Math.random() < 0.3);
-        if (targetAlly) { targetAlly.hp = Math.max(0, targetAlly.hp - finalHit); expState.log.unshift(`${enemy.name} lovește pe ${targetAlly.name} (-${finalHit} HP).`); }
-        else { c.hp = Math.max(0, c.hp - finalHit); expState.log.unshift(`${enemy.name}${furyNow ? ' [FURIE]' : ''} te lovește (-${finalHit} HP).`); }
+        if (targetAlly) { targetAlly.hp = Math.max(0, targetAlly.hp - finalHit); expState.log.unshift(`${enemy.name}${specialStrike ? ' folosește atacul special' : ''} lovește pe ${targetAlly.name} (-${finalHit} HP).`); }
+        else { c.hp = Math.max(0, c.hp - finalHit); expState.log.unshift(`${enemy.name}${specialStrike ? ' [ATAC SPECIAL]' : furyNow ? ' [FURIE]' : ''} te lovește (-${finalHit} HP).`); }
         expState.fx = { text: `-${finalHit}`, side: 'hero', kind: 'damage' };
         if (expState.guarding) { enemy.hp = Math.max(0, enemy.hp - Math.round(b.atk * 0.65)); expState.guarding = false; }
 
