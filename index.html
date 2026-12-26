@@ -88,10 +88,13 @@
     .creator-main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
     .creator-preview { grid-column: 2; grid-row: 1; position: sticky; top: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; background: linear-gradient(180deg, #172033, #0c111d); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 0 28px rgba(245,196,81,.08); }
     .creator-preview .anime-portrait { width: 100%; max-width: 220px; height: auto; aspect-ratio: 1; }
-    .pixel-portrait-shell { position: relative; width: var(--portrait-size); height: var(--portrait-size); overflow: hidden; border-color: var(--portrait-frame, var(--gold)); }
-    .pixel-portrait-shell[data-style="ornate"] { border-style: double; border-width: 4px; }
-    .pixel-portrait { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; }
-    .pixel-portrait-shell[data-view="side"] .pixel-portrait { transform: scaleX(-1); }
+    .creator-preview .portrait-frame { width: 100%; height: auto; max-width: 220px; aspect-ratio: 1; flex: 0 1 220px; }
+    .creator-preview .portrait-frame > .anime-portrait, .creator-preview .portrait-frame > .pixel-portrait { width: 100%; height: 100%; max-width: none; aspect-ratio: 1; }
+    .portrait-frame { position: relative; display: block; flex: 0 0 auto; width: var(--portrait-size); height: var(--portrait-size); overflow: hidden; border: 2px solid var(--portrait-frame, var(--gold)); border-radius: 16px; background: radial-gradient(circle at 50% 22%, rgba(248,222,126,.16), #080b13); box-shadow: inset 0 0 22px rgba(0,0,0,.72), 0 10px 26px rgba(0,0,0,.52); }
+    .portrait-frame[data-style="ornate"] { border-style: double; border-width: 4px; }
+    .portrait-frame > .anime-portrait, .portrait-frame > .pixel-portrait { display: block; width: 100%; height: 100%; max-width: none; aspect-ratio: 1; border: 0; border-radius: 12px; box-shadow: none; }
+    .pixel-portrait { object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; }
+    .portrait-frame[data-view="side"] > .pixel-portrait { transform: scaleX(-1); }
     .portrait-accessory-mark { position: absolute; top: 5%; right: 5%; display: grid; place-items: center; width: 25%; aspect-ratio: 1; border: 1px solid var(--portrait-frame, var(--gold)); border-radius: 50%; color: var(--portrait-frame, var(--gold)); background: #101725; font-size: clamp(.55rem, 2vw, .9rem); line-height: 1; }
     .portrait-options { width: 100%; display: grid; gap: 7px; }
     .portrait-options label { display: grid; gap: 4px; color: var(--muted); font-size: .68rem; font-weight: 750; }
@@ -134,6 +137,7 @@
       .creator-layout { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
       .creator-preview { position: relative; inset: auto; order: -1; width: 100%; flex-direction: row; justify-content: center; padding: 8px 10px; gap: 10px; }
       .creator-preview .anime-portrait { width: 82px; height: 82px; flex: 0 0 82px; }
+      .creator-preview .portrait-frame { width: 82px; height: 82px; flex: 0 0 82px; }
       .creator-preview-meta { text-align: left; }
       .creator-preview .turnaround-row { margin-left: auto; flex-direction: column; }
       .creator-preview .turnaround-row .btn { padding: 5px 8px; }
@@ -438,8 +442,8 @@
   <script>
     const STORAGE_KEY = 'mythiclife_v11_save';
     const LEGACY_KEYS = ['mythiclife_v10_save', 'mythiclife_v951_save'];
-    const MAX_POWERS = 5;
-    const MAX_TRAITS = 5;
+    const MAX_POWERS = 1;
+    const MAX_TRAITS = 1;
     const MONTHS = ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'];
     const TIMES_OF_DAY = ['Zori', 'Amiază', 'Amurg', 'Noapte'];
 
@@ -859,7 +863,7 @@
       return merged;
     }
 
-    function createFreshState(name = 'Gaby', gender = 'Băiat', cls = 'Commoner', race = 'Om', hairStyle = 'Middle Part', hairColorName = 'Negru Corb', powers = ['Scânteie', 'Pas Sprinten'], traits = ['Norocos'], seed = makeSeed(), created = false) {
+    function createFreshState(name = 'Gaby', gender = 'Băiat', cls = 'Commoner', race = 'Om', hairStyle = 'Middle Part', hairColorName = 'Negru Corb', powers = [], traits = [], seed = makeSeed(), created = false) {
       powers = uniqueNames(powers, MAX_POWERS);
       traits = uniqueNames(traits, MAX_TRAITS);
       const base = CLASSES[cls] || CLASSES.Commoner;
@@ -911,7 +915,7 @@
           const s = JSON.parse(raw);
           if (s?.character?.name) {
             const seed = typeof s.seed === 'string' ? s.seed : makeSeed();
-            const fresh = createFreshState('Gaby', 'Băiat', 'Commoner', 'Om', 'Middle Part', 'Negru Corb', ['Scânteie', 'Pas Sprinten'], ['Norocos'], seed, false);
+            const fresh = createFreshState('Gaby', 'Băiat', 'Commoner', 'Om', 'Middle Part', 'Negru Corb', [], [], seed, false);
             const loaded = {
               ...fresh, ...s,
               character: { ...fresh.character, ...s.character },
@@ -931,6 +935,13 @@
             loaded.character.traits = loaded.ownedTraits.slice();
             loaded.character.powers = loaded.ownedMagic.slice();
             loaded.equippedMagic = loaded.equippedMagic.filter(name => loaded.ownedMagic.includes(name));
+            if (!loaded.characterCreated) {
+              loaded.ownedTraits = [];
+              loaded.ownedMagic = [];
+              loaded.character.traits = [];
+              loaded.character.powers = [];
+              loaded.equippedMagic = [];
+            }
             if (!loaded.equippedMagic.length && loaded.ownedMagic.length) loaded.equippedMagic = [loaded.ownedMagic[0]];
             return loaded;
           }
@@ -1065,7 +1076,7 @@
           throw new Error('Invalid portrait manifest');
         }
         portraitManifest = manifest;
-        if (document.querySelector('.pixel-portrait')) render();
+        if (document.querySelector('.portrait-frame')) render();
       })
       .catch(error => console.warn('Portrait manifest unavailable; using built-in portrait fallbacks.', error));
 
@@ -1081,13 +1092,16 @@
       const customSrc = portraitManifest.assetPattern
         .replace('{gender}', gender).replace('{race}', race).replace('{class}', classSlug)
         .replace('{style}', style).replace('{accessory}', accessory);
-      const src = portraitManifest.available?.includes(customSrc) ? customSrc : fallback;
+      const hasCustomPortrait = portraitManifest.available?.includes(customSrc);
       const tint = /^#[0-9a-f]{6}$/i.test(entity.portraitFrameTint || '') ? entity.portraitFrameTint : '#f5c451';
       const label = String(entity.name || `${entity.race || 'Personaj'} ${characterClass}`).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-      const safeSrc = src.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const safeSrc = customSrc.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
       const safeFallback = fallback.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
       const accessoryMark = accessory === 'shoulder-companion' ? '✦' : accessory === 'plague-mask' ? '◈' : '';
-      return `<span class="anime-portrait pixel-portrait-shell" data-style="${style}" data-view="${view === 'side' ? 'side' : 'front'}" style="--portrait-size:${size}px;--portrait-frame:${tint}"><img class="pixel-portrait" src="${safeSrc}" data-portrait-fallback="${safeFallback}" onerror="this.onerror=null;this.src=this.dataset.portraitFallback" alt="${label}" />${accessoryMark ? `<span class="portrait-accessory-mark" aria-hidden="true">${accessoryMark}</span>` : ''}</span>`;
+      const artwork = hasCustomPortrait
+        ? `<img class="pixel-portrait" src="${safeSrc}" data-portrait-fallback="${safeFallback}" onerror="this.onerror=null;this.src=this.dataset.portraitFallback" alt="${label}" />`
+        : animePortraitSVG({ ...entity, cls: characterClass }, size, view);
+      return `<span class="portrait-frame" data-style="${style}" data-view="${view === 'side' ? 'side' : 'front'}" style="--portrait-size:${size}px;--portrait-frame:${tint}">${artwork}${accessoryMark ? `<span class="portrait-accessory-mark" aria-hidden="true">${accessoryMark}</span>` : ''}</span>`;
     }
 
     function shadeHex(hex, amt) {
@@ -1104,6 +1118,7 @@
       const accessory = HAIR_ACCESSORIES.includes(entity.accessory) ? entity.accessory : 'Fără';
       return {
         ...entity,
+        cls: CLASSES[entity.cls] ? entity.cls : 'Commoner',
         race: RACES[entity.race] ? entity.race : 'Om',
         hairColorName,
         highlightColorName: HAIR_COLORS[entity.highlightColorName] ? entity.highlightColorName : (theme?.accent || 'Blond Grâu'),
@@ -1183,13 +1198,19 @@
           : cfg.race === 'Pitic'
             ? '<path d="M40,82 Q60,100 80,82 L76,94 Q60,105 44,94 Z" fill="' + race.shade + '" stroke="#17131a" stroke-width="1.8"/>'
           : '';
+      const classOutfit = {
+        Commoner: '<path d="M34,99 L46,91 L60,103 L74,91 L86,99 L80,120 L40,120 Z" fill="#65775b" stroke="#17131a" stroke-width="2"/><path d="M46,92 Q60,105 74,92" fill="none" stroke="#e1c98c" stroke-width="3"/>',
+        Ranger: `<path d="M25,99 Q37,86 49,92 L60,102 L71,92 Q83,86 95,99 L88,110 L75,103 L60,112 L45,103 L32,110 Z" fill="${race.shade}" stroke="#17131a" stroke-width="2"/><path d="M45,94 L68,120" stroke="#ae8450" stroke-width="5"/><path d="M83,96 L91,85 M87,90 L93,92" stroke="#e3c677" stroke-width="2"/>`,
+        Arcanist: '<path d="M32,99 L47,91 L60,104 L73,91 L88,99 L80,120 L40,120 Z" fill="#51456f" stroke="#17131a" stroke-width="2"/><path d="M47,92 L60,108 L73,92 M60,107 L60,120" fill="none" stroke="#f4d276" stroke-width="2.5"/><circle cx="60" cy="111" r="3" fill="#8ce5dc"/>',
+        Noble: '<path d="M27,100 L45,89 L60,102 L75,89 L93,100 L84,120 L36,120 Z" fill="#654d70" stroke="#17131a" stroke-width="2"/><path d="M45,91 L60,104 L75,91 M60,104 L60,120" fill="none" stroke="#f2d077" stroke-width="3"/><circle cx="60" cy="108" r="3" fill="#d95262"/>'
+      }[cfg.cls];
       const highlightPath = longHair
         ? '<path d="M31,50 Q30,72 29,94 M89,50 Q91,71 91,94" fill="none" stroke="' + highlight + '" stroke-width="3" opacity=".72"/>'
         : '<path d="M39,35 Q60,20 79,35" fill="none" stroke="' + highlight + '" stroke-width="3" opacity=".72"/>';
       return `<svg class="anime-portrait" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${String(cfg.name || 'Personaj').replace(/[<>&"]/g, '')}">
         <defs><radialGradient id="bg_${uid}" cx="50%" cy="25%" r="78%"><stop offset="0%" stop-color="${cfg.backgroundColor}"/><stop offset="100%" stop-color="#090d16"/></radialGradient><linearGradient id="hair_${uid}" x2="0" y2="1"><stop stop-color="${shadeHex(hair, 25)}"/><stop offset=".42" stop-color="${hair}"/><stop offset="1" stop-color="${shadeHex(hair, -45)}"/></linearGradient><linearGradient id="ombre_${uid}" x2="0" y2="1"><stop offset="42%" stop-color="${hair}"/><stop offset="100%" stop-color="${ombre}"/></linearGradient><linearGradient id="skin_${uid}" x1="0" x2="1" y2="1"><stop stop-color="${shadeHex(race.skin, 15)}"/><stop offset=".68" stop-color="${race.skin}"/><stop offset="1" stop-color="${race.shade}"/></linearGradient></defs>
         <rect width="120" height="120" fill="url(#bg_${uid})"/><circle cx="60" cy="45" r="40" fill="${aura}" opacity=".13"/>
-        <g ${flip}><path d="M12,120 Q18,96 37,90 L47,86 L60,95 L73,86 L83,90 Q102,96 108,120 Z" fill="${cfg.outfitColor}" stroke="#080b12" stroke-width="3"/><path d="M43,94 L60,108 L77,94" fill="none" stroke="${cfg.accentColor}" stroke-width="3" opacity=".8"/>
+        <g ${flip}><path d="M12,120 Q18,96 37,90 L47,86 L60,95 L73,86 L83,90 Q102,96 108,120 Z" fill="${cfg.outfitColor}" stroke="#080b12" stroke-width="3"/><path d="M43,94 L60,108 L77,94" fill="none" stroke="${cfg.accentColor}" stroke-width="3" opacity=".8"/>${classOutfit}
         <rect x="52" y="81" width="16" height="19" rx="6" fill="${race.shade}" stroke="#11131b" stroke-width="2"/>
         <path d="${backHair}" fill="${ombreFill}" stroke="#10131b" stroke-width="2.6"/>
         ${raceFeatures}
@@ -1330,16 +1351,16 @@
           <div class="field"><label>Clasă</label><div class="choice-grid">${Object.entries(CLASSES).map(([className]) => `<button type="button" class="choice-card ${c.cls === className ? 'active' : ''}" data-class="${className}"><strong>${classLabels[className]}</strong><small>${classDescriptions[className]}</small></button>`).join('')}</div></div></section>`;
       } else if (creatorStep === 2) {
         stageContent = `<section class="creator-stage"><h2 class="stage-title">Ce te face de neuitat?</h2><p class="stage-subtitle">Aruncă zarurile și descoperă-ți trăsătura de început.</p>
-          <div class="reel-box"><div class="row-top"><strong>🎰 Trăsătură · ${c.traits.length} / ${MAX_TRAITS}</strong><button class="btn crimson" id="btnSpinTrait" ${rouletteState.traitSpinning || traitAtCap ? 'disabled' : ''}>${rouletteState.traitSpinning ? 'Se rostogolește…' : traitAtCap ? 'Max 5 Reached' : 'Învârte'}</button></div>
+          <div class="reel-box"><div class="row-top"><strong>🎰 Trăsătură · ${c.traits.length} / ${MAX_TRAITS}</strong><button class="btn crimson" id="btnSpinTrait" ${rouletteState.traitSpinning || traitAtCap ? 'disabled' : ''}>${rouletteState.traitSpinning ? 'Se rostogolește…' : traitAtCap ? 'Rotire unică folosită' : 'Învârte o dată'}</button></div>
             <div class="reel-window ${rouletteState.traitSpinning ? 'spinning' : ''}">${safe(rouletteState.traitPreview || selectedTrait || 'Aruncă zarurile pentru a afla')}</div>
             ${trait ? `<div class="rarity-copy">${rarityBadge(traitRarity)}<span class="muted">${safe(traitDescription)}</span></div>` : '<div class="muted">Trăsătura ta va aduce un bonus unic în aventură.</div>'}
-            <div class="rarity-odds">${rarityOddsMarkup('trait', c)}</div>${traitAtCap ? '<span class="tag warn">Max 5 Reached · nu se suprascriu trăsături.</span>' : ''}</div></section>`;
+            <div class="rarity-odds">${rarityOddsMarkup('trait', c)}</div>${traitAtCap ? '<span class="tag warn">Ai folosit singura rotire pentru trăsături.</span>' : ''}</div></section>`;
       } else if (creatorStep === 3) {
         stageContent = `<section class="creator-stage"><h2 class="stage-title">Trezește-ți magia</h2><p class="stage-subtitle">Alege o putere prin tragere la sorți.</p>
-          <div class="reel-box"><div class="row-top"><strong>✨ Putere magică · ${c.powers.length} / ${MAX_POWERS}</strong><button class="btn crimson" id="btnSpinPower" ${rouletteState.powerSpinning || powerAtCap ? 'disabled' : ''}>${rouletteState.powerSpinning ? 'Se rostogolește…' : powerAtCap ? 'Max 5 Reached' : 'Învârte'}</button></div>
+          <div class="reel-box"><div class="row-top"><strong>✨ Putere magică · ${c.powers.length} / ${MAX_POWERS}</strong><button class="btn crimson" id="btnSpinPower" ${rouletteState.powerSpinning || powerAtCap ? 'disabled' : ''}>${rouletteState.powerSpinning ? 'Se rostogolește…' : powerAtCap ? 'Rotire unică folosită' : 'Învârte o dată'}</button></div>
             <div class="reel-window ${rouletteState.powerSpinning ? 'spinning' : ''}"><span class="power-icon">${powerIcon}</span><span>${safe(rouletteState.powerPreview || selectedPower || 'Aruncă zarurile pentru a afla')}</span></div>
             ${power ? `<div class="rarity-copy">${rarityBadge(powerRarity)}<span class="muted">${safe(power.desc.replace('DMG', 'daune'))} · x${powerRarity.scale.toFixed(2)}</span></div>` : '<div class="muted">Puterea ta va dezvălui un talent magic aparte.</div>'}
-            <div class="rarity-odds">${rarityOddsMarkup('power', c)}</div>${powerAtCap ? '<span class="tag warn">Max 5 Reached · nu se suprascriu puteri.</span>' : ''}</div></section>`;
+            <div class="rarity-odds">${rarityOddsMarkup('power', c)}</div>${powerAtCap ? '<span class="tag warn">Ai folosit singura rotire pentru magie.</span>' : ''}</div></section>`;
       } else {
         stageContent = `<section class="creator-stage"><h2 class="stage-title">Unde începe aventura?</h2><p class="stage-subtitle">Alege regiunea de început și primește-i binecuvântarea.</p>
           <div class="spawn-grid">${regions.map(region => `<button type="button" class="choice-card ${startRegion.kingdomId === region.kingdomId ? 'active' : ''}" data-region="${region.kingdomId}"><strong>${region.icon} ${region.name}</strong><small>${region.lore}</small><small>${region.danger} · bonus: ${region.bonus}</small></button>`).join('')}</div></section>`;
@@ -1401,6 +1422,8 @@
       document.getElementById('btnNext')?.addEventListener('click', () => {
         const error = document.getElementById('creatorError');
         if (creatorStep === 0 && !c.name.trim()) { error.textContent = 'Scrie numele personajului pentru a continua.'; document.getElementById('inpName')?.focus(); return; }
+        if (creatorStep === 2 && !c.traits.length) { error.textContent = 'Folosește singura rotire pentru a alege o trăsătură.'; return; }
+        if (creatorStep === 3 && !c.powers.length) { error.textContent = 'Folosește singura rotire pentru a alege o putere magică.'; return; }
         creatorStep = Math.min(4, creatorStep + 1); renderCreatorScreen();
       });
       document.getElementById('btnConfirm')?.addEventListener('click', () => {
@@ -1803,7 +1826,7 @@
         state.pendingSpins[kind] -= 1;
         state.character.gold += 100;
         pushLog(`Rotirea de ${kind === 'trait' ? 'Trăsături' : 'Magie'} a fost convertită: +100 Aur (fără înlocuire).`, 'life');
-        toast('Max 5 Reached · +100 Aur.');
+        toast('Limita de o abilitate a fost atinsă · +100 Aur.');
         saveState(true); renderGame();
         return;
       }
@@ -1855,7 +1878,7 @@
             return name ? `<button type="button" class="ability-slot rar-${rarity.key} ${selected ? 'selected' : ''}" data-ability-slot="${kind}:${index}" aria-label="${label}: ${name}, ${rarity.label}"><span class="ability-icon">${isPower ? powerIconFor(name) : '✦'}</span><span class="ability-name">${name}</span><span class="rar-tag ${rarity.key}">${rarity.label}</span></button>`
               : '<button type="button" class="ability-slot empty" disabled><span class="ability-name">Gol</span></button>';
           }).join('')}</div>
-          <div class="row-top" style="margin-top:7px"><span class="muted">${full ? 'Max 5 Reached' : 'Șanse pentru următoarea rotire'}</span><button type="button" class="btn ${full ? '' : 'crimson'}" data-pending-spin="${kind}" ${pending <= 0 || spinning ? 'disabled' : ''}>${spinning ? 'Se rostogolește…' : full ? 'Revendică +100 Aur (fără swap)' : `Învârte · ${pending}`}</button></div>
+          <div class="row-top" style="margin-top:7px"><span class="muted">${full ? 'Limita de o abilitate a fost atinsă' : 'Șanse pentru următoarea rotire'}</span><button type="button" class="btn ${full ? '' : 'crimson'}" data-pending-spin="${kind}" ${pending <= 0 || spinning ? 'disabled' : ''}>${spinning ? 'Se rostogolește…' : full ? 'Revendică +100 Aur (fără swap)' : `Învârte · ${pending}`}</button></div>
           ${!full ? `<div class="rarity-odds">${rarityOddsMarkup(kind, state)}</div>` : '<div class="muted">Pool-ul este la limită. Selectează o abilitate și folosește „Înlocuiește” sau revendică recompensa de Aur.</div>'}
           ${ability?.kind === kind && abilityItem ? `<div class="ability-inspect"><div class="row-top"><strong>${ability.name}</strong><span class="rar-tag ${abilityRarity.key}">${abilityRarity.label}</span></div><div class="muted">${abilityEffect || 'Efect unic'} · scalare x${abilityRarity.scale.toFixed(2)}</div>${full ? `<div class="muted" style="margin:6px 0">Șanse la înlocuire:</div><div class="rarity-odds">${rarityOddsMarkup(kind, state, ability.name)}</div>` : ''}<div class="row-actions">${isPower ? `<button type="button" class="btn" data-ability-equip="${ability.name}">${state.equippedMagic.includes(ability.name) ? 'Unequip' : 'Equip'}</button>` : '<span class="tag ok">Efect pasiv activ</span>'}<button type="button" class="btn danger" data-ability-forget="${kind}:${ability.name}">Uită</button>${full && pending > 0 ? `<button type="button" class="btn crimson" data-ability-replace="${kind}:${ability.name}" ${spinning ? 'disabled' : ''}>Înlocuiește</button>` : ''}<button type="button" class="btn" data-ability-close>Închide</button></div></div>` : ''}
         </section>`;
