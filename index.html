@@ -88,6 +88,14 @@
     .creator-main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
     .creator-preview { grid-column: 2; grid-row: 1; position: sticky; top: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; background: linear-gradient(180deg, #172033, #0c111d); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 0 28px rgba(245,196,81,.08); }
     .creator-preview .anime-portrait { width: 100%; max-width: 220px; height: auto; aspect-ratio: 1; }
+    .pixel-portrait-shell { position: relative; width: var(--portrait-size); height: var(--portrait-size); overflow: hidden; border-color: var(--portrait-frame, var(--gold)); }
+    .pixel-portrait-shell[data-style="ornate"] { border-style: double; border-width: 4px; }
+    .pixel-portrait { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; }
+    .pixel-portrait-shell[data-view="side"] .pixel-portrait { transform: scaleX(-1); }
+    .portrait-accessory-mark { position: absolute; top: 5%; right: 5%; display: grid; place-items: center; width: 25%; aspect-ratio: 1; border: 1px solid var(--portrait-frame, var(--gold)); border-radius: 50%; color: var(--portrait-frame, var(--gold)); background: #101725; font-size: clamp(.55rem, 2vw, .9rem); line-height: 1; }
+    .portrait-options { width: 100%; display: grid; gap: 7px; }
+    .portrait-options label { display: grid; gap: 4px; color: var(--muted); font-size: .68rem; font-weight: 750; }
+    .portrait-options select { width: 100%; min-height: 36px; padding: 6px 8px; background: #0c111d; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); }
     .creator-preview-meta { width: 100%; text-align: center; overflow-wrap: anywhere; }
     .creator-preview-meta strong { display: block; font-size: 1.1rem; color: var(--gold-bright); }
     .creator-progress { display: flex; gap: 6px; align-items: center; padding: 10px; border: 1px solid var(--line-soft); border-radius: 14px; background: rgba(10,14,23,.58); }
@@ -129,6 +137,10 @@
       .creator-preview-meta { text-align: left; }
       .creator-preview .turnaround-row { margin-left: auto; flex-direction: column; }
       .creator-preview .turnaround-row .btn { padding: 5px 8px; }
+      .creator-preview { flex-wrap: wrap; }
+      .portrait-options { flex: 1 0 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .portrait-options label { min-width: 0; font-size: .62rem; }
+      .portrait-options select { min-width: 0; padding: 5px 4px; font-size: .68rem; }
       .creator-progress { padding: 7px 4px; gap: 2px; }
       .creator-step { font-size: .58rem; }
       .creator-step span { width: 24px; height: 24px; }
@@ -1032,6 +1044,52 @@
     });
 
     /* PORTRAITS & SVG */
+    const DEFAULT_PORTRAIT_MANIFEST = {
+      assetPattern: 'assets/portraits/{gender}/{race}/{class}/{style}_{accessory}.png',
+      genders: { male: 'Male', female: 'Female' },
+      races: { Om: 'human', Elf: 'elf', Draconid: 'draconid', Goblin: 'goblin', Pitic: 'dwarf', Vampir: 'vampire', Celest: 'celestial', Orc: 'orc', Beastkin: 'beastkin' },
+      classes: { Commoner: 'commoner', Ranger: 'ranger', Arcanist: 'arcanist', Noble: 'noble' },
+      styles: ['classic', 'ornate'],
+      accessories: ['none', 'shoulder-companion', 'plague-mask'],
+      fallbacks: { male: 'assets/portraits/placeholders/male.svg', female: 'assets/portraits/placeholders/female.svg' },
+      available: []
+    };
+    let portraitManifest = DEFAULT_PORTRAIT_MANIFEST;
+    fetch('assets/portraits/manifest.json')
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then(manifest => {
+        if (!manifest?.assetPattern || !manifest?.genders || !manifest?.races || !manifest?.classes || !manifest?.fallbacks) {
+          throw new Error('Invalid portrait manifest');
+        }
+        portraitManifest = manifest;
+        if (document.querySelector('.pixel-portrait')) render();
+      })
+      .catch(error => console.warn('Portrait manifest unavailable; using built-in portrait fallbacks.', error));
+
+    function pixelPortraitMarkup(entity = {}, size = 120, view = 'front') {
+      const gender = /^(fată|female|girl)$/i.test(entity.gender || '') ? 'female' : 'male';
+      const race = portraitManifest.races?.[entity.race] || DEFAULT_PORTRAIT_MANIFEST.races[entity.race] || 'human';
+      const classForArchetype = { ranger: 'Ranger', hunter: 'Ranger', mage: 'Arcanist', witch: 'Arcanist', arcanist: 'Arcanist', noble: 'Noble', knight: 'Noble' };
+      const characterClass = CLASSES[entity.cls] ? entity.cls : classForArchetype[entity.archetype] || 'Commoner';
+      const classSlug = portraitManifest.classes?.[characterClass] || DEFAULT_PORTRAIT_MANIFEST.classes[characterClass];
+      const style = portraitManifest.styles?.includes(entity.portraitStyle) ? entity.portraitStyle : 'classic';
+      const accessory = portraitManifest.accessories?.includes(entity.portraitAccessory) ? entity.portraitAccessory : 'none';
+      const fallback = portraitManifest.fallbacks?.[gender] || DEFAULT_PORTRAIT_MANIFEST.fallbacks[gender];
+      const customSrc = portraitManifest.assetPattern
+        .replace('{gender}', gender).replace('{race}', race).replace('{class}', classSlug)
+        .replace('{style}', style).replace('{accessory}', accessory);
+      const src = portraitManifest.available?.includes(customSrc) ? customSrc : fallback;
+      const tint = /^#[0-9a-f]{6}$/i.test(entity.portraitFrameTint || '') ? entity.portraitFrameTint : '#f5c451';
+      const label = String(entity.name || `${entity.race || 'Personaj'} ${characterClass}`).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+      const safeSrc = src.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const safeFallback = fallback.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const accessoryMark = accessory === 'shoulder-companion' ? '✦' : accessory === 'plague-mask' ? '◈' : '';
+      return `<span class="anime-portrait pixel-portrait-shell" data-style="${style}" data-view="${view === 'side' ? 'side' : 'front'}" style="--portrait-size:${size}px;--portrait-frame:${tint}"><img class="pixel-portrait" src="${safeSrc}" data-portrait-fallback="${safeFallback}" onerror="this.onerror=null;this.src=this.dataset.portraitFallback" alt="${label}" />${accessoryMark ? `<span class="portrait-accessory-mark" aria-hidden="true">${accessoryMark}</span>` : ''}</span>`;
+    }
+
     function shadeHex(hex, amt) {
       const c = (hex || '#181c26').replace('#', '');
       const num = parseInt(c.length === 3 ? c.split('').map(x => x + x).join('') : c, 16);
@@ -1295,8 +1353,13 @@
           <div class="creator-head"><div><h1>MythicLife v1.1 · ${creatorEditing ? 'Editarea înfățișării' : 'O viață nouă'}</h1><div class="muted">${creatorEditing ? 'Progresul, relațiile și inventarul rămân neschimbate.' : 'Creează-ți eroul și pornește într-o lume legendară.'}</div></div><span class="tag warn">${creatorEditing ? 'EDITARE' : 'v1.1'}</span></div>
           ${progress}<div class="creator-layout"><main class="creator-main">${stageContent}${navigation}</main>
             <aside class="creator-preview"><div class="turnaround-row" role="group" aria-label="Unghiul portretului"><button type="button" class="btn ${state.creatorView === 'front' ? 'primary' : ''}" data-view="front">Față</button><button type="button" class="btn ${state.creatorView === 'side' ? 'primary' : ''}" data-view="side">Profil</button></div>
-              ${animePortraitSVG({ ...c, archetype: 'hero', mood: 'happy' }, 220, state.creatorView)}
+              ${pixelPortraitMarkup({ ...c, archetype: 'hero', mood: 'happy' }, 220, state.creatorView)}
               <div class="creator-preview-meta"><strong>${safe(c.name || 'Erou fără nume')}</strong><span class="muted">${c.gender} · ${c.race} · ${classLabels[c.cls] || c.cls}</span></div>
+              <div class="portrait-options" aria-label="Personalizare portret">
+                <label>Stil<select data-portrait-option="portraitStyle"><option value="classic" ${c.portraitStyle !== 'ornate' ? 'selected' : ''}>Clasic</option><option value="ornate" ${c.portraitStyle === 'ornate' ? 'selected' : ''}>Ornat</option></select></label>
+                <label>Accesoriu<select data-portrait-option="portraitAccessory"><option value="none" ${c.portraitAccessory !== 'shoulder-companion' && c.portraitAccessory !== 'plague-mask' ? 'selected' : ''}>Fără</option><option value="shoulder-companion" ${c.portraitAccessory === 'shoulder-companion' ? 'selected' : ''}>Companion</option><option value="plague-mask" ${c.portraitAccessory === 'plague-mask' ? 'selected' : ''}>Mască</option></select></label>
+                <label>Nuanță ramă<select data-portrait-option="portraitFrameTint"><option value="#f5c451" ${c.portraitFrameTint !== '#e87255' && c.portraitFrameTint !== '#a879ed' ? 'selected' : ''}>Aur</option><option value="#e87255" ${c.portraitFrameTint === '#e87255' ? 'selected' : ''}>Jar</option><option value="#a879ed" ${c.portraitFrameTint === '#a879ed' ? 'selected' : ''}>Arcane</option></select></label>
+              </div>
               <div class="slot-tags">${c.traits.map(value => `<span class="tag rel">${safe(value)}</span>`).join('')}${c.powers.map(value => `<span class="tag ok">${safe(value)}</span>`).join('')}</div>
             </aside>
           </div>
@@ -1315,6 +1378,7 @@
       document.querySelectorAll('[data-region]').forEach(button => button.onclick = () => { c.startRegion = button.dataset.region; renderCreatorScreen(); });
       document.querySelectorAll('[data-color-key]').forEach(button => button.onclick = () => { c[button.dataset.colorKey] = button.dataset.color; renderCreatorScreen(); });
       document.querySelectorAll('[data-appearance]').forEach(select => select.onchange = () => { c[select.dataset.appearance] = select.value; renderCreatorScreen(); });
+      document.querySelectorAll('[data-portrait-option]').forEach(select => select.onchange = () => { c[select.dataset.portraitOption] = select.value; renderCreatorScreen(); });
       document.getElementById('btnRandomize')?.addEventListener('click', () => {
         const choose = values => values[Math.floor(Math.random() * values.length)];
         c.hairColorName = choose(Object.keys(HAIR_COLORS));
@@ -1599,7 +1663,7 @@
             return `<div class="row-card"><div class="row-top"><div><strong>🏝 ${isl.name}</strong> <span class="tag bad">${isl.faction}</span> <span class="tag">Rank ${isl.minRank}+</span><div class="muted">HP ${isl.hp} · ATK ${isl.atk} · +${isl.gold}g · +${isl.fame} Faimă</div></div><button class="btn crimson" data-isl="${isl.id}" ${!okRank ? 'disabled' : ''}>${okRank ? 'Atacă Insula' : `Cere Rank ${isl.minRank}`}</button></div></div>`;
           }).join('')}</div>
         ` : `
-          <div class="stack">${localNpcs.map(n => `<div class="row-card"><div class="row-top"><div class="row-left">${animePortraitSVG(n, 64, 'front')}<div><strong>${n.name}</strong> <span class="tag">${n.role}</span><div class="muted">Relație ${n.rel} · ${n.married ? '💍 Căsătorit' : n.rel >= 35 ? 'Eligibil căsătorie' : 'Căsătorie la 35+'}</div></div></div><button class="btn primary" data-npc="${n.id}">Dialog</button></div></div>`).join('')}</div>
+          <div class="stack">${localNpcs.map(n => `<div class="row-card"><div class="row-top"><div class="row-left">${pixelPortraitMarkup(n, 64)}<div><strong>${n.name}</strong> <span class="tag">${n.role}</span><div class="muted">Relație ${n.rel} · ${n.married ? '💍 Căsătorit' : n.rel >= 35 ? 'Eligibil căsătorie' : 'Căsătorie la 35+'}</div></div></div><button class="btn primary" data-npc="${n.id}">Dialog</button></div></div>`).join('')}</div>
         `}
       `;
       root.appendChild(sec);
@@ -1651,7 +1715,7 @@
         </div>
         <div class="stack">${filtered.slice(0, 45).map(n => {
           const k = KINGDOMS.find(x => x.id === n.kingdomId);
-          return `<div class="row-card"><div class="row-top"><div class="row-left">${animePortraitSVG(n, 64, 'front')}<div><strong>${n.name}</strong> <span class="tag">${n.role}</span> <span class="tag">${k?.name.split(' (')[0] || ''}</span><div class="muted">Relație <strong>${n.rel}</strong> · ${n.married ? '💍 Căsătorit' : n.rel >= 35 ? '💖 Căsătorie disponibilă' : '🔒 Căsătorie 35+'} ${n.inGuild ? '· ⚔ Guild' : ''}</div></div></div><button class="btn primary" data-npc="${n.id}">Dialog</button></div></div>`;
+          return `<div class="row-card"><div class="row-top"><div class="row-left">${pixelPortraitMarkup(n, 64)}<div><strong>${n.name}</strong> <span class="tag">${n.role}</span> <span class="tag">${k?.name.split(' (')[0] || ''}</span><div class="muted">Relație <strong>${n.rel}</strong> · ${n.married ? '💍 Căsătorit' : n.rel >= 35 ? '💖 Căsătorie disponibilă' : '🔒 Căsătorie 35+'} ${n.inGuild ? '· ⚔ Guild' : ''}</div></div></div><button class="btn primary" data-npc="${n.id}">Dialog</button></div></div>`;
         }).join('')}</div>`;
       root.appendChild(sec);
       document.getElementById('selNpcReg').onchange = (e) => { state.npcKingdomFilter = e.target.value; renderGame(); };
@@ -1669,7 +1733,7 @@
       document.getElementById('modalBox').innerHTML = `
         <div class="card-head"><h2>${n.name} · ${n.role} <span class="tag">${k?.tribe || ''}</span></h2><button class="btn" id="btnCloseM">Închide</button></div>
         <div class="vn-layout">
-          <div style="display:flex;flex-direction:column;align-items:center;gap:6px">${animePortraitSVG(n, 156, 'front')}<span class="tag rel">Relație ${n.rel}</span><div class="rel-bar"><i style="width:${Math.max(4, Math.min(100, (n.rel + 30) * 1.15))}%"></i></div><span class="muted">Căsătorie: ${n.married ? 'Da' : n.rel >= 35 ? 'Deblocată!' : 'Cere 35+'}</span></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px">${pixelPortraitMarkup(n, 156)}<span class="tag rel">Relație ${n.rel}</span><div class="rel-bar"><i style="width:${Math.max(4, Math.min(100, (n.rel + 30) * 1.15))}%"></i></div><span class="muted">Căsătorie: ${n.married ? 'Da' : n.rel >= 35 ? 'Deblocată!' : 'Cere 35+'}</span></div>
           <div style="display:flex;flex-direction:column;gap:10px">
             <div class="parchment-card">„${n.rel >= 35 ? n.lines.ally : n.rel >= 5 ? n.lines.warm : n.lines.cold}”</div>
             <div class="sub-tabs" style="margin:0"><button class="btn ${state.npcModalTab === 'talk' ? 'primary' : ''}" data-nt="talk">Conversație</button><button class="btn ${state.npcModalTab === 'bond' ? 'primary' : ''}" data-nt="bond">Legături & Guild</button></div>
@@ -1805,7 +1869,7 @@
         <div class="ability-bars">${abilityBar('power', 'Puteri', powers)}${abilityBar('trait', 'Trăsături', traits)}</div>
         <div class="bag-layout inventory-shell">
           <aside class="stone-inspect">
-            ${animePortraitSVG({ ...c, archetype: 'hero' }, 168, 'front')}
+            ${pixelPortraitMarkup({ ...c, archetype: 'hero' }, 168)}
             <strong class="inspect-name">${c.name}</strong>
             <span class="muted">${c.race} · ${c.cls}</span>
             <hr class="stone-divider" style="width:100%">

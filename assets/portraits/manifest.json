@@ -1,0 +1,46 @@
+{
+  "assetPattern": "assets/portraits/{gender}/{race}/{class}/{style}_{accessory}.png",
+  "genders": {
+    "male": {
+      "label": "Male",
+      "fallback": "assets/portraits/placeholders/male.svg"
+    },
+    "female": {
+      "label": "Female",
+      "fallback": "assets/portraits/placeholders/female.svg"
+    }
+  },
+  "races": {
+    "Om": "human",
+    "Elf": "elf",
+    "Draconid": "draconid",
+    "Goblin": "goblin",
+    "Pitic": "dwarf",
+    "Vampir": "vampire",
+    "Celest": "celestial",
+    "Orc": "orc",
+    "Beastkin": "beastkin"
+  },
+  "classes": {
+    "Commoner": "commoner",
+    "Ranger": "ranger",
+    "Arcanist": "arcanist",
+    "Noble": "noble"
+  },
+  "styles": ["classic", "ornate"],
+  "accessories": ["none", "shoulder-companion", "plague-mask"],
+  "fallbacks": {
+    "male": "assets/portraits/placeholders/male.svg",
+    "female": "assets/portraits/placeholders/female.svg"
+  },
+  "available": [],
+  "matrixSize": 72,
+  "naming": {
+    "rule": "{gender}/{race}/{class}/{style}_{accessory}.png",
+    "gender": "male or female",
+    "race": "lowercase kebab-case race slug from this manifest",
+    "class": "lowercase kebab-case class slug from this manifest",
+    "example": "female/elf/ranger/ornate_shoulder-companion.png",
+    "optional": "Add each PNG path to available; unlisted variants display the gender fallback."
+  }
+}
