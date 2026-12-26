@@ -267,6 +267,23 @@
     .inventory-title h2 { font-family: Georgia, serif; text-transform: uppercase; letter-spacing: .11em; font-size: 1.12rem; }
     .inventory-title .title-meta { display: flex; gap: 7px; align-items: center; }
     .bag-layout { display: grid; grid-template-columns: 220px minmax(230px, .72fr) minmax(390px, 1.28fr); gap: 12px; align-items: stretch; position: relative; }
+    .ability-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .ability-bar { min-width: 0; background: linear-gradient(180deg, rgba(19,24,38,.92), rgba(9,13,22,.96)); border: 1px solid rgba(212,175,55,.35); border-radius: 12px; padding: 10px; }
+    .ability-bar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--gold-bright); }
+    .ability-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .ability-slot { min-width: 0; min-height: 82px; padding: 6px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: rgba(0,0,0,.32); border: 2px solid rgba(148,163,184,.42); border-radius: 9px; cursor: pointer; }
+    .ability-slot:hover, .ability-slot.selected { border-color: var(--gold-bright); }
+    .ability-slot.empty { border-style: dashed; color: var(--muted); cursor: default; }
+    .ability-slot .ability-icon { font-size: 1.15rem; }
+    .ability-slot .ability-name { max-width: 100%; overflow-wrap: anywhere; text-align: center; font-size: .62rem; line-height: 1.1; }
+    .ability-slot .rar-tag { font-size: .54rem; padding: 1px 4px; }
+    .ability-slot.rar-Rar { border-color: rgba(59,130,246,.82); box-shadow: 0 0 8px rgba(59,130,246,.13); }
+    .ability-slot.rar-Epic { border-color: rgba(168,85,247,.88); box-shadow: 0 0 9px rgba(168,85,247,.18); }
+    .ability-slot.rar-Legendar { border-color: var(--gold-bright); box-shadow: 0 0 11px rgba(248,222,126,.22); }
+    .ability-inspect { margin-top: 8px; padding: 9px; border: 1px solid var(--line-soft); border-radius: 9px; background: rgba(0,0,0,.25); }
+    .ability-inspect .row-actions { margin-top: 7px; }
+    .rarity-odds { display: flex; gap: 5px; flex-wrap: wrap; }
+    @media (max-width: 680px) { .ability-bars { grid-template-columns: 1fr; } .ability-slot { min-height: 72px; } }
     @media (max-width: 980px) { .bag-layout { grid-template-columns: 210px 1fr; } .bag-loadout { grid-column: 1 / -1; grid-row: 2; } }
     @media (max-width: 680px) { .bag-layout { grid-template-columns: 1fr; } .bag-loadout { grid-column: auto; grid-row: auto; } }
     .stone-inspect { background: linear-gradient(180deg, #27201a, #121723); border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; align-items: center; gap: 7px; box-shadow: inset 0 0 22px rgba(0,0,0,.38); }
@@ -409,8 +426,8 @@
   <script>
     const STORAGE_KEY = 'mythiclife_v11_save';
     const LEGACY_KEYS = ['mythiclife_v10_save', 'mythiclife_v951_save'];
-    const MAX_POWERS = 3;
-    const MAX_TRAITS = 2;
+    const MAX_POWERS = 5;
+    const MAX_TRAITS = 5;
     const MONTHS = ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'];
     const TIMES_OF_DAY = ['Zori', 'Amiază', 'Amurg', 'Noapte'];
 
@@ -515,6 +532,63 @@
       { name: 'Ochi de Forger', hp: 0, mana: 0, atk: 2, def: 4 }, { name: 'Copilul Furtunii', hp: 0, mana: 25, atk: 3, def: 0 },
       { name: 'Memorie de Veteran', hp: 0, mana: 0, atk: 5, def: 4 }
     ];
+
+    const ROULETTE_RARITIES = [
+      { key: 'Comun', label: 'Common', weight: 60, scale: 1 },
+      { key: 'Rar', label: 'Rare', weight: 25, scale: 1.15 },
+      { key: 'Epic', label: 'Epic', weight: 12, scale: 1.3 },
+      { key: 'Legendar', label: 'Legendary', weight: 3, scale: 1.5 }
+    ];
+    const ROULETTE_LIMITS = { trait: MAX_TRAITS, power: MAX_POWERS };
+    const ROULETTE_POOLS = { trait: TRAIT_POOL, power: MAGIC_POWERS };
+
+    function uniqueNames(values, limit) {
+      return [...new Set((Array.isArray(values) ? values : []).filter(value => typeof value === 'string'))].slice(0, limit);
+    }
+    function rouletteRarity(kind, item) {
+      const pool = ROULETTE_POOLS[kind], index = pool.findIndex(entry => entry.name === item?.name);
+      return ROULETTE_RARITIES[Math.min(ROULETTE_RARITIES.length - 1, Math.floor(Math.max(0, index) * ROULETTE_RARITIES.length / pool.length))];
+    }
+    function ownedNames(kind, target = state) {
+      const rootKey = kind === 'trait' ? 'ownedTraits' : 'ownedMagic';
+      const characterKey = kind === 'trait' ? 'traits' : 'powers';
+      return target?.[rootKey] || target?.character?.[characterKey] || target?.[characterKey] || [];
+    }
+    function rouletteCandidates(kind, target = state, replacing = null) {
+      const owned = ownedNames(kind, target);
+      const ownedSet = new Set(owned.filter(name => name !== replacing));
+      return ROULETTE_POOLS[kind].filter(item => !ownedSet.has(item.name));
+    }
+    function rouletteOdds(kind, target = state, replacing = null) {
+      const candidates = rouletteCandidates(kind, target, replacing);
+      const counts = new Map(ROULETTE_RARITIES.map(rarity => [rarity.key, 0]));
+      candidates.forEach(item => counts.set(rouletteRarity(kind, item).key, counts.get(rouletteRarity(kind, item).key) + 1));
+      const totalWeight = ROULETTE_RARITIES.reduce((sum, rarity) => sum + (counts.get(rarity.key) ? rarity.weight : 0), 0);
+      return { candidates, odds: ROULETTE_RARITIES.filter(rarity => counts.get(rarity.key)).map(rarity => ({ ...rarity, odds: rarity.weight / totalWeight * 100 })) };
+    }
+    function pickRouletteItem(kind, candidates) {
+      const groups = ROULETTE_RARITIES.map(rarity => ({ rarity, items: candidates.filter(item => rouletteRarity(kind, item).key === rarity.key) })).filter(group => group.items.length);
+      const totalWeight = groups.reduce((sum, group) => sum + group.rarity.weight, 0);
+      let roll = Math.random() * totalWeight;
+      for (const group of groups) {
+        roll -= group.rarity.weight;
+        if (roll < 0) return group.items[Math.floor(Math.random() * group.items.length)];
+      }
+      return candidates[candidates.length - 1];
+    }
+    function rarityOddsMarkup(kind, target, replacing = null) {
+      const { candidates, odds } = rouletteOdds(kind, target, replacing);
+      if (!candidates.length) return '<span class="tag bad">Pool epuizat</span>';
+      return odds.map(rarity => `<span class="rar-tag ${rarity.key}">${rarity.label} ${rarity.odds.toFixed(1)}%</span>`).join('');
+    }
+    function traitStat(name, stat) {
+      const trait = TRAIT_POOL.find(item => item.name === name);
+      return Math.round((trait?.[stat] || 0) * (trait ? rouletteRarity('trait', trait).scale : 1));
+    }
+    function magicDamage(name, attack) {
+      const power = MAGIC_POWERS.find(item => item.name === name);
+      return Math.round((attack + 28) * (power ? rouletteRarity('power', power).scale : 1));
+    }
 
     const WEAPON_CATALOG = [
       { id: 'w_com_1', name: 'Sabie de Fier', rarity: 'Comun', slot: 'weapon', art: 'sword', atk: 9, cost: 65 },
@@ -774,10 +848,12 @@
     }
 
     function createFreshState(name = 'Gaby', gender = 'Băiat', cls = 'Commoner', race = 'Om', hairStyle = 'Middle Part', hairColorName = 'Negru Corb', powers = ['Scânteie', 'Pas Sprinten'], traits = ['Norocos'], seed = makeSeed(), created = false) {
+      powers = uniqueNames(powers, MAX_POWERS);
+      traits = uniqueNames(traits, MAX_TRAITS);
       const base = CLASSES[cls] || CLASSES.Commoner;
       const rObj = RACES[race] || RACES.Om;
-      const tHp = traits.reduce((s, tn) => s + (TRAIT_POOL.find(x => x.name === tn)?.hp || 0), 0);
-      const tMana = traits.reduce((s, tn) => s + (TRAIT_POOL.find(x => x.name === tn)?.mana || 0), 0);
+      const tHp = traits.reduce((sum, name) => sum + traitStat(name, 'hp'), 0);
+      const tMana = traits.reduce((sum, name) => sum + traitStat(name, 'mana'), 0);
       return {
         seed, soundEnabled: true, characterCreated: created, hudExpanded: false,
         activeTab: 'map', mapSubTab: 'cities', bagFilter: 'all', lifeFilter: 'all',
@@ -785,6 +861,9 @@
         selectedKingdomId: 'k1', selectedCityIdx: 0, selectedItemId: 'i1',
         creatorView: 'front', spinsLeft: 3, mapZoom: 1,
         exploredZones: {}, claimedCityQuests: {}, defeatedBosses: {}, npcModalTab: 'talk', lastLootReveal: null,
+        ownedTraits: traits.slice(), ownedMagic: powers.slice(), equippedMagic: powers.length ? [powers[0]] : [],
+        claimedMilestones: [], pendingSpins: { trait: 0, power: 0 },
+        abilityInspect: null,
         activeGuildContract: null,
         calendar: { year: 1, month: 3, day: 12, todIdx: 0 },
         character: {
@@ -821,9 +900,14 @@
           if (s?.character?.name) {
             const seed = typeof s.seed === 'string' ? s.seed : makeSeed();
             const fresh = createFreshState('Gaby', 'Băiat', 'Commoner', 'Om', 'Middle Part', 'Negru Corb', ['Scânteie', 'Pas Sprinten'], ['Norocos'], seed, false);
-            return {
+            const loaded = {
               ...fresh, ...s,
               character: { ...fresh.character, ...s.character },
+              ownedTraits: uniqueNames(s.ownedTraits ?? s.character.traits, MAX_TRAITS).filter(name => TRAIT_POOL.some(item => item.name === name)),
+              ownedMagic: uniqueNames(s.ownedMagic ?? s.character.powers, MAX_POWERS).filter(name => MAGIC_POWERS.some(item => item.name === name)),
+              claimedMilestones: Array.isArray(s.claimedMilestones) ? [...new Set(s.claimedMilestones.filter(level => Number.isInteger(level) && level >= 5 && level % 5 === 0))] : [],
+              pendingSpins: { trait: Math.max(0, Number(s.pendingSpins?.trait) || 0), power: Math.max(0, Number(s.pendingSpins?.power) || 0) },
+              equippedMagic: uniqueNames(s.equippedMagic, 1),
               exploredZones: s.exploredZones && typeof s.exploredZones === 'object' ? s.exploredZones : {},
               claimedCityQuests: s.claimedCityQuests && typeof s.claimedCityQuests === 'object' ? s.claimedCityQuests : {},
               defeatedBosses: s.defeatedBosses && typeof s.defeatedBosses === 'object' ? s.defeatedBosses : {},
@@ -832,6 +916,11 @@
               guild: { ...fresh.guild, ...(s.guild || {}) },
               log: Array.isArray(s.log) ? s.log.map(x => typeof x === 'string' ? { cat: 'world', text: x } : x) : fresh.log
             };
+            loaded.character.traits = loaded.ownedTraits.slice();
+            loaded.character.powers = loaded.ownedMagic.slice();
+            loaded.equippedMagic = loaded.equippedMagic.filter(name => loaded.ownedMagic.includes(name));
+            if (!loaded.equippedMagic.length && loaded.ownedMagic.length) loaded.equippedMagic = [loaded.ownedMagic[0]];
+            return loaded;
           }
         } catch {}
       }
@@ -879,6 +968,51 @@
 
     function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2400); }
     function saveState(quiet = false) { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); if (!quiet) { SFX.confirm(); toast('Salvat.'); } }
+
+    function setOwnedNames(kind, names, target = state) {
+      const rootKey = kind === 'trait' ? 'ownedTraits' : 'ownedMagic';
+      const characterKey = kind === 'trait' ? 'traits' : 'powers';
+      const unique = uniqueNames(names, ROULETTE_LIMITS[kind]);
+      if (kind === 'trait' && (target === state || target === state.character)) {
+        const character = target.character || target;
+        const previous = ownedNames(kind, target);
+        for (const stat of ['hp', 'mana']) {
+          const delta = unique.reduce((sum, name) => sum + traitStat(name, stat), 0)
+            - previous.reduce((sum, name) => sum + traitStat(name, stat), 0);
+          const maxKey = stat === 'hp' ? 'maxHp' : 'maxMana';
+          character[maxKey] = Math.max(1, character[maxKey] + delta);
+          character[stat] = Math.min(character[maxKey], Math.max(1, character[stat] + delta));
+        }
+      }
+      if (target.character) {
+        target[rootKey] = unique.slice();
+        target.character[characterKey] = unique.slice();
+      } else if (target === state.character) {
+        target[characterKey] = unique.slice();
+        state[rootKey] = unique.slice();
+      } else {
+        target[characterKey] = unique.slice();
+      }
+      return unique;
+    }
+    function processMilestones() {
+      const level = Math.floor(state.character.xp / 180) + 1;
+      let awarded = false;
+      for (let milestone = 5; milestone <= level; milestone += 5) {
+        if (state.claimedMilestones.includes(milestone)) continue;
+        state.claimedMilestones.push(milestone);
+        state.pendingSpins.trait += 1;
+        state.pendingSpins.power += 1;
+        pushLog(`Prag ${milestone} atins: ai primit o rotire pentru Trăsături și una pentru Magie.`, 'life');
+        awarded = true;
+      }
+      return awarded;
+    }
+    function addExperience(amount) {
+      state.character.xp += Math.max(0, Number(amount) || 0);
+      processMilestones();
+    }
+    if (processMilestones()) saveState(true);
 
     function clearExpTimers() { if (!expState) return; clearTimeout(expState.spinTimer); }
     function closeModal() {
@@ -1035,8 +1169,8 @@
       const rMod = RACES[c.race]?.atkMod || 0;
       const allies = getGuildAllies();
       const allyAtk = allies.length * 8;
-      const tAtk = (c.traits || []).reduce((s, tn) => s + (TRAIT_POOL.find(x => x.name === tn)?.atk || 0), 0);
-      const tDef = (c.traits || []).reduce((s, tn) => s + (TRAIT_POOL.find(x => x.name === tn)?.def || 0), 0);
+      const tAtk = (c.traits || []).reduce((sum, name) => sum + traitStat(name, 'atk'), 0);
+      const tDef = (c.traits || []).reduce((sum, name) => sum + traitStat(name, 'def'), 0);
       const level = Math.floor(c.xp / 180) + 1;
       return {
         level,
@@ -1047,27 +1181,36 @@
     }
 
     /* CREATOR */
-    function spinRoulette(kind, onDone) {
-      const pool = kind === 'trait' ? TRAIT_POOL : MAGIC_POWERS;
+    function spinRoulette(kind, onDone, target = state, replacing = null, renderAfter = renderCreatorScreen) {
+      const { candidates } = rouletteOdds(kind, target, replacing);
       const spinKey = kind === 'trait' ? 'traitSpinning' : 'powerSpinning';
       const prevKey = kind === 'trait' ? 'traitPreview' : 'powerPreview';
+      if (!candidates.length || rouletteState[spinKey]) {
+        if (!candidates.length) toast('Nu mai există opțiuni nealese în acest pool.');
+        return false;
+      }
       clearTimeout(rouletteTimers[kind]);
       rouletteState[spinKey] = true;
       SFX.spell();
       let ticks = 0;
       const step = () => {
-        rouletteState[prevKey] = pool[Math.floor(Math.random() * pool.length)].name;
-        renderCreatorScreen();
+        rouletteState[prevKey] = candidates[Math.floor(Math.random() * candidates.length)].name;
+        renderAfter();
         if (++ticks < 12) rouletteTimers[kind] = setTimeout(step, 55 + ticks * 16);
         else {
           rouletteState[spinKey] = false;
-          const pick = pool[Math.floor(Math.random() * pool.length)].name;
+          const pick = pickRouletteItem(kind, candidates).name;
           rouletteState[prevKey] = pick;
           if (onDone) onDone(pick);
-          SFX.confirm(); renderCreatorScreen();
+          SFX.confirm(); renderAfter();
         }
       };
       step();
+      return true;
+    }
+
+    function powerIconFor(name) {
+      return /Fulger|Scânteie/i.test(name) ? '⚡' : /Foc|Jar|Soarelui/i.test(name) ? '🔥' : /Ger|Zăpezi/i.test(name) ? '❄️' : /Vânt|Furtună/i.test(name) ? '🌪️' : /Lumin|Zorilor/i.test(name) ? '✨' : '🔮';
     }
 
     function renderCreatorScreen() {
@@ -1094,20 +1237,18 @@
         'Long Layers': 'Lung în trepte', 'Ribbon Ponytail': 'Coadă cu panglică', 'Braided Tails': 'Codițe împletite'
       };
       const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-      const rarityFor = index => index < 6 ? 'Comun' : index < 11 ? 'Rar' : index < 15 ? 'Epic' : 'Legendar';
-      const rarityBadge = rarity => `<span class="rar-tag ${rarity}">${rarity === 'Comun' ? 'Comun' : rarity === 'Rar' ? 'Rar' : rarity === 'Epic' ? 'Epic' : 'Legendar'}</span>`;
+      const rarityBadge = rarity => `<span class="rar-tag ${rarity.key}">${rarity.label}</span>`;
       const appearanceSelect = (key, label, options, value, display = option => option) => `<div class="field"><label>${label}</label><select data-appearance="${key}">${options.map(option => `<option value="${safe(option)}" ${value === option ? 'selected' : ''}>${safe(display(option))}</option>`).join('')}</select></div>`;
       const colorSwatches = (key, label, palette, value) => `<div class="field color-group"><label>${label}</label><div class="swatch-row">${Object.entries(palette).map(([name, hex]) => `<button type="button" class="color-swatch ${value === name ? 'active' : ''}" title="${safe(name)}" aria-label="${safe(label)}: ${safe(name)}" aria-pressed="${value === name}" style="background:${hex}" data-color-key="${key}" data-color="${safe(name)}"></button>`).join('')}</div></div>`;
       const selectedTrait = c.traits[c.traits.length - 1];
       const trait = TRAIT_POOL.find(item => item.name === selectedTrait);
-      const traitIndex = TRAIT_POOL.findIndex(item => item.name === selectedTrait);
-      const traitRarity = rarityFor(Math.max(0, traitIndex));
+      const traitRarity = trait ? rouletteRarity('trait', trait) : null;
       const traitDescription = trait ? [trait.hp && `+${trait.hp} viață`, trait.mana && `+${trait.mana} mană`, trait.atk && `+${trait.atk} atac`, trait.def && `+${trait.def} apărare`].filter(Boolean).join(' · ') : 'Un avantaj unic pentru aventură.';
       const selectedPower = c.powers[c.powers.length - 1];
       const power = MAGIC_POWERS.find(item => item.name === selectedPower);
-      const powerIndex = MAGIC_POWERS.findIndex(item => item.name === selectedPower);
-      const powerRarity = rarityFor(powerIndex < 0 ? 0 : Math.floor(powerIndex * 16 / MAGIC_POWERS.length));
-      const powerIcon = power ? (/Fulger|Scânteie/i.test(power.name) ? '⚡' : /Foc|Jar|Soarelui/i.test(power.name) ? '🔥' : /Ger|Zăpezi/i.test(power.name) ? '❄️' : /Vânt|Furtună/i.test(power.name) ? '🌪️' : /Lumin|Zorilor/i.test(power.name) ? '✨' : '🔮') : '🔮';
+      const powerRarity = power ? rouletteRarity('power', power) : null;
+      const powerIcon = power ? powerIconFor(power.name) : '🔮';
+      const traitAtCap = c.traits.length >= MAX_TRAITS, powerAtCap = c.powers.length >= MAX_POWERS;
       const regions = [
         { kingdomId: 'k1', cityIdx: 0, name: 'Satul Zunit', icon: '🏘️', lore: 'Așezare de hotar, sub paza fortăreței.', danger: 'Pericol scăzut', bonus: '+50 aur', kind: 'gold', amount: 50 },
         { kingdomId: 'k2', cityIdx: 0, name: 'Codrul Sylvaris', icon: '🌲', lore: 'Cătun ascuns printre arbori străvechi.', danger: 'Pericol moderat', bonus: '+10 mană', kind: 'mana', amount: 10 },
@@ -1131,14 +1272,16 @@
           <div class="field"><label>Clasă</label><div class="choice-grid">${Object.entries(CLASSES).map(([className]) => `<button type="button" class="choice-card ${c.cls === className ? 'active' : ''}" data-class="${className}"><strong>${classLabels[className]}</strong><small>${classDescriptions[className]}</small></button>`).join('')}</div></div></section>`;
       } else if (creatorStep === 2) {
         stageContent = `<section class="creator-stage"><h2 class="stage-title">Ce te face de neuitat?</h2><p class="stage-subtitle">Aruncă zarurile și descoperă-ți trăsătura de început.</p>
-          <div class="reel-box"><div class="row-top"><strong>🎰 Trăsătură</strong><button class="btn crimson" id="btnSpinTrait" ${rouletteState.traitSpinning ? 'disabled' : ''}>${rouletteState.traitSpinning ? 'Se rostogolește…' : 'Învârte'}</button></div>
+          <div class="reel-box"><div class="row-top"><strong>🎰 Trăsătură · ${c.traits.length} / ${MAX_TRAITS}</strong><button class="btn crimson" id="btnSpinTrait" ${rouletteState.traitSpinning || traitAtCap ? 'disabled' : ''}>${rouletteState.traitSpinning ? 'Se rostogolește…' : traitAtCap ? 'Max 5 Reached' : 'Învârte'}</button></div>
             <div class="reel-window ${rouletteState.traitSpinning ? 'spinning' : ''}">${safe(rouletteState.traitPreview || selectedTrait || 'Aruncă zarurile pentru a afla')}</div>
-            ${trait ? `<div class="rarity-copy">${rarityBadge(traitRarity)}<span class="muted">${safe(traitDescription)}</span></div>` : '<div class="muted">Trăsătura ta va aduce un bonus unic în aventură.</div>'}</div></section>`;
+            ${trait ? `<div class="rarity-copy">${rarityBadge(traitRarity)}<span class="muted">${safe(traitDescription)}</span></div>` : '<div class="muted">Trăsătura ta va aduce un bonus unic în aventură.</div>'}
+            <div class="rarity-odds">${rarityOddsMarkup('trait', c)}</div>${traitAtCap ? '<span class="tag warn">Max 5 Reached · nu se suprascriu trăsături.</span>' : ''}</div></section>`;
       } else if (creatorStep === 3) {
         stageContent = `<section class="creator-stage"><h2 class="stage-title">Trezește-ți magia</h2><p class="stage-subtitle">Alege o putere prin tragere la sorți.</p>
-          <div class="reel-box"><div class="row-top"><strong>✨ Putere magică</strong><button class="btn crimson" id="btnSpinPower" ${rouletteState.powerSpinning ? 'disabled' : ''}>${rouletteState.powerSpinning ? 'Se rostogolește…' : 'Învârte'}</button></div>
+          <div class="reel-box"><div class="row-top"><strong>✨ Putere magică · ${c.powers.length} / ${MAX_POWERS}</strong><button class="btn crimson" id="btnSpinPower" ${rouletteState.powerSpinning || powerAtCap ? 'disabled' : ''}>${rouletteState.powerSpinning ? 'Se rostogolește…' : powerAtCap ? 'Max 5 Reached' : 'Învârte'}</button></div>
             <div class="reel-window ${rouletteState.powerSpinning ? 'spinning' : ''}"><span class="power-icon">${powerIcon}</span><span>${safe(rouletteState.powerPreview || selectedPower || 'Aruncă zarurile pentru a afla')}</span></div>
-            ${power ? `<div class="rarity-copy">${rarityBadge(powerRarity)}<span class="muted">${safe(power.desc.replace('DMG', 'daune'))}</span></div>` : '<div class="muted">Puterea ta va dezvălui un talent magic aparte.</div>'}</div></section>`;
+            ${power ? `<div class="rarity-copy">${rarityBadge(powerRarity)}<span class="muted">${safe(power.desc.replace('DMG', 'daune'))} · x${powerRarity.scale.toFixed(2)}</span></div>` : '<div class="muted">Puterea ta va dezvălui un talent magic aparte.</div>'}
+            <div class="rarity-odds">${rarityOddsMarkup('power', c)}</div>${powerAtCap ? '<span class="tag warn">Max 5 Reached · nu se suprascriu puteri.</span>' : ''}</div></section>`;
       } else {
         stageContent = `<section class="creator-stage"><h2 class="stage-title">Unde începe aventura?</h2><p class="stage-subtitle">Alege regiunea de început și primește-i binecuvântarea.</p>
           <div class="spawn-grid">${regions.map(region => `<button type="button" class="choice-card ${startRegion.kingdomId === region.kingdomId ? 'active' : ''}" data-region="${region.kingdomId}"><strong>${region.icon} ${region.name}</strong><small>${region.lore}</small><small>${region.danger} · bonus: ${region.bonus}</small></button>`).join('')}</div></section>`;
@@ -1184,8 +1327,12 @@
         c.scarStyle = choose(SCAR_STYLES);
         renderCreatorScreen();
       });
-      document.getElementById('btnSpinTrait')?.addEventListener('click', () => spinRoulette('trait', value => { if (!c.traits.includes(value)) { if (c.traits.length >= MAX_TRAITS) c.traits.shift(); c.traits.push(value); } }));
-      document.getElementById('btnSpinPower')?.addEventListener('click', () => spinRoulette('power', value => { if (!c.powers.includes(value)) { if (c.powers.length >= MAX_POWERS) c.powers.shift(); c.powers.push(value); } }));
+      document.getElementById('btnSpinTrait')?.addEventListener('click', () => spinRoulette('trait', value => {
+        if (c.traits.length < MAX_TRAITS && !c.traits.includes(value)) setOwnedNames('trait', [...c.traits, value], c);
+      }, c));
+      document.getElementById('btnSpinPower')?.addEventListener('click', () => spinRoulette('power', value => {
+        if (c.powers.length < MAX_POWERS && !c.powers.includes(value)) setOwnedNames('power', [...c.powers, value], c);
+      }, c));
       document.getElementById('btnBack')?.addEventListener('click', () => { creatorStep = Math.max(0, creatorStep - 1); renderCreatorScreen(); });
       document.getElementById('btnNext')?.addEventListener('click', () => {
         const error = document.getElementById('creatorError');
@@ -1473,7 +1620,7 @@
             : Object.values(state.defeatedBosses).some(Boolean);
         if (!complete || state.claimedCityQuests[questKey]) return;
         state.claimedCityQuests[questKey] = true;
-        state.character.gold += quest.gold; state.character.fame += quest.fame; state.character.xp += quest.xp;
+        state.character.gold += quest.gold; state.character.fame += quest.fame; addExperience(quest.xp);
         advanceTime(1, 1, `Quest local: ${quest.title}`, 'guild'); saveState(true); SFX.victory(); renderGame();
       });
       sec.querySelectorAll('[data-travel]').forEach(b => b.onclick = () => { const z = k.zones.find(x => x.id === b.dataset.travel), bs = k.bosses.find(x => x.id === z?.bossId); if (!z || !bs || RANK_ORDER[rankInfo.rank] < RANK_ORDER[bossMinRank(bs)]) return; state.exploredZones[z.id] = true; advanceTime(2, 1, `Explorare ${z.name}`, 'world'); saveState(true); renderGame(); });
@@ -1571,7 +1718,7 @@
       document.getElementById('btnUpgradeGuild').onclick = () => { const cost = state.guild.level * 260; if (c.gold < cost) return; c.gold -= cost; state.guild.level += 1; pushLog(`Guild-ul a urcat la Lv.${state.guild.level}.`, 'guild'); saveState(true); renderGame(); };
       document.getElementById('btnClaimContract')?.addEventListener('click', () => {
         if (!active || nowDay < active.endsAtDay) return;
-        c.gold += active.rewardGold; c.fame += active.rewardFame; c.xp += 65;
+        c.gold += active.rewardGold; c.fame += active.rewardFame; addExperience(65);
         state.completedContracts.push(active.id);
         pushLog(`Contract finalizat: ${active.title} (+${active.rewardGold}g, +${active.rewardFame} Faimă).`, 'guild');
         state.activeGuildContract = null; saveState(true); SFX.victory(); renderGame();
@@ -1584,8 +1731,32 @@
       });
     }
 
+    function redeemPendingSpin(kind, replacing = null) {
+      const owned = ownedNames(kind).slice();
+      if (state.pendingSpins[kind] <= 0 || (replacing && !owned.includes(replacing))) return;
+      const candidates = rouletteCandidates(kind, state, replacing);
+      if (!replacing && (owned.length >= ROULETTE_LIMITS[kind] || !candidates.length)) {
+        state.pendingSpins[kind] -= 1;
+        state.character.gold += 100;
+        pushLog(`Rotirea de ${kind === 'trait' ? 'Trăsături' : 'Magie'} a fost convertită: +100 Aur (fără înlocuire).`, 'life');
+        toast('Max 5 Reached · +100 Aur.');
+        saveState(true); renderGame();
+        return;
+      }
+      spinRoulette(kind, pick => {
+        const next = owned.filter(name => name !== replacing);
+        if (next.length < ROULETTE_LIMITS[kind] && !next.includes(pick)) next.push(pick);
+        setOwnedNames(kind, next);
+        state.pendingSpins[kind] -= 1;
+        if (kind === 'power' && replacing && state.equippedMagic.includes(replacing)) state.equippedMagic = [pick];
+        state.abilityInspect = { kind, name: pick };
+        saveState(true);
+      }, state, replacing, renderGame);
+    }
+
     function renderBag(root) {
       const c = state.character, b = getBonuses();
+      const traits = ownedNames('trait'), powers = ownedNames('power');
       const list = state.inventory.filter(i => state.bagFilter === 'all' || i.slot === state.bagFilter);
       const sel = list.find(i => i.id === state.selectedItemId) || list[0] || null;
       const weapon = state.inventory.find(i => i.slot === 'weapon' && i.equipped);
@@ -1599,12 +1770,39 @@
       ];
       const capacity = Math.min(24, Math.max(12, state.inventory.length * 4));
       const used = state.inventory.length;
+      const ability = state.abilityInspect && ownedNames(state.abilityInspect.kind).includes(state.abilityInspect.name)
+        ? state.abilityInspect : null;
+      const abilityItem = ability && (ability.kind === 'trait'
+        ? TRAIT_POOL.find(item => item.name === ability.name)
+        : MAGIC_POWERS.find(item => item.name === ability.name));
+      const abilityRarity = abilityItem ? rouletteRarity(ability.kind, abilityItem) : null;
+      const abilityEffect = ability?.kind === 'trait'
+        ? [traitStat(ability.name, 'hp') && `+${traitStat(ability.name, 'hp')} viață`, traitStat(ability.name, 'mana') && `+${traitStat(ability.name, 'mana')} mană`, traitStat(ability.name, 'atk') && `+${traitStat(ability.name, 'atk')} atac`, traitStat(ability.name, 'def') && `${traitStat(ability.name, 'def') > 0 ? '+' : ''}${traitStat(ability.name, 'def')} apărare`].filter(Boolean).join(' · ')
+        : abilityItem?.desc.replace('DMG', 'daune');
+      const abilityBar = (kind, label, names) => {
+        const isPower = kind === 'power', limit = ROULETTE_LIMITS[kind], pending = state.pendingSpins[kind];
+        const spinning = rouletteState[isPower ? 'powerSpinning' : 'traitSpinning'];
+        const full = names.length >= limit;
+        return `<section class="ability-bar"><div class="ability-bar-head"><strong>${label}: ${names.length} / ${limit}</strong><span class="muted">${pending ? `${pending} rotire${pending === 1 ? '' : 'i'} disponibilă` : ''}</span></div>
+          <div class="ability-slots">${Array.from({ length: limit }, (_, index) => {
+            const name = names[index], item = name && (isPower ? MAGIC_POWERS.find(power => power.name === name) : TRAIT_POOL.find(trait => trait.name === name));
+            const rarity = item ? rouletteRarity(kind, item) : null;
+            const selected = ability?.kind === kind && ability.name === name;
+            return name ? `<button type="button" class="ability-slot rar-${rarity.key} ${selected ? 'selected' : ''}" data-ability-slot="${kind}:${index}" aria-label="${label}: ${name}, ${rarity.label}"><span class="ability-icon">${isPower ? powerIconFor(name) : '✦'}</span><span class="ability-name">${name}</span><span class="rar-tag ${rarity.key}">${rarity.label}</span></button>`
+              : '<button type="button" class="ability-slot empty" disabled><span class="ability-name">Gol</span></button>';
+          }).join('')}</div>
+          <div class="row-top" style="margin-top:7px"><span class="muted">${full ? 'Max 5 Reached' : 'Șanse pentru următoarea rotire'}</span><button type="button" class="btn ${full ? '' : 'crimson'}" data-pending-spin="${kind}" ${pending <= 0 || spinning ? 'disabled' : ''}>${spinning ? 'Se rostogolește…' : full ? 'Revendică +100 Aur (fără swap)' : `Învârte · ${pending}`}</button></div>
+          ${!full ? `<div class="rarity-odds">${rarityOddsMarkup(kind, state)}</div>` : '<div class="muted">Pool-ul este la limită. Selectează o abilitate și folosește „Înlocuiește” sau revendică recompensa de Aur.</div>'}
+          ${ability?.kind === kind && abilityItem ? `<div class="ability-inspect"><div class="row-top"><strong>${ability.name}</strong><span class="rar-tag ${abilityRarity.key}">${abilityRarity.label}</span></div><div class="muted">${abilityEffect || 'Efect unic'} · scalare x${abilityRarity.scale.toFixed(2)}</div>${full ? `<div class="muted" style="margin:6px 0">Șanse la înlocuire:</div><div class="rarity-odds">${rarityOddsMarkup(kind, state, ability.name)}</div>` : ''}<div class="row-actions">${isPower ? `<button type="button" class="btn" data-ability-equip="${ability.name}">${state.equippedMagic.includes(ability.name) ? 'Unequip' : 'Equip'}</button>` : '<span class="tag ok">Efect pasiv activ</span>'}<button type="button" class="btn danger" data-ability-forget="${kind}:${ability.name}">Uită</button>${full && pending > 0 ? `<button type="button" class="btn crimson" data-ability-replace="${kind}:${ability.name}" ${spinning ? 'disabled' : ''}>Înlocuiește</button>` : ''}<button type="button" class="btn" data-ability-close>Închide</button></div></div>` : ''}
+        </section>`;
+      };
       const sec = document.createElement('section'); sec.className = 'card frame';
       sec.innerHTML = `
         <div class="inventory-title">
           <div><h2>Inventar</h2><span class="muted">Echipament & pradă</span></div>
           <div class="title-meta"><span class="stone-res"><i class="stone-gem" style="background:#f8de7e"></i>${c.gold} Aur</span><span class="rar-tag Comun">ATK ${b.atk}</span><span class="rar-tag Rar">DEF ${b.def}</span></div>
         </div>
+        <div class="ability-bars">${abilityBar('power', 'Puteri', powers)}${abilityBar('trait', 'Trăsături', traits)}</div>
         <div class="bag-layout inventory-shell">
           <aside class="stone-inspect">
             ${animePortraitSVG({ ...c, archetype: 'hero' }, 168, 'front')}
@@ -1628,6 +1826,32 @@
       root.appendChild(sec);
       sec.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { state.bagFilter = x.dataset.f; renderGame(); });
       sec.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { state.selectedItemId = x.dataset.id; renderGame(); });
+      sec.querySelectorAll('[data-ability-slot]').forEach(button => button.onclick = () => {
+        const [kind, index] = button.dataset.abilitySlot.split(':');
+        const name = ownedNames(kind)[Number(index)];
+        if (name) { state.abilityInspect = { kind, name }; renderGame(); }
+      });
+      sec.querySelectorAll('[data-pending-spin]').forEach(button => button.onclick = () => redeemPendingSpin(button.dataset.pendingSpin));
+      sec.querySelectorAll('[data-ability-equip]').forEach(button => button.onclick = () => {
+        const name = button.dataset.abilityEquip;
+        state.equippedMagic = state.equippedMagic.includes(name) ? [] : [name];
+        saveState(true); renderGame();
+      });
+      sec.querySelectorAll('[data-ability-forget]').forEach(button => button.onclick = () => {
+        const [kind, name] = button.dataset.abilityForget.split(':');
+        setOwnedNames(kind, ownedNames(kind).filter(value => value !== name));
+        if (kind === 'power') {
+          state.equippedMagic = state.equippedMagic.filter(value => value !== name);
+          if (!state.equippedMagic.length && state.ownedMagic.length) state.equippedMagic = [state.ownedMagic[0]];
+        }
+        state.abilityInspect = null;
+        saveState(true); renderGame();
+      });
+      sec.querySelectorAll('[data-ability-replace]').forEach(button => button.onclick = () => {
+        const [kind, name] = button.dataset.abilityReplace.split(':');
+        redeemPendingSpin(kind, name);
+      });
+      sec.querySelector('[data-ability-close]')?.addEventListener('click', () => { state.abilityInspect = null; renderGame(); });
       sec.querySelectorAll('[data-equip-slot]').forEach(x => x.onclick = () => {
         const slot = x.dataset.equipSlot;
         if (slot === 'charm') return;
@@ -1654,7 +1878,7 @@
         <div class="sub-tabs">${[['all','Toate'],['combat','Lupte'],['guild','Breaslă'],['rel','Relații'],['world','Lume']].map(([k,l]) => `<button class="btn ${state.lifeFilter === k ? 'primary' : ''}" data-lf="${k}">${l}</button>`).join('')}</div>
         <div class="log">${filtered.map(l => `<div class="log-item">${l.text}</div>`).join('')}</div>`;
       root.appendChild(sec);
-      document.getElementById('btnTrain').onclick = () => { c.gold -= 90; c.xp += 15; c.maxHp += 2; c.hp = Math.min(c.maxHp, c.hp + 2); advanceTime(1, 0, 'Antrenament dur', 'life'); saveState(true); renderGame(); };
+      document.getElementById('btnTrain').onclick = () => { c.gold -= 90; addExperience(15); c.maxHp += 2; c.hp = Math.min(c.maxHp, c.hp + 2); advanceTime(1, 0, 'Antrenament dur', 'life'); saveState(true); renderGame(); };
       document.getElementById('btnMeditate').onclick = () => { c.mana = c.maxMana; c.hp = Math.min(c.maxHp, c.hp + 25); advanceTime(0, 2, 'Meditație', 'life'); saveState(true); renderGame(); };
       document.getElementById('btnInvest').onclick = () => { c.gold -= 300; c.investments += 1; pushLog('Ai deschis o afacere locală (+45g/lună).', 'life'); saveState(true); renderGame(); };
       document.getElementById('btnPilgrim').onclick = () => { c.gold -= 120; c.fame += 2; advanceTime(2, 0, 'Pelerinaj', 'life'); saveState(true); renderGame(); };
@@ -1866,6 +2090,8 @@
     function renderExpedition() {
       if (!expState) return;
       const c = state.character, b = getBonuses(), enemy = expState.enemies[expState.waveIdx], potion = state.inventory.find(i => i.slot === 'consumable');
+      const equippedPower = state.equippedMagic.find(name => c.powers.includes(name));
+      const spellDamage = equippedPower ? magicDamage(equippedPower, b.atk) : 0;
       const fury = enemy.hp <= enemy.maxHp * 0.5;
       const modal = document.getElementById('modalBox');
       modal.classList.add('combat-modal');
@@ -1905,7 +2131,7 @@
         <div class="battle-actions">
           <button class="battle-action ${expState.d20Spinning ? 'd20-spinning' : ''}" id="btnD20" ${expState.d20Rolled || expState.victory ? 'disabled' : ''}><span class="battle-cost">ONCE</span><span class="battle-action-icon">🎲</span><strong>Destin</strong><small>d20 · ${expState.d20Value}</small></button>
           <button class="battle-action" id="btnAtk" ${expState.victory ? 'disabled' : ''}><span class="battle-cost">0 MP</span><span class="battle-action-icon">⚔️</span><strong>Atac</strong><small>Lovitură ${b.atk}</small></button>
-          <button class="battle-action" id="btnSpell" ${c.mana < 15 || expState.victory ? 'disabled' : ''}><span class="battle-cost">15 MP</span><span class="battle-action-icon">✨</span><strong>${c.powers[0] || 'Magie'}</strong><small>${b.atk + 28} daune</small></button>
+          <button class="battle-action" id="btnSpell" ${c.mana < 15 || expState.victory || !equippedPower ? 'disabled' : ''}><span class="battle-cost">15 MP</span><span class="battle-action-icon">✨</span><strong>${equippedPower || 'Magie neechipată'}</strong><small>${spellDamage} daune</small></button>
           <button class="battle-action" id="btnGuard" ${expState.victory ? 'disabled' : ''}><span class="battle-cost">0 MP</span><span class="battle-action-icon">🛡️</span><strong>Apără</strong><small>Reducere daune</small></button>
           <button class="battle-action" id="btnPotion" ${!potion || expState.victory ? 'disabled' : ''}><span class="battle-cost">${potion ? '1×' : '0×'}</span><span class="battle-action-icon">🧪</span><strong>Poțiune</strong><small>+${potion?.heal || 55} HP</small></button>
         </div>
@@ -1964,7 +2190,7 @@
           state.inventory.push({ id: 'loot_' + Date.now(), name: drop.name, slot: 'weapon', art: drop.art, rarity: drop.rarity, dur: 100, atk: drop.atk, equipped: false });
           state.lastLootReveal = { bossName: expState.bossDef.name, gold: reward, fame: fameGain, item: drop };
           state.defeatedBosses[expState.bossDef.id] = true;
-          c.gold += reward; c.fame += fameGain; c.xp += 110;
+          c.gold += reward; c.fame += fameGain; addExperience(110);
           advanceTime(t.days, 0, `Victorie vs ${expState.bossDef.name}`, 'combat');
           saveState(true); SFX.victory();
           expState.victory = true; expState.log.unshift(`Victorie! +${reward} aur · +${fameGain} faimă.`);
@@ -1994,7 +2220,7 @@
       };
 
       document.getElementById('btnAtk').onclick = () => finishTurn(b.atk, 'atk');
-      document.getElementById('btnSpell').onclick = () => finishTurn(b.atk + 28, 'spell');
+      document.getElementById('btnSpell').onclick = () => { if (equippedPower) finishTurn(spellDamage, 'spell'); };
       document.getElementById('btnGuard').onclick = () => finishTurn(0, 'guard');
       document.getElementById('btnPotion')?.addEventListener('click', () => {
         if (!potion || expState.victory) return;
