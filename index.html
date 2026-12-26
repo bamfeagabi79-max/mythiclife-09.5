@@ -167,10 +167,12 @@
 
     /* ATLAS */
     .atlas-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .atlas-wrap { position: relative; width: 100%; max-width: 540px; aspect-ratio: 1 / 1; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; background: #061526; box-shadow: inset 0 0 0 1px rgba(248, 222, 126, 0.16), 0 14px 32px rgba(0, 0, 0, 0.55); }
+    .atlas-wrap { position: relative; width: 100%; max-width: 760px; aspect-ratio: 1.08 / 1; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; background: #153c49; box-shadow: inset 0 0 0 1px rgba(248, 222, 126, 0.16), 0 14px 32px rgba(0, 0, 0, 0.55); }
     .atlas-canvas { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: manipulation; }
     .atlas-controls { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; }
     .atlas-controls .btn { padding: 4px 8px; font-size: 0.72rem; }
+    .atlas-legend { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; max-width: 760px; padding: 8px 12px; color: #e5d7b7; background: rgba(22, 32, 31, 0.84); border: 1px solid rgba(212, 175, 55, 0.26); border-radius: 12px; font-size: 0.72rem; }
+    .atlas-legend span { white-space: nowrap; }
     .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
     .log { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
     .log-item { font-size: 0.81rem; padding: 7px 10px; border-left: 3px solid var(--gold); background: var(--panel-2); border-radius: 0 10px 10px 0; }
@@ -282,6 +284,64 @@
     .loot-banner { background: linear-gradient(135deg, rgba(44, 30, 16, 0.96), rgba(18, 24, 38, 0.98)); border: 2px solid var(--gold-bright); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
     .toast { position: fixed; bottom: 108px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--gold-bright); color: var(--ink); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 95; }
     .toast.show { opacity: 1; }
+    .modal.combat-modal { width: 100%; max-width: 1040px; padding: 12px; color: #332b20; background: linear-gradient(180deg, #e7ddc3, #cdbd99); border: 4px solid #554531; border-radius: 5px; box-shadow: 0 20px 60px #000b, inset 0 0 0 2px #f6edd8; }
+    .modal.combat-modal::before, .modal.combat-modal::after { border-color: #90754c; opacity: 1; }
+    .battle-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; color: #61533b; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+    .battle-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .battle-title h2 { margin: 0; color: #3f3323; font: 900 1.05rem Georgia, serif; letter-spacing: 0; text-transform: none; }
+    .battle-hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; }
+    .battle-unit { min-width: 0; padding: 8px 10px; background: linear-gradient(180deg, #f3ead4, #ddd0b2); border: 3px solid #907b59; box-shadow: inset 0 0 0 2px #f8efd9, 2px 3px 0 #86714f; }
+    .battle-unit.enemy-unit { text-align: right; }
+    .battle-unit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .enemy-unit .battle-unit-head { flex-direction: row-reverse; }
+    .battle-unit-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #382f24; font: 800 0.93rem Georgia, serif; }
+    .battle-unit-sub { color: #72654e; font-size: 0.68rem; white-space: nowrap; }
+    .battle-vs { align-self: center; color: #9a2e31; font: 900 1.05rem Georgia, serif; text-shadow: 1px 1px #fff0d1; }
+    .battle-bars { display: grid; gap: 4px; }
+    .battle-meter { position: relative; height: 13px; overflow: hidden; background: #443a32; border: 2px solid #8b795c; box-shadow: inset 0 0 0 1px #c8b899; }
+    .battle-meter i { display: block; height: 100%; transition: width 0.25s ease; background: linear-gradient(180deg, #73c97c, #33834b); }
+    .battle-meter.enemy-meter i { background: linear-gradient(180deg, #ef7b64, #a72e32); }
+    .battle-meter.mana-meter { height: 8px; }
+    .battle-meter.mana-meter i { background: linear-gradient(180deg, #73cbdf, #3482ad); }
+    .battle-meter-label { display: flex; justify-content: space-between; gap: 6px; margin-top: 2px; color: #5d503d; font-size: 0.66rem; font-weight: 750; }
+    .battle-team { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 8px 0 5px; }
+    .battle-ally { padding: 3px 7px; background: #d8c9a7; border: 1px solid #ad9870; color: #52452f; font-size: 0.68rem; }
+    .battle-progress { height: 5px; margin: 5px 0 7px; background: #8a795d; border: 1px solid #a69169; }
+    .battle-progress i { display: block; height: 100%; background: linear-gradient(90deg, #4e8b61, #cfad57); }
+    .battle-scene { position: relative; overflow: hidden; border: 4px solid #907b59; box-shadow: inset 0 0 0 2px #f8efd9, 3px 4px 0 #86714f; background: #a6d2b0; }
+    .battle-canvas { display: block; width: 100%; height: clamp(190px, 31vw, 330px); image-rendering: pixelated; image-rendering: crisp-edges; }
+    .battle-scene-caption { position: absolute; top: 8px; left: 10px; padding: 3px 7px; color: #f9f2da; background: rgba(37, 55, 45, 0.74); border: 1px solid rgba(244, 232, 197, 0.52); font: 700 0.65rem Georgia, serif; letter-spacing: 0.08em; text-transform: uppercase; }
+    .battle-fx { position: absolute; top: 39%; color: #fff8d8; font: 900 1.25rem Georgia, serif; text-shadow: 2px 2px #46312c, -1px -1px #46312c; animation: battleFloat 0.85s ease-out forwards; pointer-events: none; }
+    .battle-fx.enemy { left: 73%; }
+    .battle-fx.hero { left: 20%; color: #ffdf89; }
+    @keyframes battleFloat { from { opacity: 0; transform: translateY(10px) scale(0.72); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-22px) scale(1.12); } }
+    .battle-result { position: absolute; left: 0; right: 0; top: 43%; padding: 10px; text-align: center; color: #fff0b7; background: linear-gradient(90deg, transparent, rgba(90, 50, 25, 0.95) 12%, rgba(123, 68, 27, 0.96) 88%, transparent); border-top: 2px solid #ebc66d; border-bottom: 2px solid #ebc66d; font: 900 clamp(1.25rem, 5vw, 2.3rem) Georgia, serif; letter-spacing: 0.13em; text-shadow: 2px 3px #4b2a1d; animation: resultPop 0.3s ease-out; }
+    @keyframes resultPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    .battle-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+    .battle-action { position: relative; min-width: 0; min-height: 68px; padding: 7px 6px 6px; color: #382f24; background: linear-gradient(180deg, #f3ead4, #d9c8a4); border: 3px solid #8d7958; border-radius: 3px; box-shadow: inset 0 0 0 1px #fff6df, 2px 3px 0 #897553; text-align: center; cursor: pointer; }
+    .battle-action:hover:not(:disabled) { transform: translateY(-2px); border-color: #a94a36; }
+    .battle-action:disabled { opacity: 0.45; cursor: not-allowed; }
+    .battle-action.d20-spinning .battle-action-icon { animation: d20Spin 0.65s ease-in-out; }
+    .battle-action-icon { display: block; margin-bottom: 2px; font-size: 1.15rem; line-height: 1; }
+    .battle-action strong { display: block; overflow: hidden; text-overflow: ellipsis; color: #473927; font-size: 0.72rem; white-space: nowrap; }
+    .battle-action small { display: block; margin-top: 2px; color: #77684f; font-size: 0.62rem; }
+    .battle-cost { position: absolute; top: 2px; right: 4px; color: #9b3431; font-size: 0.62rem; font-weight: 900; }
+    .battle-log { max-height: 76px; margin-top: 8px; overflow-y: auto; border-top: 1px solid #b9a780; }
+    .battle-log .log-item { padding: 4px 7px; color: #63553e; background: rgba(243, 234, 212, 0.78); border-left-color: #a8803f; font-size: 0.69rem; }
+    @media (max-width: 600px) {
+      .modal.combat-modal { padding: 9px; }
+      .battle-hud { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+      .battle-vs { grid-column: 1 / -1; grid-row: 2; justify-self: center; font-size: 0.8rem; }
+      .battle-unit { padding: 6px; border-width: 2px; }
+      .battle-unit-name { font-size: 0.77rem; }
+      .battle-unit-sub, .battle-meter-label { font-size: 0.59rem; }
+      .battle-actions { grid-template-columns: repeat(5, minmax(58px, 1fr)); gap: 4px; overflow-x: auto; padding: 2px 2px 5px; }
+      .battle-action { min-height: 62px; padding: 6px 3px; border-width: 2px; }
+      .battle-action strong { font-size: 0.64rem; }
+      .battle-action small { font-size: 0.56rem; }
+      .battle-team { gap: 3px; }
+      .battle-ally { padding: 2px 4px; font-size: 0.58rem; }
+    }
   </style>
 </head>
 <body>
@@ -437,6 +497,18 @@
       { id: 'k6', name: 'Abisul Zaragor', tribe: 'Clanul Eclipselor', x: 0.79, y: 0.52, type: 'sea', biome: 'Abis & Coastă', status: 'Asediu', cities: ['Zaragor I · Fortul Umbrei', 'Zaragor II · Limanul Zorilor', 'Zaragor III · Citadela Vântului', 'Zaragor IV · Turnul Eclipselor', 'Zaragor V · Câmpia Săbiilor'], zones: [{ id: 'z6a', name: 'Poarta Eclipselor', kind: 'ruins', bossId: 'b6a' }, { id: 'z6b', name: 'Sanctuarul Nopții', kind: 'ruins', bossId: 'b6b' }, { id: 'z6c', name: 'Abisul Eclipselor', kind: 'reef', bossId: 'b6c' }], bosses: [{ id: 'b6a', name: 'Sentinela Vidului', tier: 'Uriaș', archetype: 'witch', hp: 910, atk: 90, reward: 690 }, { id: 'b6b', name: 'Împăratul Umbrelor', tier: 'Godlike', archetype: 'lich', hp: 1620, atk: 138, reward: 1840, dropId: 'w_leg_3' }, { id: 'b6c', name: 'Dragonul Eclipselor', tier: 'Godlike', archetype: 'dragon', hp: 1700, atk: 145, reward: 1960, dropId: 'w_leg_1' }] },
       { id: 'k7', name: 'Regatul Piticilor (Khaz-Dur)', tribe: 'Breasla Nicovalei', x: 0.53, y: 0.48, type: 'land', biome: 'Mine & Munți', status: 'Pașnic', cities: ['Khaz I · Poarta Nicovalei', 'Khaz II · Sala Cristalului', 'Khaz III · Podul Aurului', 'Khaz IV · Galeria Fierului', 'Khaz V · Inima Muntelui'], zones: [{ id: 'z7a', name: 'Galeria Fierului', kind: 'cave', bossId: 'b7a' }, { id: 'z7b', name: 'Mina Adâncă', kind: 'cave', bossId: 'b7b' }, { id: 'z7c', name: 'Inima Muntelui', kind: 'mountain', bossId: 'b7c' }], bosses: [{ id: 'b7a', name: 'Golemul Runic', tier: 'Mare', archetype: 'mage', hp: 560, atk: 66, reward: 410 }, { id: 'b7b', name: 'Regele Nicovalei', tier: 'Godlike', archetype: 'knight', hp: 1560, atk: 134, reward: 1740, dropId: 'w_leg_1' }, { id: 'b7c', name: 'Dragonul Nicovalei', tier: 'Godlike', archetype: 'dragon', hp: 1660, atk: 140, reward: 1900, dropId: 'w_leg_3' }] }
     ];
+
+    const DRAGON_LAIRS = {
+      z1a: 'Bârlogul Wyrmului Alb', z1d: 'Peștera Hydrei Gheațurilor',
+      z2d: 'Bârlogul Dragonului Smarald', z3b: 'Peștera lui Ignis',
+      z3c: 'Bârlogul Arhitectului Cenușii', z5d: 'Peștera Dragonului Nisipului Roșu',
+      z7c: 'Bârlogul Dragonului Nicovalei'
+    };
+    KINGDOMS.forEach(k => k.zones.forEach(zone => {
+      if (!DRAGON_LAIRS[zone.id]) return;
+      zone.kind = 'cave';
+      zone.name = DRAGON_LAIRS[zone.id];
+    }));
 
     const ISLANDS = [
       { id: 'isl_pirates', name: 'Atolul Corsarilor', faction: 'Pirați', minRank: 'C', hp: 420, atk: 54, gold: 340, fame: 7 },
@@ -722,6 +794,7 @@
     function closeModal() {
       clearExpTimers(); expState = null; activeNpcId = null;
       const bd = document.getElementById('modalBackdrop'); const box = document.getElementById('modalBox');
+      if (box) box.classList.remove('combat-modal');
       if (bd) { bd.classList.remove('open'); bd.style.display = 'none'; bd.setAttribute('aria-hidden', 'true'); }
       if (box) box.innerHTML = '';
     }
@@ -729,7 +802,7 @@
 
     document.getElementById('modalBackdrop').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) {
-        if (expState) { state.character.fame = Math.max(0, state.character.fame - 3); pushLog(`Retragere din ${expState.zone.name} (-3 faimă).`, 'combat'); }
+        if (expState && !expState.victory) { state.character.fame = Math.max(0, state.character.fame - 3); pushLog(`Retragere din ${expState.zone.name} (-3 faimă).`, 'combat'); }
         closeModal(); saveState(true); renderGame();
       }
     });
@@ -950,42 +1023,161 @@
 
     /* ATLAS DRAW */
     function buildAtlasTexture(seedStr) {
-      const W = 512, H = 512, off = document.createElement('canvas'); off.width = W; off.height = H;
-      const octx = off.getContext('2d'), img = octx.createImageData(W, H), d = img.data, s = (hashSeed(seedStr) % 997) * 0.17;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const nx = x / W, ny = y / H;
-        const n = Math.sin(x * 0.025 + s) * Math.cos(y * 0.025 - s * 0.6) * 0.5 + 0.5;
-        const elev = Math.max(1 - Math.pow((nx - 0.55) / 0.36, 2) - Math.pow((ny - 0.52) / 0.38, 2), 0.72 - Math.hypot((nx - 0.21) * 1.4, (ny - 0.76) * 1.4) * 3.2) * 0.62 + n * 0.54;
-        const idx = (y * W + x) * 4;
-        if (elev < 0.54) { d[idx] = 12; d[idx + 1] = 42; d[idx + 2] = 84; }
-        else if (elev < 0.585) { d[idx] = 175; d[idx + 1] = 152; d[idx + 2] = 108; }
-        else { d[idx] = 32 + n * 58; d[idx + 1] = 88 + n * 62; d[idx + 2] = 48 + n * 32; }
-        d[idx + 3] = 255;
+      const W = 900, H = 830, off = document.createElement('canvas'); off.width = W; off.height = H;
+      const ctx = off.getContext('2d'), rand = (() => {
+        let n = hashSeed(seedStr) || 1;
+        return () => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; };
+      })();
+      const land = () => {
+        ctx.beginPath();
+        ctx.moveTo(128, 178); ctx.bezierCurveTo(177, 124, 221, 108, 274, 118);
+        ctx.bezierCurveTo(321, 78, 388, 88, 440, 116); ctx.bezierCurveTo(483, 80, 548, 98, 589, 122);
+        ctx.bezierCurveTo(655, 105, 723, 139, 758, 189); ctx.bezierCurveTo(816, 232, 788, 292, 755, 330);
+        ctx.bezierCurveTo(791, 384, 746, 438, 759, 484); ctx.bezierCurveTo(785, 548, 725, 570, 712, 618);
+        ctx.bezierCurveTo(701, 686, 648, 722, 603, 741); ctx.bezierCurveTo(555, 792, 470, 770, 423, 744);
+        ctx.bezierCurveTo(363, 774, 315, 725, 299, 682); ctx.bezierCurveTo(250, 659, 227, 618, 195, 583);
+        ctx.bezierCurveTo(154, 548, 133, 498, 155, 449); ctx.bezierCurveTo(114, 401, 133, 357, 149, 326);
+        ctx.bezierCurveTo(111, 273, 100, 219, 128, 178); ctx.closePath();
+      };
+      const tree = (x, y, scale = 1) => {
+        ctx.fillStyle = 'rgba(31, 66, 48, 0.28)';
+        ctx.beginPath(); ctx.ellipse(x + 2, y + 5, 7 * scale, 3 * scale, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = rand() > 0.5 ? '#315c3d' : '#426a42';
+        ctx.beginPath(); ctx.moveTo(x, y - 8 * scale); ctx.lineTo(x - 6 * scale, y + 3 * scale); ctx.lineTo(x + 6 * scale, y + 3 * scale); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x, y - 3 * scale); ctx.lineTo(x - 7 * scale, y + 7 * scale); ctx.lineTo(x + 7 * scale, y + 7 * scale); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#72543a'; ctx.lineWidth = 1.3 * scale; ctx.beginPath(); ctx.moveTo(x, y + 5 * scale); ctx.lineTo(x, y + 8 * scale); ctx.stroke();
+      };
+      const mountain = (x, y, scale = 1) => {
+        ctx.fillStyle = 'rgba(56, 44, 37, 0.25)';
+        ctx.beginPath(); ctx.ellipse(x + 3, y + 15 * scale, 19 * scale, 5 * scale, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#78634b'; ctx.strokeStyle = '#534537'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x - 18 * scale, y + 13 * scale); ctx.lineTo(x - 3 * scale, y - 14 * scale); ctx.lineTo(x + 2 * scale, y - 5 * scale); ctx.lineTo(x + 10 * scale, y - 19 * scale); ctx.lineTo(x + 22 * scale, y + 13 * scale); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#eee6d0'; ctx.beginPath(); ctx.moveTo(x - 3 * scale, y - 14 * scale); ctx.lineTo(x + 1 * scale, y - 5 * scale); ctx.lineTo(x - 2 * scale, y - 1 * scale); ctx.lineTo(x - 7 * scale, y + 2 * scale); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x + 10 * scale, y - 19 * scale); ctx.lineTo(x + 13 * scale, y - 9 * scale); ctx.lineTo(x + 8 * scale, y - 6 * scale); ctx.lineTo(x + 4 * scale, y - 4 * scale); ctx.closePath(); ctx.fill();
+      };
+      const river = (points, width = 4) => {
+        ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) ctx.bezierCurveTo(...points[i]);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(226, 209, 166, 0.72)'; ctx.lineWidth = width + 3; ctx.stroke();
+        ctx.strokeStyle = '#60949a'; ctx.lineWidth = width; ctx.stroke();
+        ctx.strokeStyle = 'rgba(201, 231, 215, 0.55)'; ctx.lineWidth = 1; ctx.stroke();
+      };
+
+      const sea = ctx.createLinearGradient(0, 0, W, H);
+      sea.addColorStop(0, '#315c68'); sea.addColorStop(0.52, '#244e5d'); sea.addColorStop(1, '#183d4b');
+      ctx.fillStyle = sea; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 38; i++) {
+        const x = rand() * W, y = rand() * H;
+        ctx.beginPath(); ctx.ellipse(x, y, 15 + rand() * 48, 2 + rand() * 5, -0.15, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(173, 200, 183, ${0.05 + rand() * 0.09})`; ctx.lineWidth = 1; ctx.stroke();
       }
-      octx.putImageData(img, 0, 0); return off;
+      land();
+      ctx.save(); ctx.shadowColor = 'rgba(17, 26, 24, 0.55)'; ctx.shadowBlur = 19; ctx.shadowOffsetY = 8;
+      const grass = ctx.createLinearGradient(180, 100, 730, 740);
+      grass.addColorStop(0, '#d4c99e'); grass.addColorStop(0.18, '#b4b386'); grass.addColorStop(0.55, '#92996b'); grass.addColorStop(1, '#c8b17c');
+      ctx.fillStyle = grass; ctx.fill(); ctx.restore();
+      ctx.strokeStyle = '#e4d4ad'; ctx.lineWidth = 12; ctx.stroke();
+      ctx.strokeStyle = '#776c4e'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.save(); land(); ctx.clip();
+
+      const forestPatches = [[275, 275, 112, 80], [363, 370, 120, 92], [234, 438, 95, 68], [490, 282, 88, 56], [572, 436, 78, 60]];
+      forestPatches.forEach(([x, y, rx, ry]) => {
+        const canopy = ctx.createRadialGradient(x, y, 8, x, y, rx);
+        canopy.addColorStop(0, 'rgba(52, 91, 55, 0.72)'); canopy.addColorStop(0.75, 'rgba(72, 99, 59, 0.4)'); canopy.addColorStop(1, 'rgba(87, 106, 60, 0)');
+        ctx.fillStyle = canopy; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, -0.2, 0, Math.PI * 2); ctx.fill();
+      });
+      const desert = ctx.createRadialGradient(606, 626, 18, 606, 626, 150);
+      desert.addColorStop(0, 'rgba(225, 192, 128, 0.72)'); desert.addColorStop(0.72, 'rgba(216, 188, 132, 0.46)'); desert.addColorStop(1, 'rgba(216, 188, 132, 0)');
+      ctx.fillStyle = desert; ctx.beginPath(); ctx.ellipse(607, 623, 156, 91, -0.18, 0, Math.PI * 2); ctx.fill();
+      const volcano = ctx.createRadialGradient(684, 238, 4, 684, 238, 58);
+      volcano.addColorStop(0, 'rgba(177, 67, 42, 0.68)'); volcano.addColorStop(0.58, 'rgba(130, 71, 52, 0.43)'); volcano.addColorStop(1, 'rgba(130, 71, 52, 0)');
+      ctx.fillStyle = volcano; ctx.beginPath(); ctx.arc(684, 238, 59, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#7b4d3b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(684, 238, 16, 8, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#a5452d'; ctx.beginPath(); ctx.ellipse(684, 238, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      for (const [cx, cy, rx, ry] of forestPatches) {
+        for (let i = 0; i < 44; i++) {
+          const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand());
+          tree(cx + Math.cos(angle) * rx * radius, cy + Math.sin(angle) * ry * radius, 0.62 + rand() * 0.5);
+        }
+      }
+      for (let i = 0; i < 58; i++) {
+        const x = 150 + rand() * 600, y = 150 + rand() * 570;
+        ctx.beginPath(); ctx.ellipse(x, y, 7 + rand() * 18, 2 + rand() * 5, rand(), 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(244, 230, 194, ${0.09 + rand() * 0.1})`; ctx.lineWidth = 1; ctx.stroke();
+      }
+      river([[439, 182], [420, 218, 440, 249, 422, 280], [405, 314, 431, 331, 407, 365], [389, 402, 420, 437, 394, 468], [372, 506, 396, 539, 367, 568], [340, 611, 365, 648, 336, 700]]);
+      river([[572, 246], [552, 273, 580, 298, 553, 322], [532, 349, 551, 368, 526, 391], [506, 416, 529, 449, 496, 475]], 3);
+      river([[297, 327], [277, 354, 300, 378, 276, 401], [258, 428, 281, 451, 254, 476]], 2.5);
+
+      const ridges = [[306, 176], [367, 165], [427, 180], [492, 172], [558, 188], [621, 207],
+        [460, 244], [510, 253], [566, 267], [617, 289], [664, 325], [640, 468], [687, 505],
+        [320, 570], [368, 584], [421, 604], [482, 656], [552, 684]];
+      ridges.forEach(([x, y], i) => {
+        mountain(x, y, i < 6 ? 1.15 : 0.83);
+        if (i % 2 === 0) mountain(x + 24, y + 16, 0.55);
+        if (i < 6) mountain(x - 24, y + 17, 0.62);
+      });
+      ctx.restore();
+
+      const islands = [[112, 515, 25], [145, 557, 19], [115, 590, 14], [182, 614, 18], [768, 555, 19], [789, 585, 13], [118, 297, 13]];
+      islands.forEach(([x, y, r]) => {
+        ctx.fillStyle = '#c5b887'; ctx.strokeStyle = '#e2d3ac'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(x, y, r * 1.35, r, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#746d50'; ctx.lineWidth = 1.2; ctx.stroke();
+        for (let j = 0; j < 4; j++) tree(x + (rand() - 0.5) * r, y + (rand() - 0.5) * r * 0.7, 0.48);
+      });
+      ctx.font = 'italic 15px Georgia'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(227, 222, 194, 0.78)';
+      ctx.fillText('MAREA DE SMARALD', 727, 402); ctx.fillText('OCEANUL DE APUS', 88, 353);
+      ctx.strokeStyle = 'rgba(240, 223, 182, 0.68)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(830, 746, 34, 0, Math.PI * 2); ctx.moveTo(830, 705); ctx.lineTo(830, 787); ctx.moveTo(789, 746); ctx.lineTo(871, 746); ctx.stroke();
+      ctx.fillStyle = '#f3e4c1'; ctx.font = 'bold 12px Georgia'; ctx.fillText('N', 830, 700);
+      return off;
     }
 
     function drawAtlasCanvas() {
       const canvas = document.getElementById('atlasCanvas'); if (!canvas) return;
-      const ctx = canvas.getContext('2d'), dpr = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect(), size = Math.max(260, Math.min(rect.width, rect.height));
-      canvas.width = size * dpr; canvas.height = size * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const ctx = canvas.getContext('2d'), dpr = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect();
+      const width = Math.max(280, rect.width), height = Math.max(250, rect.height);
+      canvas.width = width * dpr; canvas.height = height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (!atlasCache || atlasCache.seed !== state.seed) atlasCache = { seed: state.seed, tex: buildAtlasTexture(state.seed) };
-      ctx.save(); ctx.translate(size / 2, size / 2); ctx.scale(state.mapZoom, state.mapZoom); ctx.drawImage(atlasCache.tex, -size / 2, -size / 2, size, size);
-      // Mountain ridges
-      ctx.strokeStyle = 'rgba(248,222,126,0.35)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-size * 0.16, -size * 0.15); ctx.lineTo(0, -size * 0.04); ctx.lineTo(size * 0.22, -size * 0.18); ctx.stroke();
-      // Small islands
-      const isls = [[0.10, 0.24, 'Pirați'], [0.90, 0.14, 'Trib'], [0.92, 0.84, 'Vulcan'], [0.12, 0.92, 'Recif']];
-      isls.forEach(([ix, iy, lbl]) => {
-        const x = (ix - 0.5) * size, y = (iy - 0.5) * size;
-        ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fillStyle = '#e13b52'; ctx.fill();
-        ctx.font = '700 9px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fda4af'; ctx.fillText(lbl, x, y + 15);
-      });
+      ctx.save(); ctx.translate(width / 2, height / 2); ctx.scale(state.mapZoom, state.mapZoom); ctx.drawImage(atlasCache.tex, -width / 2, -height / 2, width, height);
+      const sx = width / 900, sy = height / 830;
+      const point = (x, y) => [(x - 450) * sx, (y - 415) * sy];
+      const label = (text, x, y, color = '#352c1e', font = 'italic 10px Georgia') => {
+        const [px, py] = point(x, y); ctx.font = font; ctx.textAlign = 'center';
+        const width = ctx.measureText(text).width + 10;
+        ctx.fillStyle = 'rgba(226, 213, 177, 0.78)'; ctx.fillRect(px - width / 2, py - 9, width, 13);
+        ctx.fillStyle = color; ctx.fillText(text, px, py);
+      };
       KINGDOMS.forEach(k => {
-        const kx = (k.x - 0.5) * size, ky = (k.y - 0.5) * size, active = k.id === state.selectedKingdomId;
-        ctx.beginPath(); ctx.arc(kx, ky, active ? 8.5 : 6.5, 0, Math.PI * 2); ctx.fillStyle = k.type === 'sea' ? '#38bdf8' : '#f8de7e'; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = '#07090e'; ctx.stroke();
-        ctx.font = '700 10px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = active ? '#f8de7e' : '#f7f2e8'; ctx.fillText(k.name.split(' (')[0], kx, ky + 19);
+        const active = k.id === state.selectedKingdomId;
+        const mx = k.id === 'k4' ? 184 : 110 + k.x * 680, my = k.id === 'k4' ? 578 : 72 + k.y * 680, [kx, ky] = point(mx, my);
+        label(k.tribe.toLocaleUpperCase('ro-RO'), mx, my - 27, active ? '#6b261c' : '#51472e', 'bold 8px Georgia');
+        ctx.fillStyle = 'rgba(56, 44, 31, 0.78)'; ctx.beginPath(); ctx.arc(kx, ky + 1, active ? 10 : 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = k.type === 'sea' ? '#78b3b7' : '#f2d98e'; ctx.beginPath(); ctx.arc(kx, ky, active ? 7 : 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f4e7c5'; ctx.lineWidth = active ? 2 : 1; ctx.stroke();
+        ctx.fillStyle = '#493c2a'; ctx.strokeStyle = '#f0dca8'; ctx.lineWidth = 1;
+        for (let i = -1; i <= 1; i++) {
+          const bx = kx + i * 7, by = ky - 9;
+          ctx.beginPath(); ctx.moveTo(bx - 3, by); ctx.lineTo(bx, by - 4); ctx.lineTo(bx + 3, by); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillRect(bx - 2, by, 4, 4);
+        }
+        label(k.name.split(' (')[0], mx, my + 21, '#30291f', active ? 'bold 10px Georgia' : 'bold 9px Georgia');
+        if (!active) return;
+        const zoneCount = k.zones.length;
+        k.zones.forEach((zone, index) => {
+          const angle = -Math.PI / 2 + index / zoneCount * Math.PI * 2, zx = mx + Math.cos(angle) * 35, zy = my + Math.sin(angle) * 31;
+          const [px, py] = point(zx, zy), isDragon = k.bosses.find(b => b.id === zone.bossId)?.archetype === 'dragon';
+          ctx.fillStyle = zone.kind === 'cave' ? '#332c31' : zone.kind === 'forest' ? '#356047' : zone.kind === 'ruins' ? '#90754e' : '#877758';
+          ctx.strokeStyle = isDragon ? '#a43c30' : '#f1dfb8'; ctx.lineWidth = isDragon ? 2 : 1.2;
+          if (zone.kind === 'cave') {
+            ctx.beginPath(); ctx.arc(px, py - 1, 5.5, Math.PI, 0); ctx.lineTo(px + 5.5, py + 4); ctx.lineTo(px - 5.5, py + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(px, py, isDragon ? 7 : 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (zone.kind === 'forest') { ctx.fillStyle = '#d5e0b4'; ctx.font = '8px Georgia'; ctx.textAlign = 'center'; ctx.fillText('♣', px, py + 3); }
+          }
+          if (isDragon) { ctx.fillStyle = '#fff0ce'; ctx.font = 'bold 8px Georgia'; ctx.textAlign = 'center'; ctx.fillText('✦', px, py + 2.5); }
+        });
       });
       ctx.restore();
     }
@@ -1035,7 +1227,7 @@
       const sec = document.createElement('section'); sec.className = 'card frame';
       sec.innerHTML = `
         <div class="card-head"><h2>Atlas Continental · ${state.seed}</h2><span class="tag">${k.tribe}</span></div>
-        <div class="atlas-stage"><div class="atlas-wrap"><canvas id="atlasCanvas" class="atlas-canvas"></canvas><div class="atlas-controls"><button class="btn" id="btnZoomIn">+</button><button class="btn" id="btnZoomOut">-</button><button class="btn" id="btnZoomReset">1:1</button></div></div></div>
+        <div class="atlas-stage"><div class="atlas-wrap"><canvas id="atlasCanvas" class="atlas-canvas"></canvas><div class="atlas-controls"><button class="btn" id="btnZoomIn">+</button><button class="btn" id="btnZoomOut">-</button><button class="btn" id="btnZoomReset">1:1</button></div></div><div class="atlas-legend"><span>🌲 Codri și triburi</span><span>⛰ Creste înzăpezite</span><span>〰 Râuri</span><span>⌂ Așezări</span><span>◉ Peșteri</span><span>✦ Bârloguri de dragoni și boși</span></div></div>
         <div class="sub-tabs">${KINGDOMS.map(reg => `<button class="btn ${reg.id === k.id ? 'primary' : ''}" data-reg="${reg.id}">${reg.name.split(' (')[0]}</button>`).join('')}</div>
         <div class="parchment-card"><strong>${k.name}</strong> · <span class="muted">${k.tribe} · ${k.biome} · ${state.worldStatuses[k.id]}</span></div>
         <div class="sub-tabs">
@@ -1275,13 +1467,94 @@
       });
     }
 
+    function drawBattleScene(canvas, hero, enemy, exp) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d'), W = 480, H = 210;
+      canvas.width = W; canvas.height = H; ctx.imageSmoothingEnabled = false;
+      const winter = /ghea|înghe|nord/i.test(`${exp.kingdom.biome} ${exp.zone.name}`);
+      const desert = /deșert|dunel|nisip/i.test(`${exp.kingdom.biome} ${exp.zone.name}`);
+      const volcanic = /vulcan|jar|magm|cenuș/i.test(`${exp.kingdom.biome} ${exp.zone.name}`);
+      const sky = winter ? ['#b9d7df', '#d3e0d7', '#edf0dd'] : volcanic ? ['#534152', '#b36549', '#e1a064'] : ['#8ac3cb', '#b7d6b9', '#d6ddb5'];
+      const earth = winter ? ['#e4e8de', '#c8d6d0'] : desert ? ['#e0c17f', '#c5a369'] : volcanic ? ['#715044', '#3e3931'] : ['#85a858', '#577949'];
+      const rect = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+      const polygon = (pts, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath(); ctx.fill(); };
+      for (let y = 0; y < 126; y += 7) rect(0, y, W, 7, sky[Math.min(2, Math.floor(y / 44))]);
+      rect(0, 86, W, 48, volcanic ? '#9b856e' : '#b8d5bb');
+      rect(0, 100, W, 34, volcanic ? '#826452' : '#91b887');
+      rect(30, 22, 42, 7, 'rgba(255,246,211,0.65)'); rect(42, 15, 22, 7, 'rgba(255,246,211,0.65)');
+      rect(314, 32, 50, 7, 'rgba(255,246,211,0.55)'); rect(330, 25, 20, 7, 'rgba(255,246,211,0.55)');
+      polygon([[0, 123], [48, 87], [81, 119], [132, 72], [188, 123], [235, 83], [287, 126], [342, 76], [398, 120], [444, 91], [480, 116], [480, 147], [0, 147]], winter ? '#97aeb0' : volcanic ? '#6f5760' : '#778e79');
+      polygon([[0, 134], [68, 105], [116, 137], [166, 94], [212, 140], [273, 107], [322, 139], [375, 98], [424, 139], [480, 108], [480, 151], [0, 151]], winter ? '#b5c4be' : volcanic ? '#825f57' : '#597660');
+      if (winter) {
+        for (const [x, y] of [[48, 88], [132, 73], [236, 84], [342, 77], [444, 92]]) polygon([[x - 12, y + 14], [x, y], [x + 12, y + 14], [x + 3, y + 10], [x, y + 12], [x - 4, y + 9]], '#e8eee5');
+      } else {
+        for (const x of [18, 52, 100, 149, 195, 251, 300, 356, 410, 461]) {
+          const y = 126 + (x % 3) * 3, foliage = volcanic ? '#374438' : '#416745';
+          rect(x + 5, y - 22, 5, 21, '#604a36'); rect(x, y - 29, 15, 15, foliage); rect(x + 3, y - 39, 9, 13, foliage);
+        }
+      }
+      rect(0, 134, W, 76, earth[0]); rect(0, 134, W, 6, earth[1]);
+      if (volcanic) {
+        for (const [x, y] of [[36, 159], [194, 185], [293, 151], [436, 175]]) { rect(x, y, 15, 3, '#c56a42'); rect(x + 5, y - 2, 5, 2, '#e6a05c'); }
+      } else {
+        for (let i = 0; i < 38; i++) {
+          const x = (i * 67 + 17) % W, y = 145 + (i * 29) % 60;
+          rect(x, y, 5 + i % 6, 2, winter ? '#f5f1e5' : desert ? '#eed99c' : i % 3 ? '#739b4c' : '#abc66a');
+          if (!winter && !desert && i % 2 === 0) rect(x + 2, y - 4, 2, 4, '#aecb70');
+        }
+      }
+
+      const heroPalette = {
+        cloak: hero.race === 'Draconid' ? '#7a433c' : hero.race === 'Elf' ? '#456d4b' : '#526b55',
+        tunic: '#8d6140', skin: RACES[hero.race]?.skin || '#e2b997',
+        hair: HAIR_COLORS[hero.hairColorName] || '#4e382d'
+      };
+      ctx.fillStyle = 'rgba(39, 39, 27, 0.3)'; ctx.beginPath(); ctx.ellipse(112, 183, 31, 6, 0, 0, Math.PI * 2); ctx.fill();
+      rect(97, 163, 10, 18, '#473e38'); rect(113, 162, 10, 19, '#473e38');
+      rect(92, 179, 18, 5, '#463831'); rect(109, 179, 18, 5, '#463831');
+      polygon([[91, 120], [116, 116], [133, 132], [133, 165], [95, 169], [83, 150]], heroPalette.cloak);
+      rect(98, 126, 28, 31, heroPalette.tunic); rect(105, 131, 5, 24, '#bd9b64');
+      rect(101, 102, 25, 26, heroPalette.skin); rect(98, 99, 27, 9, heroPalette.hair);
+      rect(96, 106, 8, 14, heroPalette.hair); rect(120, 110, 8, 6, heroPalette.skin);
+      rect(115, 110, 3, 3, '#30332c'); rect(127, 138, 7, 20, heroPalette.skin);
+      rect(131, 134, 21, 4, '#79604b'); rect(149, 130, 5, 5, '#f2e7c8');
+      rect(153, 114, 4, 21, '#c5d2cf'); rect(157, 106, 3, 10, '#e6e2d0');
+      rect(89, 134, 7, 30, heroPalette.cloak); rect(84, 158, 8, 8, '#879a75');
+
+      ctx.fillStyle = 'rgba(39, 39, 27, 0.34)'; ctx.beginPath(); ctx.ellipse(370, 183, enemy.isBoss ? 54 : 34, 7, 0, 0, Math.PI * 2); ctx.fill();
+      const tierColor = exp.bossDef.tier === 'Godlike' ? '#554254' : exp.bossDef.tier === 'Uriaș' ? '#66523e' : '#52634b';
+      if (enemy.archetype === 'dragon') {
+        polygon([[366, 132], [317, 91], [319, 62], [333, 71], [340, 52], [359, 83], [374, 68], [381, 109]], '#352c40');
+        polygon([[360, 120], [327, 88], [325, 70], [344, 93], [342, 66], [364, 99], [375, 114]], '#6b566c');
+        polygon([[378, 125], [399, 82], [413, 61], [416, 82], [438, 67], [427, 99], [445, 92], [426, 132]], '#352c40');
+        polygon([[385, 115], [404, 88], [411, 69], [414, 96], [430, 77], [420, 108], [429, 103], [411, 127]], '#765970');
+        polygon([[350, 122], [347, 106], [351, 92], [361, 80], [374, 85], [370, 99], [365, 112], [380, 121], [397, 118], [414, 130], [413, 145], [401, 157], [383, 164], [368, 158], [360, 147], [374, 137], [391, 139], [398, 132], [388, 126], [375, 131], [362, 137], [350, 133]], tierColor);
+        polygon([[350, 132], [365, 136], [379, 136], [395, 140], [403, 149], [390, 155], [375, 151], [365, 146]], '#ab8977');
+        polygon([[349, 92], [337, 86], [321, 88], [324, 78], [336, 73], [351, 76], [359, 84], [357, 94], [347, 100], [330, 98], [320, 94]], tierColor);
+        rect(319, 88, 18, 5, '#392f40'); rect(327, 84, 5, 4, '#e9cc7a'); rect(328, 84, 2, 2, '#a32f38');
+        rect(328, 76, 4, 10, '#e5bd72'); rect(345, 75, 4, 9, '#e5bd72');
+        rect(355, 145, 10, 17, '#463744'); rect(352, 159, 18, 5, '#392f40');
+        rect(393, 149, 10, 17, '#463744'); rect(390, 163, 17, 5, '#392f40');
+        rect(365, 107, 5, 4, '#c88d72'); rect(375, 122, 5, 4, '#c88d72'); rect(386, 145, 5, 4, '#db9d79');
+        rect(412, 143, 18, 6, tierColor); polygon([[427, 140], [446, 141], [431, 151]], '#352c40');
+      } else {
+        const fur = enemy.archetype === 'wolf' ? '#737568' : enemy.archetype === 'griffin' ? '#806045' : tierColor;
+        rect(348, 126, 45, 33, fur); rect(378, 111, 21, 23, fur);
+        rect(351, 154, 9, 21, '#403d36'); rect(372, 154, 9, 22, '#403d36'); rect(389, 151, 8, 23, '#403d36');
+        rect(340, 117, 15, 12, fur); rect(336, 113, 8, 8, '#d2b889'); rect(387, 107, 8, 8, '#43372f');
+        if (enemy.archetype === 'griffin' || enemy.isBoss) polygon([[356, 131], [335, 99], [363, 112], [376, 100], [385, 133]], fur);
+        rect(352, 132, 28, 5, '#9a8051'); rect(362, 127, 4, 4, '#e4c66e');
+      }
+
+    }
+
     /* COMBAT WITH GUILD ALLIES & FURY PHASE */
     function startExpedition(kingdom, bossDef, zone) {
       const t = BOSS_TIERS[bossDef.tier] || BOSS_TIERS.Mare, enemies = [];
       for (let i = 0; i < t.waves; i++) enemies.push({ name: `Gardă ${zone.name} #${i + 1}`, hp: Math.round(130 * t.hpMult), maxHp: Math.round(130 * t.hpMult), atk: Math.round(28 * t.atkMult), archetype: 'cultist', isBoss: false });
       enemies.push({ name: bossDef.name, hp: Math.round(bossDef.hp * t.hpMult), maxHp: Math.round(bossDef.hp * t.hpMult), atk: Math.round(bossDef.atk * t.atkMult), archetype: bossDef.archetype, kingdomId: kingdom.id, hairColorName: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].hair, state.seed, bossDef.id, 'combat-hair'), eyesColorName: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].eyes, state.seed, bossDef.id, 'combat-eyes'), outfitColor: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].outfits, state.seed, bossDef.id, 'combat-outfit'), accessory: seededPick(KINGDOM_PORTRAIT_THEMES[kingdom.id].accessories, state.seed, bossDef.id, 'combat-accessory'), isBoss: true });
       const allies = getGuildAllies().map(a => ({ name: a.name, role: a.role, hp: 110, maxHp: 110, atk: 24 }));
-      expState = { kingdom, zone, bossDef, waveIdx: 0, enemies, allies, d20Rolled: false, d20Value: 20, d20Spinning: false, mult: 1, guarding: false, spinTimer: null, log: [`Expediție în ${zone.name} (${allies.length} aliați).`] };
+      expState = { kingdom, zone, bossDef, waveIdx: 0, enemies, allies, d20Rolled: false, d20Value: 20, d20Spinning: false, mult: 1, guarding: false, spinTimer: null, fx: null, victory: false, log: [`Expediție în ${zone.name} (${allies.length} aliați).`] };
       renderExpedition(); openModal();
     }
 
@@ -1289,43 +1562,74 @@
       if (!expState) return;
       const c = state.character, b = getBonuses(), enemy = expState.enemies[expState.waveIdx], potion = state.inventory.find(i => i.slot === 'consumable');
       const fury = enemy.hp <= enemy.maxHp * 0.5;
-      document.getElementById('modalBox').innerHTML = `
-        <div class="card-head"><h2>${expState.zone.name} · ${expState.bossDef.tier} ${fury ? '<span class="tag bad">FURIE</span>' : ''}</h2><button class="btn crimson" id="btnRetreat">✕ Retragere (-3 Faimă)</button></div>
-        <div class="ally-strip">${expState.allies.map(a => `<span class="ally-chip">⚔ ${a.name} (${a.role}) · HP ${a.hp}</span>`).join('') || '<span class="muted">Fără aliați în Guild</span>'}</div>
-        <div class="wave-strip"><i style="width:${Math.round(((expState.waveIdx + 1) / expState.enemies.length) * 100)}%"></i></div>
-        <div class="arena-stage ${fury ? 'fury' : ''}">
-          <div class="fighter">${animePortraitSVG({ ...c, archetype: 'hero' }, 122, 'front')}<strong>${c.name}</strong><div class="muted">HP ${c.hp}/${c.maxHp} · MP ${c.mana}</div><div class="bar"><i style="width:${Math.max(0,c.hp/c.maxHp*100)}%"></i></div></div>
-          <div class="arena-center">${d20SVG(expState.d20Value, 54, expState.d20Spinning)}<span class="muted">${expState.mult}x</span></div>
-          <div class="fighter">${animePortraitSVG(enemy, 122, 'side')}<strong>${enemy.name}</strong><div class="muted">HP ${enemy.hp}/${enemy.maxHp} · ATK ${enemy.atk}</div><div class="bar enemy"><i style="width:${Math.max(0,enemy.hp/enemy.maxHp*100)}%"></i></div></div>
+      const modal = document.getElementById('modalBox');
+      modal.classList.add('combat-modal');
+      modal.innerHTML = `
+        <div class="battle-topline">
+          <div class="battle-title"><span>⚔ EXPEDIȚIE</span><span>·</span><span>${expState.zone.name}</span></div>
+          <button class="btn crimson" id="btnRetreat" ${expState.victory ? 'disabled' : ''}>✕ Retragere</button>
         </div>
-        <div class="card-hand">
-          <button class="action-card" id="btnD20" ${expState.d20Rolled ? 'disabled' : ''}><span class="card-cost">1</span><strong>🎲 Zar d20</strong></button>
-          <button class="action-card" id="btnAtk"><span class="card-cost">0</span><strong>⚔ Lovitură</strong></button>
-          <button class="action-card" id="btnSpell" ${c.mana < 15 ? 'disabled' : ''}><span class="card-cost">15</span><strong>✨ Putere</strong></button>
-          <button class="action-card" id="btnGuard"><span class="card-cost">0</span><strong>🛡 Gardă</strong></button>
-          <button class="action-card" id="btnPotion" ${!potion ? 'disabled' : ''}><span class="card-cost">🧪</span><strong>Poțiune</strong></button>
+        <div class="battle-hud">
+          <div class="battle-unit">
+            <div class="battle-unit-head"><span class="battle-unit-name">${c.name}</span><span class="battle-unit-sub">ATK ${b.atk} · DEF ${b.def}</span></div>
+            <div class="battle-bars">
+              <div class="battle-meter"><i style="width:${Math.max(0, c.hp / c.maxHp * 100)}%"></i></div>
+              <div class="battle-meter-label"><span>♥ HP</span><span>${c.hp} / ${c.maxHp}</span></div>
+              <div class="battle-meter mana-meter"><i style="width:${Math.max(0, c.mana / c.maxMana * 100)}%"></i></div>
+              <div class="battle-meter-label"><span>✦ MP</span><span>${c.mana} / ${c.maxMana}</span></div>
+            </div>
+          </div>
+          <div class="battle-vs">${expState.victory ? 'WIN' : `WAVE ${expState.waveIdx + 1} / ${expState.enemies.length}`}</div>
+          <div class="battle-unit enemy-unit">
+            <div class="battle-unit-head"><span class="battle-unit-name">${enemy.name}</span><span class="battle-unit-sub">${expState.bossDef.tier}${fury ? ' · FURIE' : ''}</span></div>
+            <div class="battle-bars">
+              <div class="battle-meter enemy-meter"><i style="width:${Math.max(0, enemy.hp / enemy.maxHp * 100)}%"></i></div>
+              <div class="battle-meter-label"><span>♥ HP</span><span>${enemy.hp} / ${enemy.maxHp}</span></div>
+              <div class="battle-meter-label"><span>⚔ ATAC</span><span>${enemy.atk}</span></div>
+            </div>
+          </div>
         </div>
-        <div class="log">${expState.log.slice(0, 5).map(l => `<div class="log-item">${l}</div>`).join('')}</div>`;
+        ${expState.allies.length ? `<div class="battle-team">${expState.allies.map(a => `<span class="battle-ally">⚔ ${a.name} · ${a.hp}/${a.maxHp} HP</span>`).join('')}</div>` : ''}
+        <div class="battle-progress"><i style="width:${Math.round(((expState.waveIdx + 1) / expState.enemies.length) * 100)}%"></i></div>
+        <div class="battle-scene">
+          <canvas class="battle-canvas" id="battleCanvas" aria-label="Pixel-art battle scene: ${c.name} vs ${enemy.name}"></canvas>
+          <span class="battle-scene-caption">${expState.kingdom.biome} · ${fury ? 'FURIE' : expState.bossDef.tier}</span>
+          ${expState.fx ? `<span class="battle-fx ${expState.fx.side}">${expState.fx.text}</span>` : ''}
+          ${expState.victory ? '<div class="battle-result">✦ VICTORY ✦</div>' : ''}
+        </div>
+        <div class="battle-actions">
+          <button class="battle-action ${expState.d20Spinning ? 'd20-spinning' : ''}" id="btnD20" ${expState.d20Rolled || expState.victory ? 'disabled' : ''}><span class="battle-cost">ONCE</span><span class="battle-action-icon">🎲</span><strong>Destin</strong><small>d20 · ${expState.d20Value}</small></button>
+          <button class="battle-action" id="btnAtk" ${expState.victory ? 'disabled' : ''}><span class="battle-cost">0 MP</span><span class="battle-action-icon">⚔️</span><strong>Atac</strong><small>Lovitură ${b.atk}</small></button>
+          <button class="battle-action" id="btnSpell" ${c.mana < 15 || expState.victory ? 'disabled' : ''}><span class="battle-cost">15 MP</span><span class="battle-action-icon">✨</span><strong>${c.powers[0] || 'Magie'}</strong><small>${b.atk + 28} daune</small></button>
+          <button class="battle-action" id="btnGuard" ${expState.victory ? 'disabled' : ''}><span class="battle-cost">0 MP</span><span class="battle-action-icon">🛡️</span><strong>Apără</strong><small>Reducere daune</small></button>
+          <button class="battle-action" id="btnPotion" ${!potion || expState.victory ? 'disabled' : ''}><span class="battle-cost">${potion ? '1×' : '0×'}</span><span class="battle-action-icon">🧪</span><strong>Poțiune</strong><small>+${potion?.heal || 55} HP</small></button>
+        </div>
+        <div class="battle-log">${expState.log.slice(0, 4).map(l => `<div class="log-item">${l}</div>`).join('')}</div>`;
+      drawBattleScene(document.getElementById('battleCanvas'), c, enemy, expState);
 
       document.getElementById('btnRetreat').onclick = () => {
+        if (expState.victory) return;
         c.fame = Math.max(0, c.fame - 3);
         pushLog(`Retragere din ${expState.zone.name} (-3 Faimă).`, 'combat');
         closeModal(); saveState(true); renderGame();
       };
       document.getElementById('btnD20').onclick = () => {
+        if (expState.victory) return;
         const roll = Math.floor(Math.random() * 20) + 1;
         expState.d20Rolled = true; expState.d20Value = roll; expState.d20Spinning = true;
         expState.mult = roll <= 10 ? (roll === 1 ? 0.5 : 0.72) : (roll >= 19 ? 1.8 : 1.35);
         if (roll <= 10) c.hp = Math.max(15, c.hp - (roll === 1 ? 24 : 12));
+        expState.fx = { text: roll <= 10 ? `-${roll === 1 ? 24 : 12}` : `d20 ${roll}`, side: 'hero', kind: roll <= 10 ? 'damage' : 'heal' };
         expState.log.unshift(`🎲 d20 = ${roll} (${expState.mult}x).`);
         renderExpedition();
         expState.spinTimer = setTimeout(() => { if (expState) { expState.d20Spinning = false; renderExpedition(); } }, 650);
       };
 
       const finishTurn = (dmg, mode) => {
-        if (!expState) return;
+        if (!expState || expState.victory) return;
         if (mode === 'spell') { c.mana -= 15; SFX.spell(); } else if (mode === 'guard') { expState.guarding = true; SFX.guard(); } else SFX.hit();
         if (dmg > 0) enemy.hp = Math.max(0, enemy.hp - Math.round(dmg * expState.mult));
+        expState.fx = { text: dmg > 0 ? `-${Math.round(dmg * expState.mult)}` : 'GUARD!', side: 'enemy', kind: mode };
 
         // Guild allies act
         for (const a of expState.allies) {
@@ -1335,7 +1639,10 @@
         }
 
         if (enemy.hp <= 0) {
-          if (expState.waveIdx < expState.enemies.length - 1) { expState.waveIdx += 1; expState.guarding = false; renderExpedition(); return; }
+          if (expState.waveIdx < expState.enemies.length - 1) {
+            expState.waveIdx += 1; expState.guarding = false; expState.fx = { text: 'NEXT WAVE', side: 'enemy', kind: 'heal' };
+            renderExpedition(); return;
+          }
           const t = BOSS_TIERS[expState.bossDef.tier] || BOSS_TIERS.Mare;
           const reward = Math.round(expState.bossDef.reward * t.rewardMult);
           const fameGain = expState.bossDef.fameBonus || t.fame;
@@ -1351,7 +1658,11 @@
           state.lastLootReveal = { bossName: expState.bossDef.name, gold: reward, fame: fameGain, item: drop };
           c.gold += reward; c.fame += fameGain; c.xp += 110;
           advanceTime(t.days, 0, `Victorie vs ${expState.bossDef.name}`, 'combat');
-          saveState(true); SFX.victory(); closeModal(); renderGame(); return;
+          saveState(true); SFX.victory();
+          expState.victory = true; expState.log.unshift(`Victorie! +${reward} aur · +${fameGain} faimă.`);
+          renderExpedition();
+          expState.spinTimer = setTimeout(() => { if (expState?.victory) { closeModal(); renderGame(); } }, 1800);
+          return;
         }
 
         const furyNow = enemy.hp <= enemy.maxHp * 0.5;
@@ -1360,6 +1671,7 @@
         const targetAlly = expState.allies.find(a => a.hp > 0 && Math.random() < 0.3);
         if (targetAlly) { targetAlly.hp = Math.max(0, targetAlly.hp - finalHit); expState.log.unshift(`${enemy.name} lovește pe ${targetAlly.name} (-${finalHit} HP).`); }
         else { c.hp = Math.max(0, c.hp - finalHit); expState.log.unshift(`${enemy.name}${furyNow ? ' [FURIE]' : ''} te lovește (-${finalHit} HP).`); }
+        expState.fx = { text: `-${finalHit}`, side: 'hero', kind: 'damage' };
         if (expState.guarding) { enemy.hp = Math.max(0, enemy.hp - Math.round(b.atk * 0.65)); expState.guarding = false; }
 
         if (c.hp <= 0) {
@@ -1374,7 +1686,13 @@
       document.getElementById('btnAtk').onclick = () => finishTurn(b.atk, 'atk');
       document.getElementById('btnSpell').onclick = () => finishTurn(b.atk + 28, 'spell');
       document.getElementById('btnGuard').onclick = () => finishTurn(0, 'guard');
-      document.getElementById('btnPotion')?.addEventListener('click', () => { if (!potion) return; c.hp = Math.min(c.maxHp, c.hp + (potion.heal || 55)); state.inventory = state.inventory.filter(i => i.id !== potion.id); renderExpedition(); });
+      document.getElementById('btnPotion')?.addEventListener('click', () => {
+        if (!potion || expState.victory) return;
+        const healed = Math.min(c.maxHp - c.hp, potion.heal || 55);
+        c.hp += healed; state.inventory = state.inventory.filter(i => i.id !== potion.id);
+        expState.fx = { text: `+${healed}`, side: 'hero', kind: 'heal' };
+        renderExpedition();
+      });
     }
 
     function render() { if (!state.characterCreated) return renderCreatorScreen(); renderGame(); }
